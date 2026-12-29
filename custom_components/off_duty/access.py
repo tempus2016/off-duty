@@ -185,6 +185,7 @@ _ENERGY_NONE = ("id", "why")
 _PAUSE = ("on", "until", "count", "entity")
 _HOLIDAY = ("devices", "until", "chosen")
 # A mode is a switch in Home Assistant, so whoever may look sees its name there as well.
+# Not `auto`: how it starts by itself names persons, a zone and a calendar, and `by` says that somebody is away.
 _MODE = ("id", "name", "icon", "does", "entity", "on", "since", "devices")
 # Of holiday mode by itself only what started the holiday that runs, and its calendar: the calendar is named
 # in the line about a holiday that an event started. The word it looks for is not.
@@ -303,6 +304,8 @@ LOG_REASONS = frozenset(
         "holiday_report",
         "mode_on",
         "mode_off",
+        "mode_started",
+        "mode_ended",
         "cause",
         "cause_over",
         "maintenance_started",

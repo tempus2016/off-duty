@@ -2165,5 +2165,17 @@
     "other": "{time} civarında elle uyandırıldı, son {n} seferin {hits} tanesinde"
   },
   "change its rule?": "kuralı değiştirilsin mi?",
-  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Aşağıdaki kural değiştirildi: bununla cihaz o zaman görevde olurdu. Kaydet’e basana kadar hiçbir şey kaydedilmez."
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Aşağıdaki kural değiştirildi: bununla cihaz o zaman görevde olurdu. Kaydet’e basana kadar hiçbir şey kaydedilmez.",
+  "Mode started by itself": "Mod kendiliğinden başladı",
+  "Mode ended by itself": "Mod kendiliğinden bitti",
+  "Starts by itself": "Kendiliğinden başlar",
+  "Cannot start or end by itself: something it goes by is gone": "Kendiliğinden başlayamaz veya bitemez: dayandığı bir şey artık yok",
+  "Away from": "Uzak olunan yer",
+  "For a second home, first make a zone of it in Home Assistant.": "İkinci bir ev için önce Home Assistant içinde bir bölge oluşturun.",
+  "End when the first person is there": "İlk kişi oraya gelince bitir",
+  "Only when it started by itself. A mode you turn on yourself is never ended by this.": "Yalnızca kendiliğinden başladıysa. Kendiniz açtığınız bir mod bununla hiçbir zaman bitmez.",
+  "Send a message when it starts or ends by itself": "Kendiliğinden başladığında veya bittiğinde mesaj gönder",
+  "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Haritada konumu olan bir telefonları veya izleyicileri olmadığı için bu kişilerin oraya geldiğini kimse göremez: {names}",
+  "when it starts by itself is not in the file": "kendiliğinden ne zaman başladığı dosyada yok",
+  "That zone is not in Home Assistant.": "Bu bölge Home Assistant'ta yok."
 }

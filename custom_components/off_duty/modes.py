@@ -8,6 +8,9 @@ When it is turned off their rules decide again, at once.
 - A device that must stay on is never in one. When it gets that rule later, the mode leaves it alone.
 - A device whose rule was deleted keeps its place in the mode, so that an undo of that brings it back as it was. Nothing
   is done with it, and saving the mode in the panel takes it out.
+- A mode can start and end by itself, with the persons, the zone and the calendar in its `auto` (auto_modes.py). Those are
+  nobody's business but the administrators': `auto` is in the options and in what an administrator gets in the panel, and
+  nowhere else. Not in the switch, the log, a message, a file of rules or the diagnostics.
 - Nobody knows when a mode ends: what is worked out ahead is only certain where the rule says the same (`coming.walk`).
 
 The modes are in the options (`modes`), and which of them are on in the store (key `modes`, only there when one is). An
@@ -22,9 +25,21 @@ from datetime import datetime
 from typing import Any
 
 import voluptuous as vol
+from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_MODES
+from .const import (
+    CALENDAR_DOMAIN,
+    CONF_MODES,
+    DEFAULT_HOLIDAY_HOURS,
+    MAX_HOLIDAY_HOURS,
+    MAX_HOLIDAY_PERSONS,
+    MAX_WORD_LENGTH,
+    MIN_HOLIDAY_HOURS,
+    PERSON_DOMAIN,
+    ZONE_DOMAIN,
+    ZONE_HOME,
+)
 
 MAX_MODES = 8
 MAX_NAME = 40
@@ -48,7 +63,29 @@ FIELDS = {
     vol.Required("does"): vol.In((OFF, ON)),
     vol.Required("devices"): vol.All(list, vol.Length(max=MAX_DEVICES), [vol.All(str, vol.Length(min=1, max=64))]),
 }
-_MODE = vol.Schema({vol.Required("id"): vol.All(str, vol.Length(min=1, max=64)), **FIELDS}, extra=vol.REMOVE_EXTRA)
+# How it starts and ends by itself, as holiday mode does: after everybody has been away from a zone for some hours (these
+# persons, or everybody when there are none), and during the events of a calendar ("" is off) with a word or any. Whether
+# somebody who is there ends it, and whether a message says that it started or ended.
+AUTO = vol.Schema(
+    {
+        vol.Optional("away", default=False): bool,
+        vol.Optional("hours", default=float(DEFAULT_HOLIDAY_HOURS)): vol.All(
+            vol.Coerce(float), vol.Range(min=MIN_HOLIDAY_HOURS, max=MAX_HOLIDAY_HOURS)
+        ),
+        vol.Optional("persons", default=list): vol.All(
+            list, vol.Length(max=MAX_HOLIDAY_PERSONS), [cv.entity_domain(PERSON_DOMAIN)], vol.Unique()
+        ),
+        vol.Optional("zone", default=ZONE_HOME): cv.entity_domain(ZONE_DOMAIN),
+        vol.Optional("calendar", default=""): vol.Any("", cv.entity_domain(CALENDAR_DOMAIN)),
+        vol.Optional("word", default=""): vol.All(str, vol.Length(max=MAX_WORD_LENGTH), str.strip),
+        vol.Optional("end_home", default=True): bool,
+        vol.Optional("tell", default=True): bool,
+    }
+)
+_MODE = vol.Schema(
+    {vol.Required("id"): vol.All(str, vol.Length(min=1, max=64)), **FIELDS, vol.Optional("auto"): AUTO},
+    extra=vol.REMOVE_EXTRA,
+)
 
 
 @dataclass(frozen=True)
@@ -58,6 +95,8 @@ class Mode:
     icon: str
     does: str
     devices: frozenset[str] = field(repr=False)
+    # How it starts and ends by itself (`AUTO`), or None.
+    auto: dict[str, Any] | None = field(default=None, repr=False)
 
     @property
     def off(self) -> bool:
@@ -76,7 +115,11 @@ def saved(options: Any) -> list[dict[str, Any]]:
         try:
             mode = _MODE(one)
         except vol.Invalid:
-            continue
+            # What is wrong may only be how it starts by itself. Then it is a mode that does not.
+            try:
+                mode = _MODE({key: value for key, value in one.items() if key != "auto"})
+            except (vol.Invalid, AttributeError):
+                continue
         if all(mode["id"] != other["id"] for other in found):
             found.append(mode)
     return found
@@ -92,12 +135,41 @@ def refused(others: Iterable[dict[str, Any]], name: str, devices: list[str]) -> 
     return MODE_TOO_MANY if len(others) >= MAX_MODES else None
 
 
+def renamed(listed: Any, old: str, new: str) -> Any:
+    """The modes of the options with `new` where they had `old`. The same list when none had it."""
+    if not isinstance(listed, list):
+        return listed
+    found = [one | {"auto": renamed_auto(one["auto"], old, new)} if _reads(one, old) else one for one in listed]
+    return found if any(_reads(one, old) for one in listed) else listed
+
+
+def _reads(mode: Any, entity_id: str) -> bool:
+    auto = mode.get("auto") if isinstance(mode, dict) else None
+    return isinstance(auto, dict) and entity_id in (
+        auto.get("zone"),
+        auto.get("calendar"),
+        *(auto.get("persons") or []),
+    )
+
+
+def renamed_auto(auto: dict[str, Any], old: str, new: str) -> dict[str, Any]:
+    return {
+        key: [new if one == old else one for one in value]
+        if isinstance(value, list)
+        else new
+        if value == old
+        else value
+        for key, value in auto.items()
+    }
+
+
 class Modes:
     """The modes of now, and which of them are on. The options do not change while a manager runs."""
 
     def __init__(self, options: Any) -> None:
         self.all = [
-            Mode(one["id"], one["name"], one["icon"], one["does"], frozenset(one["devices"])) for one in saved(options)
+            Mode(one["id"], one["name"], one["icon"], one["does"], frozenset(one["devices"]), one.get("auto"))
+            for one in saved(options)
         ]
         # Which are on, by id, and since when.
         self.on: dict[str, datetime] = {}

@@ -2232,5 +2232,17 @@
     "other": "Väckt för hand omkring {time}, {hits} av de senaste {n} gångerna"
   },
   "change its rule?": "ändra dess regel?",
-  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Regeln nedan är ändrad: med den hade enheten varit i drift då. Inget sparas förrän du trycker på Spara."
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Regeln nedan är ändrad: med den hade enheten varit i drift då. Inget sparas förrän du trycker på Spara.",
+  "Mode started by itself": "Läget startade av sig självt",
+  "Mode ended by itself": "Läget avslutades av sig självt",
+  "Starts by itself": "Startar av sig självt",
+  "Cannot start or end by itself: something it goes by is gone": "Kan inte starta eller avslutas av sig självt: något det går efter är borta",
+  "Away from": "Borta från",
+  "For a second home, first make a zone of it in Home Assistant.": "Skapa först en zon i Home Assistant för ett andra hem.",
+  "End when the first person is there": "Avsluta när den första personen är där",
+  "Only when it started by itself. A mode you turn on yourself is never ended by this.": "Bara när det startade av sig självt. Ett läge du själv slår på avslutas aldrig av detta.",
+  "Send a message when it starts or ends by itself": "Skicka ett meddelande när det startar eller avslutas av sig självt",
+  "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Ingen kan se att de här personerna kommer dit, eftersom de saknar telefon eller spårare med en plats på kartan: {names}",
+  "when it starts by itself is not in the file": "när det startar av sig självt finns inte i filen",
+  "That zone is not in Home Assistant.": "Den zonen finns inte i Home Assistant."
 }

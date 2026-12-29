@@ -18,7 +18,7 @@ The devices are off duty whatever their rule says. On the day after your last da
 
 Holiday mode does not switch anything off. It tells Off Duty that these devices are off on purpose.
 
-For other occasions, such as guests or a workshop that is closed, make a [mode of your own](modes.md).
+For other occasions, such as guests or a workshop that is closed, make a [mode of your own](modes.md). For a second home that rests while nobody is there, make a mode that [starts by itself](modes.md#a-second-home).
 
 ## Before you go
 

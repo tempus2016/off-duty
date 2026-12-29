@@ -2465,5 +2465,17 @@
     "other": "Probuzeno ručně kolem {time}, {hits} z posledních {n} případů"
   },
   "change its rule?": "změnit jeho pravidlo?",
-  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Pravidlo níže je změněné: s ním by zařízení bylo tehdy v provozu. Nic se neuloží, dokud nestisknete Uložit."
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Pravidlo níže je změněné: s ním by zařízení bylo tehdy v provozu. Nic se neuloží, dokud nestisknete Uložit.",
+  "Mode started by itself": "Režim začal sám",
+  "Mode ended by itself": "Režim skončil sám",
+  "Starts by itself": "Začíná sám",
+  "Cannot start or end by itself: something it goes by is gone": "Nemůže sám začít ani skončit: chybí něco, čím se řídí",
+  "Away from": "Pryč z místa",
+  "For a second home, first make a zone of it in Home Assistant.": "Pro druhý domov nejprve vytvořte v Home Assistantu zónu.",
+  "End when the first person is there": "Ukončit, jakmile je tam první osoba",
+  "Only when it started by itself. A mode you turn on yourself is never ended by this.": "Jen když začal sám. Režim, který zapnete vy, tím nikdy neskončí.",
+  "Send a message when it starts or ends by itself": "Poslat zprávu, když sám začne nebo skončí",
+  "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Nikdo neuvidí, že tam tyto osoby dorazily, protože nemají telefon ani sledování s místem na mapě: {names}",
+  "when it starts by itself is not in the file": "kdy začíná sám, v souboru není",
+  "That zone is not in Home Assistant.": "Tato zóna v Home Assistantu není."
 }

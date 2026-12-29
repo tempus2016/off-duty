@@ -2232,5 +2232,17 @@
     "other": "Svegliato a mano verso le {time}, {hits} delle ultime {n} volte"
   },
   "change its rule?": "cambiare la sua regola?",
-  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "La regola qui sotto è cambiata: con questa il dispositivo sarebbe stato in servizio in quei momenti. Non viene salvato nulla finché non premi Salva."
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "La regola qui sotto è cambiata: con questa il dispositivo sarebbe stato in servizio in quei momenti. Non viene salvato nulla finché non premi Salva.",
+  "Mode started by itself": "Modalità avviata da sola",
+  "Mode ended by itself": "Modalità terminata da sola",
+  "Starts by itself": "Si avvia da sola",
+  "Cannot start or end by itself: something it goes by is gone": "Non può avviarsi né terminare da sola: manca qualcosa su cui si basa",
+  "Away from": "Via da",
+  "For a second home, first make a zone of it in Home Assistant.": "Per una seconda casa, crea prima una zona in Home Assistant.",
+  "End when the first person is there": "Termina quando la prima persona è lì",
+  "Only when it started by itself. A mode you turn on yourself is never ended by this.": "Solo se si è avviata da sola. Una modalità che attivi tu non viene mai terminata da questo.",
+  "Send a message when it starts or ends by itself": "Invia un messaggio quando si avvia o termina da sola",
+  "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Nessuno può vedere arrivare lì queste persone, perché non hanno un telefono o un localizzatore con una posizione sulla mappa: {names}",
+  "when it starts by itself is not in the file": "quando si avvia da sola non è nel file",
+  "That zone is not in Home Assistant.": "Quella zona non è in Home Assistant."
 }

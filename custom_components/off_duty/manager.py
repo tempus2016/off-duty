@@ -82,6 +82,7 @@ from .alerts import (
     targets,
 )
 from .asking import asking
+from .auto_modes import AutoModes
 from .automations import NOT_OFF, SWITCHED_ON, Automations, wanted_of
 from .automations import SWITCHED_OFF as AUTOMATIONS_OFF
 from .automations import choices as automation_choices
@@ -1209,6 +1210,8 @@ class OffDutyManager:
         self.holiday = AutoHoliday(hass, self)
         # The modes beside holiday mode, and which are on. See modes.py.
         self.modes = Modes(entry.options)
+        # The ones that start and end by themselves. See auto_modes.py.
+        self.auto_modes = AutoModes(hass, self)
         # One message about a holiday that is over. See holiday_report.py.
         self.holiday_report = HolidayReport(hass, self)
         # Today's count for the figures at the top of the overview. See figures.py.
@@ -1349,6 +1352,7 @@ class OffDutyManager:
         self.holiday.restore(stored.get("holiday_auto"))
         # A store from before the modes has no such key, nor has one while none is on.
         self.modes.restore(stored.get("modes"))
+        self.auto_modes.restore(stored.get("modes_auto"))
         # A store from before the holiday report has no such key: a holiday that goes on has no known beginning.
         self.holiday_report.restore(stored)
         # A store from before public holidays has no such key.
@@ -1420,6 +1424,7 @@ class OffDutyManager:
         if self.holiday.calendar:
             # Holiday mode by itself knows an event by its start and end, with or without a word.
             self._word_calendars.add(self.holiday.calendar)
+        self._word_calendars |= self.auto_modes.calendars()
         # The hosts that are asked whether they answer. They are asked whatever their device is: an unloaded
         # integration cannot say that its device is back, the ping can.
         self.pings.start(
@@ -1676,6 +1681,7 @@ class OffDutyManager:
         The options are rewritten a moment later, for all the renames of that moment at once: see renames.py.
         """
         moved = self.automations.rename(old, new) | self.public_holidays.renamed(old, new)
+        moved |= self.auto_modes.renamed(old, new)
         if self.internet == old:
             self.internet = new
         for since in (self.unseen_since, self.gone_since):
@@ -1822,6 +1828,7 @@ class OffDutyManager:
         ids.update(self.automations.remembered)
         # Somebody who comes home ends a holiday that started by itself at once, not on the next tick.
         ids.update(self.holiday.entities())
+        ids.update(self.auto_modes.entities())
         if self.public_holidays.source:
             ids.add(self.public_holidays.source)
         if self.internet:
@@ -1849,6 +1856,7 @@ class OffDutyManager:
             if self._started and not self._stopping:
                 # Before the devices: a holiday that starts or ends now is done in this pass.
                 changed |= self.holiday.look(now)
+                changed |= self.auto_modes.look(now)
             if self._started:
                 # While Home Assistant starts every entity is still to come: what is kept from before stands.
                 read = self._read_entities()
@@ -4612,6 +4620,12 @@ class OffDutyManager:
         if internet is not None and internet.config_entry_id == entry_id:
             # Nobody would say that the internet is down.
             return True
+        if any(
+            (source := ent_reg.async_get(entity_id)) is not None and source.config_entry_id == entry_id
+            for entity_id in self.auto_modes.sources()
+        ):
+            # Nobody would be seen to arrive, so the mode would never end by itself.
+            return True
         for state in self.devices.values():
             # Or the value of a device that must stay on is read from it: unloaded, no alert could ever start.
             for key in (CONF_VALUE_ENTITY, CONF_STUCK_ENTITY, CONF_SIGNAL_ENTITY):
@@ -5166,11 +5180,13 @@ class OffDutyManager:
         mode = self.modes.get(mode_id)
         if mode is None or (mode_id in self.modes.on) == on:
             return
+        # It is theirs from here: it is not ended by itself, nor started again for the same absence or event.
+        self.auto_modes.by_hand(mode_id, dt_util.utcnow())
         self.mode_turned(mode, on)
         await self.async_evaluate()
 
     @callback
-    def mode_turned(self, mode: Mode, on: bool) -> None:
+    def mode_turned(self, mode: Mode, on: bool, by_itself: bool = False) -> None:
         """Note that a mode is on or off now. The next look at the devices does the rest."""
         if on:
             self.modes.on[mode.id] = dt_util.utcnow()
@@ -5181,7 +5197,9 @@ class OffDutyManager:
             if on and mode.off and state and state.woken and state.woken_until is None:
                 # It was asked for after the wake, as something set by hand is. One that ends by itself goes on.
                 state.end_wake()
-        self._log_raw(None, self.entry.title, "mode_on" if on else "mode_off", mode.name)
+        # Not why it did so by itself: that says where somebody is, and the log is not only for administrators.
+        action = ("mode_started" if on else "mode_ended") if by_itself else "mode_on" if on else "mode_off"
+        self._log_raw(None, self.entry.title, action, mode.name)
         # Has to outlive a restart, also when no device changes.
         self._save()
 
@@ -5199,6 +5217,8 @@ class OffDutyManager:
                 "on": mode.id in self.modes.on,
                 "since": _iso(self.modes.on.get(mode.id)),
                 "devices": self.mode_devices(mode),
+                # For administrators: access.py leaves it out for anybody else.
+                **self.auto_modes.snapshot(mode.id),
             }
             for mode in self.modes.all
         ]
@@ -6379,6 +6399,7 @@ class OffDutyManager:
             "holiday_auto": self.holiday.saved(),
             "holiday_report": self.holiday_report.saved(),
             **({"modes": on} if (on := self.modes.saved()) else {}),
+            **({"modes_auto": auto} if (auto := self.auto_modes.saved()) else {}),
             "public_holidays": self.public_holidays.saved(),
             "held": self.alerts.saved(),
             "power": self.power.saved(self),

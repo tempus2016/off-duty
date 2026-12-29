@@ -12,7 +12,7 @@ JSON, as `export` builds it:
       "exported": "2026-12-24T10:00:00+00:00",
       "rules": [{"device": {"id", "name", "integration", "manufacturer", "model"}, "rule": {...}}],
       "groups": [{"label": {"id", "name"}, "rule": {...}}, {"area": {"id", "name"}, "rule": {...}}],
-      "modes": [{"name", "icon", "does", "devices": [{"id", "name", ...}]}],      only there with a mode
+      "modes": [{"name", "icon", "does", "devices": [{"id", "name", ...}], "by_itself"}],      only with a mode
       "settings": {"boot_delay": 60, ...}
     }
 
@@ -25,7 +25,9 @@ config entry, the log, or what Off Duty stores about it. Of the settings everyth
 those are phones, and they are another house's.
 
 A mode (modes.py) is in it without whether it is on. By its name it is the same one here or a new one, and it gets the
-devices of the file that are here and have a rule that can take them off duty. A new one is off.
+devices of the file that are here and have a rule that can take them off duty. A new one is off. When it starts and ends
+by itself the file only says so (`by_itself`): the persons, the zone and the calendar are of the house it was written in.
+A mode that is replaced keeps those it has here.
 
 A FILE IS NOT TRUSTED
 
@@ -319,7 +321,13 @@ _FILE = vol.Schema(
         vol.Optional("modes", default=list): vol.All(
             list,
             vol.Length(max=MAX_MODES),
-            [{**MODE_FIELDS, vol.Required("devices"): vol.All(list, vol.Length(max=MAX_RULES), [_DEVICE])}],
+            [
+                {
+                    **MODE_FIELDS,
+                    vol.Required("devices"): vol.All(list, vol.Length(max=MAX_RULES), [_DEVICE]),
+                    vol.Optional("by_itself", default=False): bool,
+                }
+            ],
         ),
         vol.Optional("settings", default=dict): dict,
     }
@@ -386,6 +394,7 @@ def _modes(hass: HomeAssistant, manager: OffDutyManager) -> list[dict[str, Any]]
             "icon": mode.icon,
             "does": mode.does,
             "devices": [_described(hass, device_id) for device_id in manager.mode_devices(mode)],
+            **({"by_itself": True} if mode.auto else {}),
         }
         for mode in manager.modes.all
     ]
@@ -545,6 +554,8 @@ class Item:
     # Of a mode: as it would be saved, and how many devices of the file it does not get here.
     mode: dict[str, Any] = field(default_factory=dict)
     without: int = 0
+    # Of a mode: it starts by itself where the file was written. How is not in the file, and not known here either.
+    by_hand: bool = False
 
     @property
     def where(self) -> tuple[str, int]:
@@ -580,7 +591,14 @@ class Item:
             "stay_on": self.stay_on,
             "acts": self.acts,
             **(
-                {"mode": {"does": self.mode["does"], "devices": len(self.mode["devices"]), "without": self.without}}
+                {
+                    "mode": {
+                        "does": self.mode["does"],
+                        "devices": len(self.mode["devices"]),
+                        "without": self.without,
+                        **({"by_hand": True} if self.by_hand else {}),
+                    }
+                }
                 if self.mode
                 else {}
             ),
@@ -943,6 +961,9 @@ def _plan_modes(
             **{key: wanted[key] for key in ("name", "icon", "does")},
             "devices": fits,
         }
+        if at is not None and "auto" in modes[at]:
+            entry.mode["auto"] = modes[at]["auto"]
+        entry.by_hand = wanted["by_itself"] and "auto" not in entry.mode
         if name in names:
             entry.status = SEVERAL
         elif not fits:

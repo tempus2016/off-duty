@@ -2232,5 +2232,17 @@
     "other": "Herätetty käsin noin kello {time}, {hits}/{n} viime kerrasta"
   },
   "change its rule?": "muutetaanko sen sääntöä?",
-  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Alla olevaa sääntöä on muutettu: sen kanssa laite olisi ollut silloin käytössä. Mitään ei tallenneta, ennen kuin painat Tallenna."
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Alla olevaa sääntöä on muutettu: sen kanssa laite olisi ollut silloin käytössä. Mitään ei tallenneta, ennen kuin painat Tallenna.",
+  "Mode started by itself": "Tila alkoi itsestään",
+  "Mode ended by itself": "Tila päättyi itsestään",
+  "Starts by itself": "Alkaa itsestään",
+  "Cannot start or end by itself: something it goes by is gone": "Ei voi alkaa eikä päättyä itsestään: jokin, minkä mukaan se toimii, puuttuu",
+  "Away from": "Poissa paikasta",
+  "For a second home, first make a zone of it in Home Assistant.": "Luo toista kotia varten ensin vyöhyke Home Assistantissa.",
+  "End when the first person is there": "Lopeta, kun ensimmäinen henkilö on siellä",
+  "Only when it started by itself. A mode you turn on yourself is never ended by this.": "Vain, kun se alkoi itsestään. Itse käynnistämäsi tila ei koskaan pääty tähän.",
+  "Send a message when it starts or ends by itself": "Lähetä viesti, kun se alkaa tai päättyy itsestään",
+  "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Kukaan ei näe näiden henkilöiden saapuvan sinne, koska heillä ei ole puhelinta tai paikanninta, jolla on sijainti kartalla: {names}",
+  "when it starts by itself is not in the file": "se, milloin tila alkaa itsestään, ei ole tiedostossa",
+  "That zone is not in Home Assistant.": "Tuota vyöhykettä ei ole Home Assistantissa."
 }

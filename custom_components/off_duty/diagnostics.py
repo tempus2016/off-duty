@@ -149,6 +149,7 @@ from .const import (
     WAIT_FROM,
     WAIT_MINUTES,
     WAIT_TO,
+    ZONE_HOME,
 )
 from .devices import device_entities, telling_entities
 from .escalation import Step
@@ -388,6 +389,19 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
     return out
 
 
+def _mode_auto(auto: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "away": _plain(auto["away"]),
+        "hours": _plain(auto["hours"]),
+        "persons": len(auto["persons"]),
+        "other_zone": auto["zone"] != ZONE_HOME,
+        "calendar": bool(auto["calendar"]),
+        "word": bool(auto["word"]),
+        "end_home": _plain(auto["end_home"]),
+        "tell": _plain(auto["tell"]),
+    }
+
+
 def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
     out: dict[str, Any] = {key: _plain(options[key]) for key in sorted(_SETTINGS) if key in options}
     # Where the alerts go to, at once and when nobody reacts: how many places, and how many of them are phones
@@ -418,8 +432,8 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
     # Whether somebody gave a price for a kWh, not the price.
     if CONF_ENERGY_PRICE in options:
         out[CONF_ENERGY_PRICE] = bool(options[CONF_ENERGY_PRICE])
-    # How many users may look at the panel without being an administrator, never who.
-    # The modes: what each does, and never the name somebody gave it.
+    # The modes: what each does, and never the name somebody gave it. Of how one starts by itself only how much is chosen:
+    # not which persons, which zone, which calendar or which word.
     if CONF_MODES in options:
         out[CONF_MODES] = [
             {
@@ -427,9 +441,11 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
                 "does": _plain(mode["does"]),
                 "name": _text(mode["name"]),
                 "devices": [alias.id(device_id) for device_id in mode["devices"][:200]],
+                **({"auto": _mode_auto(mode["auto"])} if "auto" in mode else {}),
             }
             for mode in saved_modes(options)
         ]
+    # How many users may look at the panel without being an administrator, never who.
     if CONF_READERS in options:
         chosen = options[CONF_READERS]
         out[CONF_READERS] = len(chosen) if isinstance(chosen, list) else None
@@ -702,6 +718,11 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
         "integrations": _by(states, lambda s: (_entry_of(hass, s) or {}).get("domain")),
         # The modes that are on, and since when. Which devices: under the settings.
         "modes_on": {alias.of("mode", mode_id): _iso(at) for mode_id, at in manager.modes.on.items()},
+        # How many of those started by themselves, and how many absences and events had their turn. Never who is away.
+        "modes_by_themselves": {
+            "on": sum(one.by is not None for one in manager.auto_modes.all.values()),
+            "done": sum(len(one.events_done) + one.away_done for one in manager.auto_modes.all.values()),
+        },
         "pause": {
             "on": manager.paused,
             "since": _iso(manager.paused_since),

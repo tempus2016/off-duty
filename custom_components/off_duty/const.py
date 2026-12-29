@@ -584,6 +584,8 @@ DEFAULT_AWAY_MINUTES: Final = 5
 DEFAULT_NUMBER_MINUTES: Final = 5
 MAX_AWAY_MINUTES: Final = 1440
 PERSON_DOMAIN: Final = "person"
+ZONE_DOMAIN: Final = "zone"
+ZONE_HOME: Final = "zone.home"
 STATE_HOME: Final = "home"
 
 # How often every rule is evaluated, on top of evaluating on each state change.

@@ -2123,5 +2123,17 @@
     "other": "{time} ごろ手動で起こしました（直近 {n} 回中 {hits} 回）"
   },
   "change its rule?": "ルールを変更しますか?",
-  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "下のルールは変更済みです。このルールなら、その時デバイスは稼働中でした。「保存」を押すまで何も保存されません。"
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "下のルールは変更済みです。このルールなら、その時デバイスは稼働中でした。「保存」を押すまで何も保存されません。",
+  "Mode started by itself": "モードが自動で開始しました",
+  "Mode ended by itself": "モードが自動で終了しました",
+  "Starts by itself": "自動で開始します",
+  "Cannot start or end by itself: something it goes by is gone": "自動で開始も終了もできません。判断に使うものがなくなっています",
+  "Away from": "離れている場所",
+  "For a second home, first make a zone of it in Home Assistant.": "2 つ目の家には、まず Home Assistant でゾーンを作成してください。",
+  "End when the first person is there": "最初の 1 人が到着したら終了する",
+  "Only when it started by itself. A mode you turn on yourself is never ended by this.": "自動で開始した場合のみ。自分でオンにしたモードがこれで終了することはありません。",
+  "Send a message when it starts or ends by itself": "自動で開始または終了したときにメッセージを送る",
+  "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "地図上の位置がわかるスマートフォンやトラッカーがないため、次の人の到着はわかりません: {names}",
+  "when it starts by itself is not in the file": "自動で開始する条件はファイルに含まれていません",
+  "That zone is not in Home Assistant.": "そのゾーンは Home Assistant にありません。"
 }

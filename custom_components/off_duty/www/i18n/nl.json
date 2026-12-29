@@ -2232,5 +2232,17 @@
     "other": "Handmatig gewekt rond {time}, {hits} van de laatste {n} keer"
   },
   "change its rule?": "de regel aanpassen?",
-  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "De regel hieronder is aangepast: daarmee was het apparaat toen in dienst geweest. Er wordt niets opgeslagen tot je op Opslaan drukt."
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "De regel hieronder is aangepast: daarmee was het apparaat toen in dienst geweest. Er wordt niets opgeslagen tot je op Opslaan drukt.",
+  "Mode started by itself": "Modus vanzelf gestart",
+  "Mode ended by itself": "Modus vanzelf beëindigd",
+  "Starts by itself": "Start vanzelf",
+  "Cannot start or end by itself: something it goes by is gone": "Kan niet vanzelf starten of eindigen: iets waar hij op let is weg",
+  "Away from": "Weg van",
+  "For a second home, first make a zone of it in Home Assistant.": "Maak voor een tweede huis eerst een zone in Home Assistant.",
+  "End when the first person is there": "Beëindigen zodra de eerste persoon er is",
+  "Only when it started by itself. A mode you turn on yourself is never ended by this.": "Alleen als hij vanzelf is gestart. Een modus die je zelf aanzet, wordt hierdoor nooit beëindigd.",
+  "Send a message when it starts or ends by itself": "Een bericht sturen als hij vanzelf start of eindigt",
+  "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Niemand kan zien dat deze personen daar aankomen, omdat ze geen telefoon of tracker met een plek op de kaart hebben: {names}",
+  "when it starts by itself is not in the file": "wanneer hij vanzelf start staat niet in het bestand",
+  "That zone is not in Home Assistant.": "Die zone staat niet in Home Assistant."
 }

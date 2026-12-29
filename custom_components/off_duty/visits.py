@@ -434,7 +434,7 @@ class Visits:
     def read_elsewhere(self, entry_id: str) -> bool:
         """Whether a rule or a setting of Off Duty goes by an entity of this integration."""
         manager, registry = self.manager, er.async_get(self.hass)
-        read = manager._read_entities() | set(manager.holiday.entities())
+        read = manager._read_entities() | set(manager.holiday.entities()) | manager.auto_modes.sources()
         read |= {manager.internet, manager.public_holidays.source}
         for device_id, rule in manager.rules.items():
             for other in gone_targets(rule):

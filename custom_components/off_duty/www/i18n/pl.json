@@ -1444,11 +1444,11 @@
   "Somebody is home": "Ktoś jest w domu",
   "Start by itself": "Uruchamiaj samoczynnie",
   "Started by itself: an event of {calendar}": "Uruchomiony samoczynnie: wydarzenie z {calendar}",
-  "Started by itself: everybody away since {time}": "Uruchomiony samoczynnie: wszyscy poza domem od {time}",
+  "Started by itself: everybody away since {time}": "Uruchomiony samoczynnie: wszyscy nieobecni od {time}",
   "That is Off Duty's own calendar: it shows what Off Duty does.": "To własny kalendarz Off Duty: pokazuje, co robi Off Duty.",
   "The event of the calendar is over": "Wydarzenie z kalendarza się skończyło",
-  "When everybody has been away for": "Gdy wszyscy są poza domem od",
-  "Who has to be away": "Kto musi być poza domem",
+  "When everybody has been away for": "Gdy wszyscy są nieobecni od",
+  "Who has to be away": "Kto musi być nieobecny",
   "You are told when it starts and when it ends, where the alerts go. A holiday you start yourself is never ended by this.": "Dostaniesz wiadomość, gdy się zacznie i gdy się skończy, tam, gdzie trafiają alerty. Urlop włączony przez ciebie nigdy nie jest przez to kończony.",
   "Saved this month": "Zaoszczędzono w tym miesiącu",
   "Energy that was not used": "Energia, która nie została zużyta",
@@ -2468,5 +2468,17 @@
     "other": "Wybudzone ręcznie około {time}, {hits} z ostatnich {n} razy"
   },
   "change its rule?": "zmienić jego regułę?",
-  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Reguła poniżej jest zmieniona: z nią urządzenie byłoby wtedy w użyciu. Nic nie zostanie zapisane, dopóki nie naciśniesz Zapisz."
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Reguła poniżej jest zmieniona: z nią urządzenie byłoby wtedy w użyciu. Nic nie zostanie zapisane, dopóki nie naciśniesz Zapisz.",
+  "Mode started by itself": "Tryb uruchomiony samoczynnie",
+  "Mode ended by itself": "Tryb zakończony samoczynnie",
+  "Starts by itself": "Uruchamia się samoczynnie",
+  "Cannot start or end by itself: something it goes by is gone": "Nie może samoczynnie się uruchomić ani zakończyć: brakuje czegoś, od czego zależy",
+  "Away from": "Poza miejscem",
+  "For a second home, first make a zone of it in Home Assistant.": "Dla drugiego domu najpierw utwórz strefę w Home Assistant.",
+  "End when the first person is there": "Zakończ, gdy pierwsza osoba będzie na miejscu",
+  "Only when it started by itself. A mode you turn on yourself is never ended by this.": "Tylko gdy uruchomił się samoczynnie. Tryb włączony przez Ciebie nigdy nie jest przez to kończony.",
+  "Send a message when it starts or ends by itself": "Wyślij wiadomość, gdy samoczynnie się uruchomi lub zakończy",
+  "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Nikt nie zobaczy, że te osoby tam dotarły, bo nie mają telefonu ani lokalizatora z miejscem na mapie: {names}",
+  "when it starts by itself is not in the file": "kiedy uruchamia się samoczynnie, nie ma w pliku",
+  "That zone is not in Home Assistant.": "Tej strefy nie ma w Home Assistant."
 }

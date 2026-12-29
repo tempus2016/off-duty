@@ -74,6 +74,8 @@ DEVICE, ENTITY, ENTRY = "device", "entity", "entry"
 CONDITION, VIA, INTEGRATION, SOURCE = "condition", "via", "integration", "source"
 # Who uses it, besides a device, a label and a room.
 SETTING = "setting"
+# A mode that starts and ends by itself, by its id (auto_modes.py).
+MODE = "mode"
 
 # The keys that hold an entity in each condition. The others belong to the rule itself.
 _OF_A_CONDITION = (CONF_ENTITY, CONF_PERSON)
@@ -83,7 +85,7 @@ _OF_A_CONDITION = (CONF_ENTITY, CONF_PERSON)
 class Use:
     """One line: who uses something, and for what."""
 
-    # "device", "label", "area", or SETTING.
+    # "device", "label", "area", SETTING or MODE.
     kind: str
     id: str
     what: str
@@ -176,6 +178,16 @@ def _of_rule(hass: HomeAssistant, rule: dict, user: tuple[str, str]) -> Iterator
         yield DEVICE, device_id, CONF_START_AFTER, None
 
 
+def _of_mode(hass: HomeAssistant, auto: dict[str, Any]) -> Iterator[tuple[str, str]]:
+    """What a mode starts and ends by itself with: what for, and the entity."""
+    if auto.get("away"):
+        yield "zone", auto["zone"]
+        for person in auto["persons"] or [person.entity_id for person in away_people(hass, {})]:
+            yield "persons", person
+    if auto.get("calendar"):
+        yield "calendar", auto["calendar"]
+
+
 @callback
 def gather(hass: HomeAssistant, manager: OffDutyManager) -> dict[str, Any]:
     """The things, the most used first, and how many rules have a template."""
@@ -207,6 +219,9 @@ def gather(hass: HomeAssistant, manager: OffDutyManager) -> dict[str, Any]:
         persons = options.get(CONF_HOLIDAY_PERSONS) or [person.entity_id for person in away_people(hass, {})]
         for person in persons:
             found.entity(person, SETTING, CONF_HOLIDAY_PERSONS, CONF_HOLIDAY_PERSONS)
+    for mode in manager.modes.all:
+        for what, entity_id in _of_mode(hass, mode.auto or {}):
+            found.entity(entity_id, MODE, mode.id, what)
     things = [
         shown
         for (kind, thing_id), uses in found.things.items()

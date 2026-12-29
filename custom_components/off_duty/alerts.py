@@ -241,6 +241,8 @@ class Alerts:
         # and the title of a message about holiday mode. With `DeviceState.held` and `Group.held` that is all.
         self.causes_over: dict[str, dict[str, Any]] = {}
         self.holiday_held = ""
+        # The same for a mode, by its id: whether what waits says that it started, or that it ended.
+        self.modes_held: dict[str, bool] = {}
         # When somebody pressed "Turn on again", by device: what comes of it is an answer, and never waits.
         self._asked: dict[str, datetime] = {}
 
@@ -1385,6 +1387,17 @@ class Alerts:
         return True
 
     @callback
+    def mode_waits(self, mode_id: str, started: bool) -> bool:
+        """Hold back a message that a mode started or ended by itself, as `holiday_waits` does."""
+        if self.quiet_window is None:
+            self.modes_held.pop(mode_id, None)
+            return False
+        if self.modes_held.pop(mode_id, None) is None:
+            self.modes_held[mode_id] = started
+            self.log_held(partial(self.manager.log_holiday, "held_back"))
+        return True
+
+    @callback
     def holiday_told(self) -> None:
         """The report says that the holiday is over: that does not have to be told at the end of Do not disturb."""
         if self.holiday_held == _HOLIDAY[1]:
@@ -1392,7 +1405,8 @@ class Alerts:
 
     def saved(self) -> dict[str, Any]:
         """What waits and is not kept with a device or a cause. For the store."""
-        return {"causes": self.causes_over, "holiday": self.holiday_held}
+        modes = {"modes": self.modes_held} if self.modes_held else {}
+        return {"causes": self.causes_over, "holiday": self.holiday_held, **modes}
 
     def restore(self, saved: Any) -> None:
         """Take what a store has. One from before Do not disturb has nothing."""
@@ -1405,6 +1419,8 @@ class Alerts:
                 self.causes_over[key]["to"] = [p for p in to if isinstance(p, str)] if isinstance(to, list) else []
         holiday = saved.get("holiday")
         self.holiday_held = holiday if holiday in _HOLIDAY else ""
+        modes = saved.get("modes")
+        self.modes_held = {str(k): bool(v) for k, v in (modes if isinstance(modes, dict) else {}).items()}
 
     def _unsure(self, state: DeviceState, kind: str) -> bool:
         """It was solved, but it looks wrong again: soon there is an alert, or it is really solved."""
@@ -1423,7 +1439,8 @@ class Alerts:
         One alert alone goes as it always does, with its text and its buttons.
         """
         devices, groups = self.manager.devices.values(), self.manager.causes.values()
-        if not (self.causes_over or self.holiday_held or any(s.held for s in devices) or any(g.held for g in groups)):
+        held = self.causes_over or self.holiday_held or self.modes_held
+        if not (held or any(s.held for s in devices) or any(g.held for g in groups)):
             return False
         quiet = self.quiet_window is not None
         # The lines about what is wrong, and for each what sends it by itself and what notes that it was told.
@@ -1494,12 +1511,17 @@ class Alerts:
                 if over["title"] != _CAUSE_OVER[0] or names:
                     solved.append((over["title"], {"name": over["name"], "names": ", ".join(names[:CAUSE_NAMES])}))
                     tell_second(Step(to=over.get("to") or []), solved[-1])
-            changed |= bool(self.causes_over or self.holiday_held)
+            changed |= bool(held)
             self.causes_over = {}
             # Somebody may have ended it, or started another one, by hand.
             if self.holiday_held and (self.holiday_held == _HOLIDAY[0]) == bool(self.manager.on_holiday):
                 solved.append((self.holiday_held, {}))
             self.holiday_held = ""
+            for mode_id, started in self.modes_held.items():
+                # Or turned it on or off by hand, or deleted it.
+                if (mode := self.manager.modes.get(mode_id)) and (mode_id in self.manager.modes.on) == started:
+                    solved.append(("mode_started_title" if started else "mode_ended_title", {"name": mode.name}))
+            self.modes_held = {}
         for target, lines in second.items():
             self.hass.async_create_task(self._send_waited(target, lines), "off_duty notify")
         if not self.notify or not (wrong or solved):

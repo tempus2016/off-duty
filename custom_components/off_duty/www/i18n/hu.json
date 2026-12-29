@@ -2230,5 +2230,17 @@
     "other": "Kézzel felébresztve {time} körül, az utolsó {n} alkalomból {hits}"
   },
   "change its rule?": "módosítja a szabályát?",
-  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Az alábbi szabály módosítva van: ezzel az eszköz akkor üzemben lett volna. Semmi sem lesz mentve, amíg meg nem nyomja a Mentés gombot."
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Az alábbi szabály módosítva van: ezzel az eszköz akkor üzemben lett volna. Semmi sem lesz mentve, amíg meg nem nyomja a Mentés gombot.",
+  "Mode started by itself": "A mód magától elindult",
+  "Mode ended by itself": "A mód magától véget ért",
+  "Starts by itself": "Magától indul",
+  "Cannot start or end by itself: something it goes by is gone": "Nem tud magától elindulni vagy véget érni: valami, amihez igazodik, eltűnt",
+  "Away from": "Távol innen",
+  "For a second home, first make a zone of it in Home Assistant.": "Egy második otthonhoz először hozzon létre egy zónát a Home Assistantban.",
+  "End when the first person is there": "Befejezés, amint az első személy ott van",
+  "Only when it started by itself. A mode you turn on yourself is never ended by this.": "Csak ha magától indult. Az Ön által bekapcsolt módot ez soha nem fejezi be.",
+  "Send a message when it starts or ends by itself": "Üzenet küldése, amikor magától elindul vagy véget ér",
+  "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Senki sem látja, hogy ezek a személyek odaérnek, mert nincs telefonjuk vagy követőjük, amelynek helye van a térképen: {names}",
+  "when it starts by itself is not in the file": "hogy mikor indul magától, nincs a fájlban",
+  "That zone is not in Home Assistant.": "Ez a zóna nincs a Home Assistantban."
 }
