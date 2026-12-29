@@ -2244,5 +2244,14 @@
   "Send a message when it starts or ends by itself": "Enviar uma mensagem quando começar ou terminar sozinho",
   "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Ninguém consegue ver estas pessoas chegarem lá, porque não têm telemóvel nem localizador com um local no mapa: {names}",
   "when it starts by itself is not in the file": "quando começa sozinho não está no ficheiro",
-  "That zone is not in Home Assistant.": "Essa zona não está no Home Assistant."
+  "That zone is not in Home Assistant.": "Essa zona não está no Home Assistant.",
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was unavailable": {
+    "one": "Cerca de {gone} dos {lines} avisos e erros que a integração escreveu em {n} dias surgiram enquanto estava indisponível",
+    "other": "Cerca de {gone} dos {lines} avisos e erros que a integração escreveu em {n} dias surgiram enquanto estava indisponível"
+  },
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable": {
+    "one": "Cerca de {gone} dos {lines} avisos e erros que a integração escreveu em {n} dias surgiram enquanto estava em repouso ou indisponível",
+    "other": "Cerca de {gone} dos {lines} avisos e erros que a integração escreveu em {n} dias surgiram enquanto estava em repouso ou indisponível"
+  },
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Está desligado de propósito nessas alturas? Uma regra para essas horas acaba com os erros. Se devia estar ligado, veja primeiro o registo do Home Assistant: pode ser uma avaria real."
 }

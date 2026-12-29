@@ -2480,5 +2480,18 @@
   "Send a message when it starts or ends by itself": "Надсилати повідомлення, коли він сам починається або завершується",
   "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Ніхто не побачить, що ці особи туди прибули, бо в них немає телефона чи трекера з місцем на карті: {names}",
   "when it starts by itself is not in the file": "коли він починається сам, у файлі не вказано",
-  "That zone is not in Home Assistant.": "Цієї зони немає в Home Assistant."
+  "That zone is not in Home Assistant.": "Цієї зони немає в Home Assistant.",
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was unavailable": {
+    "one": "Близько {gone} із {lines} попереджень і помилок, які записала інтеграція за {n} дн., з’явилися, коли пристрій був недоступний",
+    "few": "Близько {gone} із {lines} попереджень і помилок, які записала інтеграція за {n} дн., з’явилися, коли пристрій був недоступний",
+    "many": "Близько {gone} із {lines} попереджень і помилок, які записала інтеграція за {n} дн., з’явилися, коли пристрій був недоступний",
+    "other": "Близько {gone} із {lines} попереджень і помилок, які записала інтеграція за {n} дн., з’явилися, коли пристрій був недоступний"
+  },
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable": {
+    "one": "Близько {gone} із {lines} попереджень і помилок, які записала інтеграція за {n} дн., з’явилися, коли пристрій був у спокої або недоступний",
+    "few": "Близько {gone} із {lines} попереджень і помилок, які записала інтеграція за {n} дн., з’явилися, коли пристрій був у спокої або недоступний",
+    "many": "Близько {gone} із {lines} попереджень і помилок, які записала інтеграція за {n} дн., з’явилися, коли пристрій був у спокої або недоступний",
+    "other": "Близько {gone} із {lines} попереджень і помилок, які записала інтеграція за {n} дн., з’явилися, коли пристрій був у спокої або недоступний"
+  },
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Він тоді вимкнений навмисно? Правило на цей час припинить помилки. Якщо він має бути ввімкнений, спершу перегляньте журнал Home Assistant: це може бути справжня несправність."
 }

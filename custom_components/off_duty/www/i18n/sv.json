@@ -2244,5 +2244,14 @@
   "Send a message when it starts or ends by itself": "Skicka ett meddelande när det startar eller avslutas av sig självt",
   "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Ingen kan se att de här personerna kommer dit, eftersom de saknar telefon eller spårare med en plats på kartan: {names}",
   "when it starts by itself is not in the file": "när det startar av sig självt finns inte i filen",
-  "That zone is not in Home Assistant.": "Den zonen finns inte i Home Assistant."
+  "That zone is not in Home Assistant.": "Den zonen finns inte i Home Assistant.",
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was unavailable": {
+    "one": "Omkring {gone} av de {lines} varningar och fel som dess integration skrev på {n} dagar kom medan den var otillgänglig",
+    "other": "Omkring {gone} av de {lines} varningar och fel som dess integration skrev på {n} dagar kom medan den var otillgänglig"
+  },
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable": {
+    "one": "Omkring {gone} av de {lines} varningar och fel som dess integration skrev på {n} dagar kom medan den var i vila eller otillgänglig",
+    "other": "Omkring {gone} av de {lines} varningar och fel som dess integration skrev på {n} dagar kom medan den var i vila eller otillgänglig"
+  },
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Är den av med flit då? En regel för de tiderna får slut på felen. Om den borde vara på, titta först i Home Assistants logg: det kan vara ett verkligt fel."
 }

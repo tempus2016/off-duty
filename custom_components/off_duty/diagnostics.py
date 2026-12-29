@@ -809,6 +809,10 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
             "failing_integrations": len(manager.failing.periods),
             "new": len(manager.new_devices.offered),
             "new_answered": len(manager.new_devices.answered),
+            # Which integrations write to the log while their device is away: only how many.
+            "noisy_counted": len(manager.noisy.records),
+            "noisy": len(manager.noisy.items()),
+            "noisy_ignored": len(manager.noisy.ignored),
         },
         "summary": {"on": manager.summary.enabled, "next": _iso(manager.summary.due_at)},
         "energy": _energy(manager),

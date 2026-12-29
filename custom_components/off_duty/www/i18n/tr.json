@@ -2177,5 +2177,12 @@
   "Send a message when it starts or ends by itself": "Kendiliğinden başladığında veya bittiğinde mesaj gönder",
   "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Haritada konumu olan bir telefonları veya izleyicileri olmadığı için bu kişilerin oraya geldiğini kimse göremez: {names}",
   "when it starts by itself is not in the file": "kendiliğinden ne zaman başladığı dosyada yok",
-  "That zone is not in Home Assistant.": "Bu bölge Home Assistant'ta yok."
+  "That zone is not in Home Assistant.": "Bu bölge Home Assistant'ta yok.",
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was unavailable": {
+    "other": "Entegrasyonunun {n} günde yazdığı {lines} uyarı ve hatanın yaklaşık {gone} tanesi cihaz kullanım dışıyken geldi"
+  },
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable": {
+    "other": "Entegrasyonunun {n} günde yazdığı {lines} uyarı ve hatanın yaklaşık {gone} tanesi cihaz dinlenmede veya kullanım dışıyken geldi"
+  },
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "O sırada bilerek mi kapalı? O zamanlar için bir kural hataları bitirir. Açık olması gerekiyorsa önce Home Assistant günlüğüne bakın: gerçek bir arıza olabilir."
 }

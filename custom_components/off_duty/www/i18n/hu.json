@@ -2242,5 +2242,14 @@
   "Send a message when it starts or ends by itself": "Üzenet küldése, amikor magától elindul vagy véget ér",
   "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Senki sem látja, hogy ezek a személyek odaérnek, mert nincs telefonjuk vagy követőjük, amelynek helye van a térképen: {names}",
   "when it starts by itself is not in the file": "hogy mikor indul magától, nincs a fájlban",
-  "That zone is not in Home Assistant.": "Ez a zóna nincs a Home Assistantban."
+  "That zone is not in Home Assistant.": "Ez a zóna nincs a Home Assistantban.",
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was unavailable": {
+    "one": "Az integrációja által {n} nap alatt írt {lines} figyelmeztetésből és hibából körülbelül {gone} akkor érkezett, amikor nem volt elérhető",
+    "other": "Az integrációja által {n} nap alatt írt {lines} figyelmeztetésből és hibából körülbelül {gone} akkor érkezett, amikor nem volt elérhető"
+  },
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable": {
+    "one": "Az integrációja által {n} nap alatt írt {lines} figyelmeztetésből és hibából körülbelül {gone} akkor érkezett, amikor pihenőben volt vagy nem volt elérhető",
+    "other": "Az integrációja által {n} nap alatt írt {lines} figyelmeztetésből és hibából körülbelül {gone} akkor érkezett, amikor pihenőben volt vagy nem volt elérhető"
+  },
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Olyankor szándékosan van kikapcsolva? Egy szabály ezekre az időkre megszünteti a hibákat. Ha bekapcsolva kellene lennie, előbb nézze meg a Home Assistant naplóját: valódi hiba is lehet."
 }

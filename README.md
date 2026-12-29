@@ -353,6 +353,10 @@ in the panel. A device whose integration cannot connect right now is listed the 
   10 minutes, its devices without a rule are suggested at once, with no history needed: *Its integration cannot
   connect since 23:31*. Off Duty keeps its own record of these periods for 14 days, so after a few days it says
   *3 nights in a row from about 23:30*. An integration that failed for good, or asks you to sign in, is left out.
+- **An integration that fills the log.** Some stay loaded while their device is off and write an error at every try.
+  After 3 days with such outages and 100 lines it says so: *About 1,180 of the 1,204 warnings and errors its
+  integration wrote in 7 days came while it was unavailable*. Errors at all hours are more likely a real fault, so
+  those are not suggested. Off Duty only counts lines and never keeps their text.
 - **A device with a label named *Off Duty*.** Use it to mark several devices from the device list,
   then give each one a rule.
 - **A device that must stay on.** A smoke, carbon monoxide, gas or leak sensor, or a thermometer named fridge

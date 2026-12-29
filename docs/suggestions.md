@@ -151,6 +151,34 @@ What is left out:
 
 When the daily look through the history finds the same device, you get one suggestion. A plug, a plug's power, something else that is off at the same times, a time of day or the sun from the history goes first, because it comes with a rule that fits. An integration that cannot connect goes before *Mostly offline*, *offline now and then* and the label.
 
+## An integration that fills the log
+
+Some integrations do not fail when their device is switched off. They stay loaded and write an error at every try, hundreds in a night. When that happens again and again, the Overview says so:
+
+*Office printer · About 1,180 of the 1,204 warnings and errors its integration wrote in 7 days came while it was unavailable · is it ever off on purpose?*
+
+**Review** opens the editor, with that line, since when it was counted, and **Ignore**. Off Duty cannot tell when the device is off, so you choose the rule. When the device has an address, *It does not answer on the network* is filled in.
+
+A device that has a rule can be in this list too, with *change its rule?*. Then the errors came while it was off duty or unavailable, and its integration was still loaded. Maybe the rule only [marks it](rules.md#only-mark-it), or its hours do not cover all the time the device is off.
+
+**When it is suggested.** In the last 7 days, all of this:
+
+- at least 100 warnings and errors while the device was away: unavailable, or off duty by its rule;
+- at least 9 out of 10 of all the lines of its integration came then;
+- on at least 3 different days, in at least 3 outages it came back from, and not more than 4 outages a day.
+
+Errors at all hours, a device that comes and goes all day and one that never comes back are more likely a real fault, so they are not in this list. Nor is an integration that asks you to sign in again. **A device that should be on and is not can look the same as one that is switched off.** If you did not switch it off, look at the log of Home Assistant before you make a rule.
+
+**Never suggested:** an integration that Off Duty never unloads, such as MQTT or ZHA, one with a device that [must stay on](must-stay-on.md) or looks as if it must, one with a device you ignored, a rule [on trial](rules.md#try-a-rule-first) or one that [cannot work](troubleshooting.md#a-rule-that-cannot-work). An integration that [cannot connect](#an-integration-that-cannot-connect) at all has a suggestion of its own, and a device is never suggested twice.
+
+**The count is about, not exact.** Off Duty holds the lines against its devices once a minute. The log does not say which device a line is about:
+
+- With several devices under one integration entry, all of them have to be away.
+- With several entries of one integration, such as two TVs, lines only count when exactly one of them was away. Two that are always off together are therefore not found.
+- Lines of a library count when only one of your integrations uses it.
+
+**What is kept** is a number for each day and each integration entry, for 7 days: how many lines, how many of them while the device was away, and how many outages. Off Duty never keeps, shows or exports the text of a line. It counts from the day of the update to the version that has this, so the first suggestion comes after 3 days. When you change the rule of a device, the counting starts again. Only administrators see it, it sends no notification, and it is not counted in the [weekly summary](alerts-and-notifications.md).
+
 ## A device that must stay on
 
 The other suggestions are for devices that are off on purpose. This one is for the opposite: a device you would want to know about when it goes missing, and that has no rule yet.
@@ -341,14 +369,14 @@ Create a label named **Off Duty** and give it to devices from the device list. T
 
 Under **Settings → Suggestions**:
 
-- **Suggest devices** turns suggestions on or off. Off, the Overview does not suggest a longer boot delay either; the editor still shows it. It does not point out unused rules, rules you correct by hand or devices that could have one rule together, and does not ask about devices that never come back or that are new. Off Duty also stops recording which integrations cannot connect.
+- **Suggest devices** turns suggestions on or off. Off, the Overview does not suggest a longer boot delay either; the editor still shows it. It does not point out unused rules, rules you correct by hand or devices that could have one rule together, and does not ask about devices that never come back or that are new. Off Duty also stops recording which integrations cannot connect or fill the log.
 - **Look now** looks through the history straight away.
-- **Suggest again** brings back the devices you ignored, new ones you said no to, the boot delays you ignored, the unused rules you kept, the better rules you ignored, the devices you still have, and the rooms and labels you do not want one rule for.
+- **Suggest again** brings back the devices you ignored, new ones you said no to, the boot delays you ignored, the unused rules you kept, the better rules you ignored, the integrations that fill the log, the devices you still have, and the rooms and labels you do not want one rule for.
 
 ## How far back
 
 The daily look goes back 14 days, or as far as your recorder keeps history. That is 10 days unless you changed it. It needs the recorder, and entities you excluded from it cannot be matched.
 
-An [integration that cannot connect](#an-integration-that-cannot-connect), a [longer boot delay](#a-longer-boot-delay) a [rule that is not used](#a-rule-that-is-not-used) and a [rule you correct by hand](#a-rule-you-correct-by-hand) need no recorder: Off Duty notes those itself, from the day you install it or turn suggestions on. It keeps 14 days of the first and the last 8 starts of the second.
+An [integration that cannot connect](#an-integration-that-cannot-connect), an [integration that fills the log](#an-integration-that-fills-the-log), a [longer boot delay](#a-longer-boot-delay), a [rule that is not used](#a-rule-that-is-not-used) and a [rule you correct by hand](#a-rule-you-correct-by-hand) need no recorder: Off Duty notes those itself, from the day you install it or turn suggestions on. It keeps 14 days of the first, 7 days of the second and the last 8 starts of the third.
 
 Nothing is sent to the internet. The only thing that leaves Home Assistant is a ping to a device on your own network, before the [network rule](#a-device-that-is-offline-now-and-then) is suggested for it.

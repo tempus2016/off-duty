@@ -2135,5 +2135,12 @@
   "Send a message when it starts or ends by itself": "自動で開始または終了したときにメッセージを送る",
   "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "地図上の位置がわかるスマートフォンやトラッカーがないため、次の人の到着はわかりません: {names}",
   "when it starts by itself is not in the file": "自動で開始する条件はファイルに含まれていません",
-  "That zone is not in Home Assistant.": "そのゾーンは Home Assistant にありません。"
+  "That zone is not in Home Assistant.": "そのゾーンは Home Assistant にありません。",
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was unavailable": {
+    "other": "統合が {n} 日間に書いた警告とエラー {lines} 件のうち約 {gone} 件は、利用不可の間のものです"
+  },
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable": {
+    "other": "統合が {n} 日間に書いた警告とエラー {lines} 件のうち約 {gone} 件は、休止中または利用不可の間のものです"
+  },
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "その間は意図的にオフにしていますか? その時間のルールを作るとエラーは止まります。オンのはずなら、まず Home Assistant のログを確認してください。本当の故障かもしれません。"
 }

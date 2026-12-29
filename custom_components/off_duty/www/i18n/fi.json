@@ -2244,5 +2244,14 @@
   "Send a message when it starts or ends by itself": "Lähetä viesti, kun se alkaa tai päättyy itsestään",
   "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Kukaan ei näe näiden henkilöiden saapuvan sinne, koska heillä ei ole puhelinta tai paikanninta, jolla on sijainti kartalla: {names}",
   "when it starts by itself is not in the file": "se, milloin tila alkaa itsestään, ei ole tiedostossa",
-  "That zone is not in Home Assistant.": "Tuota vyöhykettä ei ole Home Assistantissa."
+  "That zone is not in Home Assistant.": "Tuota vyöhykettä ei ole Home Assistantissa.",
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was unavailable": {
+    "one": "Noin {gone} niistä {lines} varoituksesta ja virheestä, jotka sen integraatio kirjoitti {n} päivässä, tuli, kun se oli ei saatavilla",
+    "other": "Noin {gone} niistä {lines} varoituksesta ja virheestä, jotka sen integraatio kirjoitti {n} päivässä, tuli, kun se oli ei saatavilla"
+  },
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable": {
+    "one": "Noin {gone} niistä {lines} varoituksesta ja virheestä, jotka sen integraatio kirjoitti {n} päivässä, tuli, kun se oli levossa tai ei saatavilla",
+    "other": "Noin {gone} niistä {lines} varoituksesta ja virheestä, jotka sen integraatio kirjoitti {n} päivässä, tuli, kun se oli levossa tai ei saatavilla"
+  },
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Onko se silloin tarkoituksella pois päältä? Sääntö niille ajoille lopettaa virheet. Jos sen pitäisi olla päällä, katso ensin Home Assistantin lokia: kyseessä voi olla todellinen vika."
 }

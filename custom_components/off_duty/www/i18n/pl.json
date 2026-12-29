@@ -2480,5 +2480,18 @@
   "Send a message when it starts or ends by itself": "Wyślij wiadomość, gdy samoczynnie się uruchomi lub zakończy",
   "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Nikt nie zobaczy, że te osoby tam dotarły, bo nie mają telefonu ani lokalizatora z miejscem na mapie: {names}",
   "when it starts by itself is not in the file": "kiedy uruchamia się samoczynnie, nie ma w pliku",
-  "That zone is not in Home Assistant.": "Tej strefy nie ma w Home Assistant."
+  "That zone is not in Home Assistant.": "Tej strefy nie ma w Home Assistant.",
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was unavailable": {
+    "one": "Około {gone} z {lines} ostrzeżeń i błędów zapisanych przez integrację w ciągu {n} dni pojawiło się, gdy urządzenie było niedostępne",
+    "few": "Około {gone} z {lines} ostrzeżeń i błędów zapisanych przez integrację w ciągu {n} dni pojawiło się, gdy urządzenie było niedostępne",
+    "many": "Około {gone} z {lines} ostrzeżeń i błędów zapisanych przez integrację w ciągu {n} dni pojawiło się, gdy urządzenie było niedostępne",
+    "other": "Około {gone} z {lines} ostrzeżeń i błędów zapisanych przez integrację w ciągu {n} dni pojawiło się, gdy urządzenie było niedostępne"
+  },
+  "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable": {
+    "one": "Około {gone} z {lines} ostrzeżeń i błędów zapisanych przez integrację w ciągu {n} dni pojawiło się, gdy urządzenie było w spoczynku lub niedostępne",
+    "few": "Około {gone} z {lines} ostrzeżeń i błędów zapisanych przez integrację w ciągu {n} dni pojawiło się, gdy urządzenie było w spoczynku lub niedostępne",
+    "many": "Około {gone} z {lines} ostrzeżeń i błędów zapisanych przez integrację w ciągu {n} dni pojawiło się, gdy urządzenie było w spoczynku lub niedostępne",
+    "other": "Około {gone} z {lines} ostrzeżeń i błędów zapisanych przez integrację w ciągu {n} dni pojawiło się, gdy urządzenie było w spoczynku lub niedostępne"
+  },
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Czy jest wtedy celowo wyłączone? Reguła na ten czas zakończy błędy. Jeśli powinno być włączone, najpierw zajrzyj do logu Home Assistanta: może to być prawdziwa usterka."
 }
