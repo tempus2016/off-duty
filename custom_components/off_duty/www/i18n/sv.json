@@ -2114,5 +2114,16 @@
   "asked, and nobody answered": "frågat, men ingen svarade",
   "asked, and the answer was no": "frågat, och svaret var nej",
   "{who} asks to wake it": "{who} ber om att väcka den",
-  "How long to wake it, in minutes": "Hur länge den väcks, i minuter"
+  "How long to wake it, in minutes": "Hur länge den väcks, i minuter",
+  "Weaker signal": "Svagare signal",
+  "Signal fine again": "Signalen är bra igen",
+  "Signal {now} (it was {usual})": "Signal {now} (den var {usual})",
+  "Signal {now}, {fall} weaker than before": "Signal {now}, {fall} svagare än förut",
+  "It dropped out at {limit} before": "Den har tappat kontakten vid {limit} tidigare",
+  "Its signal sensor is disabled. Enable it in Home Assistant first.": "Dess signalsensor är inaktiverad. Aktivera den först i Home Assistant.",
+  "Home Assistant keeps no statistics of its signal sensor.": "Home Assistant för ingen statistik över dess signalsensor.",
+  "For a fall that lasts for days, before the device drops out.": "För en försvagning som varar i flera dagar, innan enheten tappar kontakten.",
+  "Days on record: {n} of {needs}.": "Registrerade dagar: {n} av {needs}.",
+  "The last two weeks": "De senaste två veckorna",
+  "Warn when its signal gets weaker": "Larma när signalen blir svagare"
 }

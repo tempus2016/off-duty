@@ -2013,5 +2013,16 @@
   "asked, and nobody answered": "依頼しましたが、だれも回答しませんでした",
   "asked, and the answer was no": "依頼しましたが、回答は「いいえ」でした",
   "{who} asks to wake it": "{who} が起こすよう依頼しています",
-  "How long to wake it, in minutes": "起こしておく時間（分）"
+  "How long to wake it, in minutes": "起こしておく時間（分）",
+  "Weaker signal": "電波が弱い",
+  "Signal fine again": "電波が正常に戻りました",
+  "Signal {now} (it was {usual})": "電波 {now} (以前は {usual})",
+  "Signal {now}, {fall} weaker than before": "電波 {now}、以前より {fall} 弱い",
+  "It dropped out at {limit} before": "以前 {limit} で接続が切れました",
+  "Its signal sensor is disabled. Enable it in Home Assistant first.": "電波センサーが無効です。先に Home Assistant で有効にしてください。",
+  "Home Assistant keeps no statistics of its signal sensor.": "Home Assistant は電波センサーの統計を記録していません。",
+  "For a fall that lasts for days, before the device drops out.": "何日も続く低下を、デバイスの接続が切れる前に知らせます。",
+  "Days on record: {n} of {needs}.": "記録のある日数: {n} / {needs}。",
+  "The last two weeks": "直近 2 週間",
+  "Warn when its signal gets weaker": "電波が弱くなったときにアラート"
 }

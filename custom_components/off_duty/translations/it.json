@@ -81,6 +81,7 @@
           "value_minutes": "Per almeno",
           "stuck_entity": "Avvisa quando un valore è bloccato",
           "stuck_hours": "Uguale per",
+          "signal_entity": "Avvisa quando il segnale si indebolisce",
           "can_wait": "I suoi avvisi possono aspettare",
           "wake_switch": "La sveglia accende prima questo",
           "wake_lan": "Sveglialo tramite la rete",
@@ -143,6 +144,7 @@
           "value_minutes": "Per quanto tempo il valore deve prima essere fuori dal limite. 30 minuti se lasciato vuoto.",
           "stuck_entity": "Per un dispositivo che risponde ancora ma è bloccato, come un termometro che mostra la stessa temperatura per giorni. Non per qualcosa che può giustamente restare uguale, come una porta o un serbatoio pieno. Lascia vuoto per nessun avviso.",
           "stuck_hours": "Per quanto tempo deve prima dire esattamente la stessa cosa. 48 ore se lasciato vuoto.",
+          "signal_entity": "Il sensore di questo dispositivo che dice quanto è forte il segnale. Off Duty confronta le ultime due settimane e avvisa quando cala nettamente per giorni. Lascia vuoto per nessun avviso.",
           "can_wait": "Durante Non disturbare arrivano alla fine, anche quando il dispositivo manca.",
           "wake_switch": "Solo quando qualcuno sveglia il dispositivo e questo è spento. Il dispositivo ha poi la sua attesa di avvio per partire. Off Duty non lo spegne mai di nuovo. Chiunque possa svegliare il dispositivo può accenderlo in questo modo.",
           "wake_lan": "Invia un segnale Wake-on-LAN quando qualcuno lo sveglia. Anche quando torna e niente dice che è acceso, per esempio dopo un orario o una vacanza. Il dispositivo ha poi la sua attesa di avvio per accendersi. Nessuno può dire se il segnale è arrivato.",
@@ -494,6 +496,10 @@
     "stuck": {
       "title": "{name}: un valore è bloccato",
       "description": "{name} deve restare acceso. Risponde ancora, ma {entity} dice esattamente la stessa cosa da {hours} ore o più. Controlla il dispositivo. La segnalazione scompare da sola quando il valore cambia."
+    },
+    "signal_weak": {
+      "title": "{name} ha un segnale più debole",
+      "description": "{name} deve restare acceso. Il suo segnale è molto più debole da giorni: {now}, prima era {usual}. Potrebbe disconnettersi. Avvicinalo o metti un ripetitore in mezzo. La segnalazione scompare da sola quando il segnale torna migliore."
     },
     "cause_hub": {
       "title": "{name} non è disponibile",
@@ -897,6 +903,11 @@
     "stuck": "{entity} dice esattamente la stessa cosa da {lasted}.",
     "stuck_ok_title": "{name}: il valore cambia di nuovo",
     "stuck_ok": "{entity} dice di nuovo qualcos'altro.",
+    "signal_weak_title": "{name} ha un segnale più debole",
+    "signal_weak": "Il segnale ora è {now}, {fall} più debole di prima. Avvicina il dispositivo o metti un ripetitore in mezzo.",
+    "signal_weak_near": "Il segnale ora è {now}, {fall} più debole di prima. In passato si è disconnesso a {limit}. Avvicina il dispositivo o metti un ripetitore in mezzo.",
+    "signal_ok_title": "{name} ha di nuovo un segnale migliore",
+    "signal_ok": "Il segnale ora è {now}.",
     "cause_hub_title": "{name} non è disponibile",
     "cause_hub": "Dispositivi dietro di lui spariti anch'essi: {count}. Devono restare accesi: {watched} ({names}). Un avviso per tutti.",
     "cause_integration_title": "{name}: mancano i suoi dispositivi",

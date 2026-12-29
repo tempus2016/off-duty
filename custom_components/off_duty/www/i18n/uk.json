@@ -2328,5 +2328,16 @@
   "asked, and nobody answered": "прохання надіслано, ніхто не відповів",
   "asked, and the answer was no": "прохання надіслано, відповідь: ні",
   "{who} asks to wake it": "{who} просить розбудити",
-  "How long to wake it, in minutes": "На скільки хвилин розбудити"
+  "How long to wake it, in minutes": "На скільки хвилин розбудити",
+  "Weaker signal": "Слабший сигнал",
+  "Signal fine again": "Сигнал знову в нормі",
+  "Signal {now} (it was {usual})": "Сигнал {now} (був {usual})",
+  "Signal {now}, {fall} weaker than before": "Сигнал {now}, слабший, ніж раніше, на {fall}",
+  "It dropped out at {limit} before": "Раніше зв'язок зникав при {limit}",
+  "Its signal sensor is disabled. Enable it in Home Assistant first.": "Його датчик сигналу вимкнено. Спочатку ввімкніть його в Home Assistant.",
+  "Home Assistant keeps no statistics of its signal sensor.": "Home Assistant не веде статистику його датчика сигналу.",
+  "For a fall that lasts for days, before the device drops out.": "Для послаблення, що триває кілька днів, поки зв'язок ще не зник.",
+  "Days on record: {n} of {needs}.": "Записано днів: {n} з {needs}.",
+  "The last two weeks": "Останні два тижні",
+  "Warn when its signal gets weaker": "Сповіщати, коли сигнал слабшає"
 }

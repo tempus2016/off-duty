@@ -2013,5 +2013,16 @@
   "asked, and nobody answered": "요청했지만 아무도 답하지 않음",
   "asked, and the answer was no": "요청했지만 거절됨",
   "{who} asks to wake it": "{who} 님이 깨우기를 요청함",
-  "How long to wake it, in minutes": "깨워 둘 시간(분)"
+  "How long to wake it, in minutes": "깨워 둘 시간(분)",
+  "Weaker signal": "약해진 신호",
+  "Signal fine again": "신호가 다시 정상",
+  "Signal {now} (it was {usual})": "신호 {now} (이전 {usual})",
+  "Signal {now}, {fall} weaker than before": "신호 {now}, 이전보다 {fall} 약함",
+  "It dropped out at {limit} before": "전에 {limit}에서 연결이 끊김",
+  "Its signal sensor is disabled. Enable it in Home Assistant first.": "신호 센서가 비활성화되어 있습니다. 먼저 Home Assistant에서 활성화하세요.",
+  "Home Assistant keeps no statistics of its signal sensor.": "Home Assistant에 신호 센서의 통계가 없습니다.",
+  "For a fall that lasts for days, before the device drops out.": "며칠 동안 이어지는 신호 저하를 기기 연결이 끊기기 전에 알립니다.",
+  "Days on record: {n} of {needs}.": "기록된 날: {needs}일 중 {n}일.",
+  "The last two weeks": "최근 2주",
+  "Warn when its signal gets weaker": "신호가 약해지면 경고"
 }

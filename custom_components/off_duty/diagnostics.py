@@ -599,7 +599,7 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
             "stuck": state.stuck,
             "stuck_since": _iso(state.stuck_since),
             # The numbers and the moments of the watch over its signal. See signal_watch.py.
-            "signal": state.signal.saved(),
+            **({"signal": state.signal.saved()} if state.signal.looked or state.signal.since else {}),
         }
     return about
 

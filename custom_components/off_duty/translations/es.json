@@ -81,6 +81,7 @@
           "value_minutes": "Durante al menos",
           "stuck_entity": "Avisar cuando un valor se quede atascado",
           "stuck_hours": "El mismo durante",
+          "signal_entity": "Avisar cuando su señal se debilite",
           "can_wait": "Sus avisos pueden esperar",
           "wake_switch": "Al despertar, primero se enciende esto",
           "wake_lan": "Despertarlo por la red",
@@ -143,6 +144,7 @@
           "value_minutes": "Cuánto tiempo debe estar antes el valor fuera del límite. 30 minutos si se deja vacío.",
           "stuck_entity": "Para un dispositivo que sigue respondiendo pero está colgado, como un termómetro que muestra la misma temperatura durante días. No para algo que puede seguir igual con razón, como una puerta o un depósito lleno. Déjalo vacío para no avisar.",
           "stuck_hours": "Cuánto tiempo tiene que decir antes exactamente lo mismo. 48 horas si se deja vacío.",
+          "signal_entity": "El sensor de este dispositivo que dice lo fuerte que es su señal. Off Duty compara las dos últimas semanas y avisa cuando baja claramente durante días. Déjalo vacío para no avisar.",
           "can_wait": "Durante No molestar llegan al final, también cuando el dispositivo falta.",
           "wake_switch": "Solo cuando alguien despierta el dispositivo y esto está apagado. El dispositivo tiene entonces su espera de arranque para arrancar. Off Duty nunca lo vuelve a apagar. Todos los que pueden despertar el dispositivo pueden encenderlo así.",
           "wake_lan": "Envía una señal Wake-on-LAN cuando alguien lo despierta. También cuando vuelve y nada indica que está encendido, por ejemplo después de una hora o de unas vacaciones. El dispositivo tiene entonces su espera de arranque para encenderse. Nadie puede saber si la señal llegó.",
@@ -494,6 +496,10 @@
     "stuck": {
       "title": "{name}: un valor está atascado",
       "description": "{name} debe seguir encendido. Sigue respondiendo, pero {entity} lleva {hours} horas o más diciendo exactamente lo mismo. Comprueba el dispositivo. Este aviso desaparece solo cuando el valor cambia."
+    },
+    "signal_weak": {
+      "title": "{name} tiene una señal más débil",
+      "description": "{name} debe seguir encendido. Su señal lleva días mucho más débil: {now}, y era {usual}. Puede quedarse sin conexión. Acércalo o pon un repetidor en medio. Este aviso desaparece solo cuando la señal vuelve a ser mejor."
     },
     "cause_hub": {
       "title": "{name} no está disponible",
@@ -897,6 +903,11 @@
     "stuck": "{entity} dice exactamente lo mismo desde hace {lasted}.",
     "stuck_ok_title": "{name}: el valor vuelve a cambiar",
     "stuck_ok": "{entity} vuelve a decir otra cosa.",
+    "signal_weak_title": "{name} tiene una señal más débil",
+    "signal_weak": "Su señal es ahora {now}, {fall} más débil que antes. Acércalo o pon un repetidor en medio.",
+    "signal_weak_near": "Su señal es ahora {now}, {fall} más débil que antes. Ya se quedó sin conexión con {limit}. Acércalo o pon un repetidor en medio.",
+    "signal_ok_title": "{name} vuelve a tener mejor señal",
+    "signal_ok": "Su señal es ahora {now}.",
     "cause_hub_title": "{name} no está disponible",
     "cause_hub": "Dispositivos detrás que también faltan: {count}. Deben seguir encendidos: {watched} ({names}). Una alerta para todos.",
     "cause_integration_title": "{name}: faltan sus dispositivos",

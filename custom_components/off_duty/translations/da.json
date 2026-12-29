@@ -81,6 +81,7 @@
           "value_minutes": "I mindst",
           "stuck_entity": "Alarmer, når en værdi sidder fast",
           "stuck_hours": "Den samme i",
+          "signal_entity": "Alarmer, når signalet bliver svagere",
           "can_wait": "Dens alarmer kan vente",
           "wake_switch": "Vækning tænder denne først",
           "wake_lan": "Væk den over netværket",
@@ -143,6 +144,7 @@
           "value_minutes": "Hvor længe værdien skal være over eller under grænsen først. 30 minutter, når feltet er tomt.",
           "stuck_entity": "Til en enhed, der stadig svarer, men hænger, for eksempel et termometer, der viser den samme temperatur i dagevis. Ikke til noget, der med rette kan være uændret, som en dør eller en fuld tank. Lad stå tomt for ingen alarm.",
           "stuck_hours": "Hvor længe den først skal melde præcis det samme. 48 timer, hvis feltet er tomt.",
+          "signal_entity": "Sensoren på denne enhed, der siger, hvor stærkt signalet er. Off Duty sammenligner de sidste to uger og alarmerer, når det falder tydeligt i flere dage. Lad stå tomt for ingen alarm.",
           "can_wait": "Under Forstyr ikke kommer de til slut, også når enheden er væk.",
           "wake_switch": "Kun når nogen vækker enheden, og denne er slukket. Enheden får derefter sin opstartsforsinkelse til at starte. Off Duty slukker den aldrig igen. Alle, der kan vække enheden, kan tænde den på denne måde.",
           "wake_lan": "Sender et Wake-on-LAN-signal, når nogen vækker den. Også når den kommer tilbage, og intet siger, at den er tændt, for eksempel efter et tidspunkt eller en ferie. Enheden får derefter sin opstartsforsinkelse til at starte. Ingen kan se, om signalet nåede frem.",
@@ -494,6 +496,10 @@
     "stuck": {
       "title": "{name}: en værdi sidder fast",
       "description": "{name} skal være tændt. Den svarer stadig, men {entity} har meldt præcis det samme i {hours} timer eller mere. Tjek enheden. Dette forsvinder af sig selv, når værdien ændrer sig."
+    },
+    "signal_weak": {
+      "title": "{name} har et svagere signal",
+      "description": "{name} skal være tændt. Dens signal har været meget svagere i flere dage: {now}, og det var {usual}. Den kan falde ud. Flyt den tættere på, eller sæt en repeater imellem. Dette forsvinder af sig selv, når signalet er bedre igen."
     },
     "cause_hub": {
       "title": "{name} er utilgængelig",
@@ -897,6 +903,11 @@
     "stuck": "{entity} har meldt præcis det samme i {lasted}.",
     "stuck_ok_title": "{name}: værdien ændrer sig igen",
     "stuck_ok": "{entity} melder noget andet igen.",
+    "signal_weak_title": "{name} har et svagere signal",
+    "signal_weak": "Dens signal er {now} nu, {fall} svagere end før. Flyt den tættere på, eller sæt en repeater imellem.",
+    "signal_weak_near": "Dens signal er {now} nu, {fall} svagere end før. Den er tidligere faldet ud ved {limit}. Flyt den tættere på, eller sæt en repeater imellem.",
+    "signal_ok_title": "{name} har et bedre signal igen",
+    "signal_ok": "Dens signal er {now} nu.",
     "cause_hub_title": "{name} er utilgængelig",
     "cause_hub": "Enheder bag den, der også er væk: {count}. Skal være tændt: {watched} ({names}). En alarm for dem alle.",
     "cause_integration_title": "{name}: dens enheder mangler",

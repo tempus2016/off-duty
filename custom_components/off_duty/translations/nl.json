@@ -81,6 +81,7 @@
           "value_minutes": "Minstens zo lang",
           "stuck_entity": "Melden als een waarde vastzit",
           "stuck_hours": "Hetzelfde gedurende",
+          "signal_entity": "Melden als het signaal zwakker wordt",
           "can_wait": "De meldingen ervan kunnen wachten",
           "wake_switch": "Wekken zet dit eerst aan",
           "wake_lan": "Via het netwerk wekken",
@@ -143,6 +144,7 @@
           "value_minutes": "Hoe lang de waarde eerst buiten de grens moet zijn. 30 minuten als dit leeg is.",
           "stuck_entity": "Voor een apparaat dat nog antwoordt maar vastzit, zoals een thermometer die dagenlang dezelfde temperatuur toont. Niet voor iets dat terecht hetzelfde kan blijven, zoals een deur of een volle tank. Laat leeg voor geen melding.",
           "stuck_hours": "Hoelang het eerst precies hetzelfde moet zeggen. 48 uur als dit leeg is.",
+          "signal_entity": "De sensor van dit apparaat die zegt hoe sterk het signaal is. Off Duty vergelijkt de laatste twee weken en meldt het als het signaal dagenlang duidelijk zwakker is. Laat leeg voor geen melding.",
           "can_wait": "Tijdens Niet storen komen ze pas aan het einde, ook als het apparaat weg is.",
           "wake_switch": "Alleen als iemand het apparaat wekt en dit uit is. Het apparaat krijgt daarna zijn opstartvertraging om te starten. Off Duty zet dit nooit weer uit. Iedereen die het apparaat kan wekken, kan dit zo aanzetten.",
           "wake_lan": "Stuurt een Wake-on-LAN-signaal als iemand het apparaat wekt. Ook als het terugkomt en niets zegt dat het aan is, bijvoorbeeld na een tijd of een vakantie. Het apparaat krijgt daarna zijn opstartvertraging om te starten. Niemand kan zeggen of het signaal is aangekomen.",
@@ -494,6 +496,10 @@
     "stuck": {
       "title": "{name}: een waarde zit vast",
       "description": "{name} moet aan blijven. Het antwoordt nog, maar {entity} zegt al {hours} uur of langer precies hetzelfde. Controleer het apparaat. Deze melding verdwijnt vanzelf als de waarde verandert."
+    },
+    "signal_weak": {
+      "title": "{name} heeft een zwakker signaal",
+      "description": "{name} moet aan blijven. Het signaal is al dagen veel zwakker: {now}, en het was {usual}. Het apparaat kan wegvallen. Zet het dichterbij of plaats er een repeater tussen. Deze melding verdwijnt vanzelf als het signaal weer beter is."
     },
     "cause_hub": {
       "title": "{name} is niet beschikbaar",
@@ -897,6 +903,11 @@
     "stuck": "{entity} zegt al {lasted} precies hetzelfde.",
     "stuck_ok_title": "{name}: de waarde verandert weer",
     "stuck_ok": "{entity} zegt weer iets anders.",
+    "signal_weak_title": "{name} heeft een zwakker signaal",
+    "signal_weak": "Het signaal is nu {now}, {fall} zwakker dan eerst. Zet het apparaat dichterbij of plaats er een repeater tussen.",
+    "signal_weak_near": "Het signaal is nu {now}, {fall} zwakker dan eerst. Bij {limit} viel het apparaat eerder weg. Zet het dichterbij of plaats er een repeater tussen.",
+    "signal_ok_title": "{name} heeft weer een beter signaal",
+    "signal_ok": "Het signaal is nu {now}.",
     "cause_hub_title": "{name} is niet beschikbaar",
     "cause_hub": "Apparaten erachter die ook weg zijn: {count}. Moeten aan blijven: {watched} ({names}). Eén melding voor allemaal.",
     "cause_integration_title": "{name}: de apparaten ontbreken",

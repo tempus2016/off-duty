@@ -81,6 +81,7 @@
           "value_minutes": "Przez co najmniej",
           "stuck_entity": "Powiadom, gdy wartość się zatnie",
           "stuck_hours": "Taka sama przez",
+          "signal_entity": "Powiadom, gdy sygnał osłabnie",
           "can_wait": "Jego powiadomienia mogą poczekać",
           "wake_switch": "Wybudzenie najpierw włącza to",
           "wake_lan": "Wybudź przez sieć",
@@ -143,6 +144,7 @@
           "value_minutes": "Jak długo wartość musi najpierw być poza limitem. Puste oznacza 30 minut.",
           "stuck_entity": "Dla urządzenia, które nadal odpowiada, ale się zacięło, na przykład termometru, który od kilku dni pokazuje tę samą temperaturę. Nie dla czegoś, co słusznie może się nie zmieniać, jak drzwi albo pełny zbiornik. Zostaw puste, aby nie powiadamiać.",
           "stuck_hours": "Jak długo musi najpierw podawać dokładnie to samo. 48 godzin, jeśli puste.",
+          "signal_entity": "Sensor tego urządzenia, który mówi, jak silny jest jego sygnał. Off Duty porównuje ostatnie dwa tygodnie i powiadamia, gdy sygnał przez kilka dni jest wyraźnie słabszy. Zostaw puste, aby nie powiadamiać.",
           "can_wait": "W trybie Nie przeszkadzać przychodzą na końcu, także gdy urządzenie zniknie.",
           "wake_switch": "Tylko gdy ktoś wybudza urządzenie, a to jest wyłączone. Urządzenie ma potem swoje opóźnienie startu na uruchomienie. Off Duty nigdy tego ponownie nie wyłącza. Każdy, kto może wybudzić urządzenie, może to w ten sposób włączyć.",
           "wake_lan": "Wysyła sygnał Wake-on-LAN, gdy ktoś wybudza urządzenie. Także wtedy, gdy urządzenie wraca i nic nie mówi, że jest włączone, na przykład po określonej godzinie albo po urlopie. Urządzenie ma potem na uruchomienie swoje opóźnienie startu. Nikt nie wie, czy sygnał dotarł.",
@@ -494,6 +496,10 @@
     "stuck": {
       "title": "{name}: wartość się zacięła",
       "description": "Urządzenie {name} musi pozostać włączone. Nadal odpowiada, ale {entity} podaje dokładnie to samo od co najmniej {hours} godz. Sprawdź urządzenie. Zgłoszenie zniknie samo, gdy wartość się zmieni."
+    },
+    "signal_weak": {
+      "title": "{name} ma słabszy sygnał",
+      "description": "Urządzenie {name} musi pozostać włączone. Jego sygnał od kilku dni jest dużo słabszy: {now}, a było {usual}. Może stracić połączenie. Przenieś je bliżej lub umieść po drodze wzmacniacz sygnału. Zgłoszenie zniknie samo, gdy sygnał znów będzie lepszy."
     },
     "cause_hub": {
       "title": "{name} jest niedostępny",
@@ -897,6 +903,11 @@
     "stuck": "{entity} podaje dokładnie to samo od {lasted}",
     "stuck_ok_title": "{name}: wartość znów się zmienia",
     "stuck_ok": "{entity} znów podaje coś innego.",
+    "signal_weak_title": "{name} ma słabszy sygnał",
+    "signal_weak": "Sygnał wynosi teraz {now}, o {fall} słabiej niż wcześniej. Przenieś urządzenie bliżej lub umieść po drodze wzmacniacz sygnału.",
+    "signal_weak_near": "Sygnał wynosi teraz {now}, o {fall} słabiej niż wcześniej. Wcześniej urządzenie straciło połączenie przy {limit}. Przenieś je bliżej lub umieść po drodze wzmacniacz sygnału.",
+    "signal_ok_title": "{name} ma znów lepszy sygnał",
+    "signal_ok": "Sygnał wynosi teraz {now}.",
     "cause_hub_title": "{name} jest niedostępny",
     "cause_hub": "Urządzenia za nim, które też zniknęły: {count}. Muszą być włączone: {watched} ({names}). Jeden alert dla wszystkich.",
     "cause_integration_title": "{name}: brakuje urządzeń",

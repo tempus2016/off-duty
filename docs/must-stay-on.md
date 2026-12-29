@@ -232,6 +232,34 @@ Other things to know:
 - Look at *Last heard* in the editor on a day the device works. A device that only sends when something changes, such as a door contact that nobody opens while you are away, is quiet for a long time and is fine. Choose more hours than its longest normal silence, or leave the setting off for it. The most is 168 hours, a week.
 - A device that is `unavailable` or whose switch is off is not called quiet. The alert about that says it, and one alert for one device is enough. If the device was quiet first, that warning ends when the alert starts.
 
+## A signal that gets weaker
+
+A sensor in the shed worked for a year. Then somebody put a metal cupboard in front of it, and since then it drops out now and then. Its signal said so on the first day. Under **More options** in the editor of a must-stay-on device, turn on **Warn when its signal gets weaker**, and Off Duty looks at the signal once a day.
+
+> **Shed sensor has a weaker signal**
+> Its signal is -84 dBm now, 14 dB weaker than before. It dropped out at -86 dBm before. Bring it closer, or put a repeater in between.
+
+It is a warning, like the ones about [a battery and a quiet device](#low-battery-and-gone-quiet): an orange row under **Needs attention**, one Repairs issue and one notification, repeated once a day at most, and one more message when the signal is better again. `binary_sensor.off_duty_<device>_missing` stays `off` and has the [attributes](entities.md#attributes-of-binary_sensoroff_duty_device_missing) `signal_weak` and `signal`. There is an [event](actions-and-events.md#events) too, `off_duty_signal`. The setting is off until you turn it on.
+
+**Which sensor.** The device needs one of its own for its signal, in dBm or dB, or the *link quality* of Zigbee. With more than one, such as an RSSI and a link quality, you choose. It also has to be enabled, and Home Assistant has to keep [long-term statistics](https://www.home-assistant.io/docs/backend/database/) of it. The editor says which of these is missing. Many integrations create the sensor but leave it disabled: open the device in Home Assistant and enable it there. Off Duty does not do that for you.
+
+**What is compared.** Home Assistant keeps one mean for each hour. Off Duty takes the middle one of the hours of a day, for the last 14 whole days, and holds the last 3 days against the ones before them. **The last two weeks** under the setting shows the days as a curve. A warning needs all of this:
+
+- At least **9 days** on record, each with at least 12 hours. After you enable a sensor, that takes 9 days.
+- **Even the best** of the last 3 days is much weaker than usual. One bad day, a wet weekend or a restart is not enough.
+- The fall is **much larger than what this signal does anyway** from one day to the next.
+- The fall is **large**: 12 dB or more, to under -60 dBm, or half of the link quality. When Off Duty knows at which signal this device dropped out before, half of that is enough (6 dB, or a quarter of the link quality), but only when the signal comes near that level.
+
+Off Duty finds that level by itself. It takes the [outages](#outages-with-your-notes) of the last year and looks up the signal in the hour before each one. An outage with a signal as good as always had another cause, and does not count.
+
+**When it is over.** When the signal has won back half of what was needed for the warning. When you [work on the device](#working-on-it), the warning goes at once and the days start again, because the device may stand somewhere else now. So after you move it, the next warning can come after 9 days at the earliest.
+
+What it does not see:
+
+- **A very slow fall**, of less than about 1 dB a day. Within two weeks that looks the same as the weather. When the level where the device dropped out is known, some of these are found, but not all.
+- **A device that suddenly drops out.** For that there is the alert that it is missing. This one looks once a day, at days that are over.
+- **Why it is weaker.** A door, a cupboard, an old battery or a router that was moved all look the same.
+
 ## A value that is wrong
 
 A freezer that answers is not always a freezer that works: at −9 °C every entity is available and its plug is on, so nothing above raises an alert. Turn on **Alert when a value is wrong** in the editor of a must-stay-on device, and choose:

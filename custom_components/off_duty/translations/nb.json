@@ -81,6 +81,7 @@
           "value_minutes": "I minst",
           "stuck_entity": "Varsle når en verdi henger",
           "stuck_hours": "Den samme i",
+          "signal_entity": "Varsle når signalet blir svakere",
           "can_wait": "Varslene kan vente",
           "wake_switch": "Vekking slår på denne først",
           "wake_lan": "Vekk den over nettverket",
@@ -143,6 +144,7 @@
           "value_minutes": "Hvor lenge verdien må være utenfor grensen først. 30 minutter når feltet er tomt.",
           "stuck_entity": "For en enhet som fortsatt svarer, men henger, for eksempel et termometer som viser samme temperatur i dagevis. Ikke for noe som med rette kan være uendret, som en dør eller en full tank. La stå tomt for ikke noe varsel.",
           "stuck_hours": "Hvor lenge den først må melde nøyaktig det samme. 48 timer hvis feltet er tomt.",
+          "signal_entity": "Sensoren på denne enheten som sier hvor sterkt signalet er. Off Duty sammenligner de siste to ukene og varsler når det faller tydelig i flere dager. La stå tomt for ikke noe varsel.",
           "can_wait": "Under Ikke forstyrr kommer de til slutt, også når enheten er borte.",
           "wake_switch": "Bare når noen vekker enheten og denne er av. Enheten får deretter oppstartsforsinkelsen sin til å starte. Off Duty slår den aldri av igjen. Alle som kan vekke enheten, kan slå den på slik.",
           "wake_lan": "Sender et Wake-on-LAN-signal når noen vekker den. Også når den kommer tilbake og ingenting sier at den er på, for eksempel etter et klokkeslett eller en ferie. Enheten får deretter oppstartsforsinkelsen til å starte. Ingen kan si om signalet kom fram.",
@@ -494,6 +496,10 @@
     "stuck": {
       "title": "{name}: en verdi henger",
       "description": "{name} må være på. Den svarer fortsatt, men {entity} har meldt nøyaktig det samme i {hours} timer eller mer. Sjekk enheten. Dette forsvinner av seg selv når verdien endrer seg."
+    },
+    "signal_weak": {
+      "title": "{name} har svakere signal",
+      "description": "{name} må være på. Signalet har vært mye svakere i flere dager: {now}, og det var {usual}. Enheten kan falle ut. Flytt den nærmere, eller sett en repeater imellom. Dette forsvinner av seg selv når signalet er bedre igjen."
     },
     "cause_hub": {
       "title": "{name} er utilgjengelig",
@@ -897,6 +903,11 @@
     "stuck": "{entity} har meldt nøyaktig det samme i {lasted}.",
     "stuck_ok_title": "{name}: verdien endrer seg igjen",
     "stuck_ok": "{entity} melder noe annet igjen.",
+    "signal_weak_title": "{name} har svakere signal",
+    "signal_weak": "Signalet er {now} nå, {fall} svakere enn før. Flytt enheten nærmere, eller sett en repeater imellom.",
+    "signal_weak_near": "Signalet er {now} nå, {fall} svakere enn før. Enheten har falt ut ved {limit} tidligere. Flytt den nærmere, eller sett en repeater imellom.",
+    "signal_ok_title": "{name} har bedre signal igjen",
+    "signal_ok": "Signalet er {now} nå.",
     "cause_hub_title": "{name} er utilgjengelig",
     "cause_hub": "Enheter bak den som også er borte: {count}. Må være på: {watched} ({names}). Ett varsel for alle.",
     "cause_integration_title": "{name}: enhetene mangler",

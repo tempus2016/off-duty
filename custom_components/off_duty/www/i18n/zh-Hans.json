@@ -2013,5 +2013,16 @@
   "asked, and nobody answered": "已请求，没有人答复",
   "asked, and the answer was no": "已请求，答复为否",
   "{who} asks to wake it": "{who} 请求唤醒它",
-  "How long to wake it, in minutes": "唤醒多久（分钟）"
+  "How long to wake it, in minutes": "唤醒多久（分钟）",
+  "Weaker signal": "信号变弱",
+  "Signal fine again": "信号恢复正常",
+  "Signal {now} (it was {usual})": "信号 {now}（之前 {usual}）",
+  "Signal {now}, {fall} weaker than before": "信号 {now}，比之前弱 {fall}",
+  "It dropped out at {limit} before": "它之前在 {limit} 时掉过线",
+  "Its signal sensor is disabled. Enable it in Home Assistant first.": "它的信号传感器已禁用。请先在 Home Assistant 中启用它。",
+  "Home Assistant keeps no statistics of its signal sensor.": "Home Assistant 没有保存其信号传感器的统计数据。",
+  "For a fall that lasts for days, before the device drops out.": "用于在设备掉线之前发现持续几天的信号下降。",
+  "Days on record: {n} of {needs}.": "有记录的天数：{n} / {needs}。",
+  "The last two weeks": "最近两周",
+  "Warn when its signal gets weaker": "信号变弱时提醒"
 }

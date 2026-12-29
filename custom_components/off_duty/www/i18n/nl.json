@@ -2114,5 +2114,16 @@
   "asked, and nobody answered": "gevraagd, en niemand heeft geantwoord",
   "asked, and the answer was no": "gevraagd, en het antwoord was nee",
   "{who} asks to wake it": "{who} vraagt om het te wekken",
-  "How long to wake it, in minutes": "Hoelang wekken, in minuten"
+  "How long to wake it, in minutes": "Hoelang wekken, in minuten",
+  "Weaker signal": "Zwakker signaal",
+  "Signal fine again": "Signaal weer in orde",
+  "Signal {now} (it was {usual})": "Signaal {now} (het was {usual})",
+  "Signal {now}, {fall} weaker than before": "Signaal {now}, {fall} zwakker dan eerst",
+  "It dropped out at {limit} before": "Bij {limit} viel het eerder weg",
+  "Its signal sensor is disabled. Enable it in Home Assistant first.": "De signaalsensor is uitgeschakeld. Schakel hem eerst in Home Assistant in.",
+  "Home Assistant keeps no statistics of its signal sensor.": "Home Assistant houdt geen statistieken bij van de signaalsensor.",
+  "For a fall that lasts for days, before the device drops out.": "Voor een daling die dagen duurt, voordat het apparaat wegvalt.",
+  "Days on record: {n} of {needs}.": "Vastgelegde dagen: {n} van {needs}.",
+  "The last two weeks": "De laatste twee weken",
+  "Warn when its signal gets weaker": "Melden als het signaal zwakker wordt"
 }

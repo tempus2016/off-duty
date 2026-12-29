@@ -81,6 +81,7 @@
           "value_minutes": "Legalább ennyi ideig",
           "stuck_entity": "Riasztás, ha egy érték beragadt",
           "stuck_hours": "Ugyanaz ennyi ideig",
+          "signal_entity": "Riasztás, ha gyengül a jele",
           "can_wait": "A riasztásai várhatnak",
           "wake_switch": "Az ébresztés először ezt kapcsolja be",
           "wake_lan": "Ébresztés a hálózaton át",
@@ -143,6 +144,7 @@
           "value_minutes": "Mennyi ideig kell előbb a határon kívül lennie az értéknek. Üresen hagyva 30 perc.",
           "stuck_entity": "Olyan eszközhöz, amely még válaszol, de lefagyott, például egy hőmérőhöz, amely napokig ugyanazt a hőmérsékletet mutatja. Nem olyasmihez, ami joggal maradhat ugyanaz, mint egy ajtó vagy egy tele tartály. Üresen hagyva nincs riasztás.",
           "stuck_hours": "Mennyi ideig kell előbb pontosan ugyanazt jeleznie. Üresen hagyva 48 óra.",
+          "signal_entity": "Az eszköz érzékelője, amely megmondja, milyen erős a jele. Az Off Duty az utolsó két hetet hasonlítja össze, és riaszt, ha a jel napokig egyértelműen gyengébb. Üresen hagyva nincs riasztás.",
           "can_wait": "A Ne zavarjanak ideje alatt csak a végén érkeznek, akkor is, ha az eszköz eltűnt.",
           "wake_switch": "Csak ha valaki felébreszti az eszközt, és ez ki van kapcsolva. Az eszköz ezután megkapja az indulási késleltetést az induláshoz. Az Off Duty soha nem kapcsolja ki újra. Aki felébresztheti az eszközt, így ezt is bekapcsolhatja.",
           "wake_lan": "Wake-on-LAN jelet küld, amikor valaki felébreszti. Akkor is, amikor visszatér, és semmi sem mutatja, hogy be van kapcsolva, például egy időpont vagy nyaralás után. Az eszköznek ezután az indulási késleltetés áll rendelkezésére az induláshoz. Azt senki sem tudja, hogy a jel megérkezett-e.",
@@ -494,6 +496,10 @@
     "stuck": {
       "title": "{name}: egy érték beragadt",
       "description": "{name} eszköznek bekapcsolva kell maradnia. Még válaszol, de {entity} legalább {hours} órája pontosan ugyanazt jelzi. Ellenőrizze az eszközt. Ez magától megszűnik, amikor az érték megváltozik."
+    },
+    "signal_weak": {
+      "title": "{name}: gyengébb a jel",
+      "description": "{name} eszköznek bekapcsolva kell maradnia. A jele napok óta sokkal gyengébb: {now}, korábban {usual}. Megszakadhat a kapcsolata. Vigye közelebb, vagy tegyen közé jelismétlőt. Ez magától megszűnik, amikor a jel újra jobb."
     },
     "cause_hub": {
       "title": "{name} nem elérhető",
@@ -897,6 +903,11 @@
     "stuck": "{entity} pontosan ugyanazt jelzi, ennyi ideje: {lasted}.",
     "stuck_ok_title": "{name}: az érték újra változik",
     "stuck_ok": "{entity} újra mást jelez.",
+    "signal_weak_title": "{name}: gyengébb a jel",
+    "signal_weak": "A jele most {now}, a különbség a korábbihoz képest {fall}. Vigye közelebb, vagy tegyen közé jelismétlőt.",
+    "signal_weak_near": "A jele most {now}, a különbség a korábbihoz képest {fall}. Korábban ennél a szintnél szakadt meg a kapcsolata: {limit}. Vigye közelebb, vagy tegyen közé jelismétlőt.",
+    "signal_ok_title": "{name}: újra jobb a jel",
+    "signal_ok": "A jele most {now}.",
     "cause_hub_title": "{name} nem elérhető",
     "cause_hub": "Mögötte lévő eszközök, amelyek szintén eltűntek: {count}. Bekapcsolva kell maradnia: {watched} ({names}). Egy riasztás mindegyikre.",
     "cause_integration_title": "{name}: az eszközei hiányoznak",

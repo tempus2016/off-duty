@@ -2112,5 +2112,16 @@
   "asked, and nobody answered": "kérve, de senki sem válaszolt",
   "asked, and the answer was no": "kérve, a válasz nem volt",
   "{who} asks to wake it": "{who} kéri az ébresztését",
-  "How long to wake it, in minutes": "Mennyi időre ébressze fel, percben"
+  "How long to wake it, in minutes": "Mennyi időre ébressze fel, percben",
+  "Weaker signal": "Gyengébb jel",
+  "Signal fine again": "A jel újra rendben",
+  "Signal {now} (it was {usual})": "Jel: {now} (korábban {usual})",
+  "Signal {now}, {fall} weaker than before": "Jel: {now}, ennyivel gyengébb a korábbinál: {fall}",
+  "It dropped out at {limit} before": "Korábban ennél szakadt meg a kapcsolata: {limit}",
+  "Its signal sensor is disabled. Enable it in Home Assistant first.": "A jelérzékelője le van tiltva. Először engedélyezze a Home Assistantban.",
+  "Home Assistant keeps no statistics of its signal sensor.": "A Home Assistant nem vezet statisztikát a jelérzékelőjéről.",
+  "For a fall that lasts for days, before the device drops out.": "Napokig tartó gyengüléshez, mielőtt megszakad az eszköz kapcsolata.",
+  "Days on record: {n} of {needs}.": "Rögzített napok: {n} / {needs}.",
+  "The last two weeks": "Az utolsó két hét",
+  "Warn when its signal gets weaker": "Riasztás, ha gyengül a jele"
 }

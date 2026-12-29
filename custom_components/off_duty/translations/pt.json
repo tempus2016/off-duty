@@ -81,6 +81,7 @@
           "value_minutes": "Durante pelo menos",
           "stuck_entity": "Alertar quando um valor está preso",
           "stuck_hours": "O mesmo durante",
+          "signal_entity": "Alertar quando o sinal enfraquecer",
           "can_wait": "Os alertas dele podem esperar",
           "wake_switch": "Acordar liga isto primeiro",
           "wake_lan": "Acordar pela rede",
@@ -143,6 +144,7 @@
           "value_minutes": "Durante quanto tempo o valor tem de estar primeiro fora do limite. 30 minutos se ficar vazio.",
           "stuck_entity": "Para um dispositivo que ainda responde mas está bloqueado, como um termómetro que mostra a mesma temperatura durante dias. Não para algo que pode, com razão, ficar igual, como uma porta ou um depósito cheio. Deixe vazio para não alertar.",
           "stuck_hours": "Quanto tempo tem de dizer primeiro exatamente o mesmo. 48 horas se ficar vazio.",
+          "signal_entity": "O sensor deste dispositivo que diz a força do sinal. O Off Duty compara as duas últimas semanas e alerta quando o sinal desce claramente durante dias. Deixe vazio para não alertar.",
           "can_wait": "Durante Não incomodar chegam no fim, também quando o dispositivo desaparece.",
           "wake_switch": "Só quando alguém acorda o dispositivo e isto está desligado. O dispositivo tem então o seu atraso de arranque para arrancar. O Off Duty nunca volta a desligar isto. Todos os que podem acordar o dispositivo podem ligar isto desta forma.",
           "wake_lan": "Envia um sinal Wake-on-LAN quando alguém acorda o dispositivo. Também quando ele volta e nada diz que está ligado, por exemplo depois de uma hora ou das férias. O dispositivo tem então o seu atraso de arranque para ligar. Ninguém sabe dizer se o sinal chegou.",
@@ -494,6 +496,10 @@
     "stuck": {
       "title": "{name}: um valor está preso",
       "description": "{name} tem de ficar ligado. Ainda responde, mas {entity} diz exatamente o mesmo há {hours} horas ou mais. Verifique o dispositivo. Isto desaparece sozinho quando o valor mudar."
+    },
+    "signal_weak": {
+      "title": "{name} está com o sinal mais fraco",
+      "description": "{name} tem de ficar ligado. O seu sinal está muito mais fraco há dias: {now}, e era {usual}. Pode perder a ligação. Coloque-o mais perto ou ponha um repetidor no meio. Isto desaparece sozinho quando o sinal voltar a melhorar."
     },
     "cause_hub": {
       "title": "{name} está indisponível",
@@ -897,6 +903,11 @@
     "stuck": "{entity} diz exatamente o mesmo há {lasted}.",
     "stuck_ok_title": "{name}: o valor voltou a mudar",
     "stuck_ok": "{entity} voltou a dizer outra coisa.",
+    "signal_weak_title": "{name} está com o sinal mais fraco",
+    "signal_weak": "O sinal está agora em {now}, {fall} mais fraco do que antes. Coloque o dispositivo mais perto ou ponha um repetidor no meio.",
+    "signal_weak_near": "O sinal está agora em {now}, {fall} mais fraco do que antes. Já perdeu a ligação com {limit}. Coloque o dispositivo mais perto ou ponha um repetidor no meio.",
+    "signal_ok_title": "{name} está novamente com melhor sinal",
+    "signal_ok": "O sinal está agora em {now}.",
     "cause_hub_title": "{name} está indisponível",
     "cause_hub": "Dispositivos atrás dele que também desapareceram: {count}. Têm de ficar ligados: {watched} ({names}). Um alerta para todos.",
     "cause_integration_title": "{name}: os seus dispositivos estão em falta",
