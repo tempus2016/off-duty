@@ -31,6 +31,7 @@ nav = [
     { "Automation examples" = "automation-examples.md" },
     { "Blueprints" = "blueprints.md" },
     { "Voice" = "voice.md" },
+    { "For developers" = "for-developers.md" },
   ] },
   { "Help" = [
     { "Troubleshooting" = "troubleshooting.md" },

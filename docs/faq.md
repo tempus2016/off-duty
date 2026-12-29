@@ -50,6 +50,10 @@ Nothing is deleted. The history shows the entities as unavailable while the devi
 
 Yes. [Shepherd](https://github.com/tempus2016/z2m-device-tracker) watches the health of your Zigbee, Matter, Z-Wave, Wi-Fi and Bluetooth devices. Since its version 4.0.0 it leaves out devices that are off duty: no problem, no alert and no outage in their history. Nothing needs setting up.
 
+## Can another integration ask whether a device is off duty?
+
+Yes, there is a small [interface for developers](for-developers.md). An automation or a template can read the [entities](entities.md).
+
 ## Can other users see the panel?
 
 Only administrators, until one of them chooses users who may look: **Settings → Who sees the panel**. Those users see the overview, the timeline and the log, and can change nothing. [Who sees the panel](the-panel.md#who-sees-the-panel) has the details, and what it does to the sidebar. Everybody can use the [entities](entities.md) and the [dashboard card](dashboard-card.md) on a dashboard. To leave all but waking a device to administrators, see [Who may control it](the-panel.md#who-may-control-it).
