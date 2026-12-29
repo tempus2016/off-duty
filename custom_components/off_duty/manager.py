@@ -264,6 +264,7 @@ from .rule_health import (
     note_gone,
     note_unseen,
     renamed,
+    shown_inputs,
 )
 from .rules import (
     PowerTrack,
@@ -1717,10 +1718,8 @@ class OffDutyManager:
         reason = f"{old} is now {new}"
         for device_id in device_ids:
             state = self.devices.get(device_id)
-            # Who only looks is not told which switch a wake turns on, unless the rule reads it as well.
-            private = state is not None and new not in {entity for _, entity in inputs(state.rule)} | set(
-                wanted_of(state.rule)
-            )
+            # Who only looks is not told which switch a wake turns on, or which sensor says its signal, unless the rule reads it as well.
+            private = state is not None and new not in shown_inputs(state.rule) | set(wanted_of(state.rule))
             self._log_raw(device_id, state.name if state else device_id, "rule_updated", reason, private)
         for group in groups:
             kind, group_id = target(group)

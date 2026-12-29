@@ -199,6 +199,11 @@ def inputs(rule: dict) -> list[tuple[int, str]]:
     return found
 
 
+def shown_inputs(rule: dict) -> set[str]:
+    """The entities the rule reads that somebody who only looks may know of: not the sensor of its signal."""
+    return {entity for _, entity in inputs({key: value for key, value in rule.items() if key != CONF_SIGNAL_ENTITY})}
+
+
 def gone_wait(boot_delay: float) -> timedelta:
     """How long an entity has to be gone before a device with this boot delay (seconds) acts on it.
 

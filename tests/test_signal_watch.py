@@ -471,12 +471,17 @@ async def test_a_start_with_it_in_the_store(radio: Radio, hass_storage: dict[str
     await radio.install()
     radio.add_signal()
     hass_storage["off_duty"] = _stored(radio.dev, RULE, signal=kept)
+    # Its integration has not written it yet.
+    radio.hass.states.async_remove(RSSI)
     radio.hass.set_state(CoreState.starting)
     radio.od = await add_off_duty(radio.hass, {radio.dev: RULE}, notify=["notify.mobile_app_pixel"])
     radio.hass.set_state(CoreState.running)
     radio.od.runtime_data._started_cb(radio.hass)
     await radio.look()
     assert radio.sent == [] and radio.issues == [f"signal_weak_{radio.dev}"] and radio.asked == []
+    issue = ir.async_get(radio.hass).async_get_issue(DOMAIN, radio.issues[0])
+    assert issue is not None and issue.translation_placeholders is not None
+    assert issue.translation_placeholders["now"] == "-88 dBm"
     assert radio.shown["signal"] == {"now": -88, "usual": -70, "limit": None, "unit": "dBm"}
     assert radio.state.saved()["signal"] == kept
 
@@ -517,6 +522,9 @@ async def test_a_renamed_sensor_is_followed(radio: Radio) -> None:
     assert radio.od.options["devices"][radio.dev]["signal_entity"] == "sensor.attic"
     await radio.look()
     assert radio.state.signal_weak and radio.sent == [WEAK]
+    # The log names it, for administrators only.
+    line = next(line for line in radio.od.runtime_data.log if line["action"] == "rule_updated")
+    assert line["reason"] == f"{RSSI} is now sensor.attic" and line["private"]
     assert renamed(RULE, RSSI, "sensor.x")["signal_entity"] == "sensor.x"
     assert inputs(RULE) == [(-1, RSSI)]
 

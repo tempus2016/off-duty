@@ -61,6 +61,7 @@ from .const import (
     CONF_ROOM,
     CONF_RULE,
     CONF_SECOND,
+    CONF_SIGNAL_ENTITY,
     CONF_SPARE,
     CONF_START,
     CONF_START_OFFSET,
@@ -95,7 +96,7 @@ from .const import (
     WAIT_MINUTES,
     WAIT_TO,
 )
-from .rule_health import NO_CONDITION, inputs
+from .rule_health import NO_CONDITION, shown_inputs
 
 ADMIN = "admin"
 READER = "reader"
@@ -460,12 +461,14 @@ def _reason(text: Any) -> str:
 
 
 def _health(device: dict[str, Any]) -> list[dict[str, Any]]:
-    """What is wrong with the rule of a device, without what is about its scripts, its spare or its to-do list: those are not shown."""
+    """What is wrong with the rule of a device, without what is about its scripts, its spare, its to-do list or its
+    signal: those are not shown.
+    """
     rule = device.get("rule") or {}
-    hidden = {rule[key] for key in (*RULE_SCRIPTS, CONF_SPARE, CONF_CHECKLIST) if rule.get(key)}
+    hidden = {rule[key] for key in (*RULE_SCRIPTS, CONF_SPARE, CONF_CHECKLIST, CONF_SIGNAL_ENTITY) if rule.get(key)}
     if rule.get("rule") == RULE_MUST_STAY_ON:
-        # A spare that is watched as well is told of.
-        hidden -= {entity for _, entity in inputs(rule)}
+        # A spare or a signal that is watched for something else as well is told of.
+        hidden -= shown_inputs(rule)
     found = device.get("health") or []
     return _each([p for p in found if p.get("index") != NO_CONDITION or p.get("entity") not in hidden], _HEALTH)
 
