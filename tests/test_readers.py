@@ -809,6 +809,8 @@ READER_SHAPE = {
 }
 # What an administrator gets more, part by part: decided, each of them.
 ONLY_FOR_ADMINS = {
+    # How a mode starts by itself: who has to be away, from which zone, which calendar, and why it is on now.
+    "modes[]": {"auto"},
     # That a wake sends it a signal over the network: its rule says so and an address is known. Never the address.
     "devices[]": {"wake_lan"},
     # Which switch a wake turns on, which scripts it starts, that its address is asked during the boot delay or that this grows, and what somebody wrote about it.
@@ -1056,7 +1058,10 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             "wake_lan": True,
         }
     ]
-    modes = [{"id": "m1", "name": "Guests", "icon": "mdi:sofa", "does": "on_duty", "devices": [ids["printer"]]}]
+    # It starts by itself, with names in it that are for nobody else.
+    auto = {"away": True, "persons": ["person.private"], "zone": "zone.private", "calendar": "calendar.private"}
+    mode = {"id": "m1", "name": "Guests", "icon": "mdi:sofa", "does": "on_duty", "devices": [ids["printer"]]}
+    modes = [{**mode, "auto": {**auto, "word": "private"}}]
     od = await add_off_duty(hass, devices, groups=groups, readers=[reader.id], energy_price=0.3, modes=modes)
     manager = od.runtime_data
     await manager.async_start_maintenance([ids["boiler"]])
@@ -1098,6 +1103,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
                 (
                     "suggestions",
                     "tests",
+                    "modes[].auto",
                     "public_holidays",
                     "internet",
                     "devices[].boot",

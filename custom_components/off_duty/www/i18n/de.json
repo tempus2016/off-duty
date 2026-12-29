@@ -1268,10 +1268,10 @@
   "Somebody is home": "Jemand ist zu Hause",
   "Start by itself": "Von selbst starten",
   "Started by itself: an event of {calendar}": "Von selbst gestartet: ein Termin in {calendar}",
-  "Started by itself: everybody away since {time}": "Von selbst gestartet: seit {time} ist niemand zu Hause",
+  "Started by itself: everybody away since {time}": "Von selbst gestartet: alle weg seit {time}",
   "That is Off Duty's own calendar: it shows what Off Duty does.": "Das ist der eigene Kalender von Off Duty: Er zeigt, was Off Duty tut.",
   "The event of the calendar is over": "Der Termin des Kalenders ist vorbei",
-  "When everybody has been away for": "Wenn niemand zu Hause ist seit",
+  "When everybody has been away for": "Wenn alle weg sind seit",
   "Who has to be away": "Wer weg sein muss",
   "You are told when it starts and when it ends, where the alerts go. A holiday you start yourself is never ended by this.": "Du erfährst, wann er startet und wann er endet, dort, wo die Alarme hingehen. Einen Urlaub, den du selbst startest, beendet das nie.",
   "Saved this month": "Diesen Monat gespart",
@@ -2232,5 +2232,17 @@
     "other": "Manuell geweckt gegen {time}, {hits} der letzten {n} Male"
   },
   "change its rule?": "die Regel ändern?",
-  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Die Regel unten ist geändert: Mit ihr wäre das Gerät dann im Dienst gewesen. Gespeichert wird erst, wenn du auf Speichern drückst."
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Die Regel unten ist geändert: Mit ihr wäre das Gerät dann im Dienst gewesen. Gespeichert wird erst, wenn du auf Speichern drückst.",
+  "Mode started by itself": "Modus von selbst gestartet",
+  "Mode ended by itself": "Modus von selbst beendet",
+  "Starts by itself": "Startet von selbst",
+  "Cannot start or end by itself: something it goes by is gone": "Kann nicht von selbst starten oder enden: Etwas, wonach er sich richtet, ist nicht mehr da",
+  "Away from": "Weg von",
+  "For a second home, first make a zone of it in Home Assistant.": "Lege für ein zweites Zuhause zuerst eine Zone in Home Assistant an.",
+  "End when the first person is there": "Beenden, sobald die erste Person dort ist",
+  "Only when it started by itself. A mode you turn on yourself is never ended by this.": "Nur wenn er von selbst gestartet ist. Einen Modus, den du selbst einschaltest, beendet das nie.",
+  "Send a message when it starts or ends by itself": "Nachricht senden, wenn er von selbst startet oder endet",
+  "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Niemand sieht diese Personen dort ankommen, weil sie kein Handy und keinen Tracker mit einem Ort auf der Karte haben: {names}",
+  "when it starts by itself is not in the file": "wann er von selbst startet, steht nicht in der Datei",
+  "That zone is not in Home Assistant.": "Diese Zone ist nicht in Home Assistant vorhanden."
 }

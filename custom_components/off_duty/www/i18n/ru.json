@@ -1444,10 +1444,10 @@
   "Somebody is home": "Кто-то дома",
   "Start by itself": "Запускать самостоятельно",
   "Started by itself: an event of {calendar}": "Запущен самостоятельно: событие в {calendar}",
-  "Started by itself: everybody away since {time}": "Запущен самостоятельно: никого нет дома с {time}",
+  "Started by itself: everybody away since {time}": "Запущен самостоятельно: все отсутствуют с {time}",
   "That is Off Duty's own calendar: it shows what Off Duty does.": "Это собственный календарь Off Duty: он показывает, что делает Off Duty.",
   "The event of the calendar is over": "Событие календаря закончилось",
-  "When everybody has been away for": "Когда никого нет дома в течение",
+  "When everybody has been away for": "Когда все отсутствуют в течение",
   "Who has to be away": "Кто должен отсутствовать",
   "You are told when it starts and when it ends, where the alerts go. A holiday you start yourself is never ended by this.": "Вы получите сообщение, когда он начнётся и когда закончится, туда же, куда приходят оповещения. Отпуск, который вы включили сами, так никогда не завершается.",
   "Saved this month": "Сэкономлено в этом месяце",
@@ -2468,5 +2468,17 @@
     "other": "Разбужено вручную около {time}, {hits} из последних {n} раз"
   },
   "change its rule?": "изменить его правило?",
-  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Правило ниже изменено: с ним устройство тогда было бы в работе. Ничего не сохраняется, пока вы не нажмёте «Сохранить»."
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Правило ниже изменено: с ним устройство тогда было бы в работе. Ничего не сохраняется, пока вы не нажмёте «Сохранить».",
+  "Mode started by itself": "Режим запустился самостоятельно",
+  "Mode ended by itself": "Режим завершился самостоятельно",
+  "Starts by itself": "Запускается самостоятельно",
+  "Cannot start or end by itself: something it goes by is gone": "Не может запуститься или завершиться самостоятельно: пропало то, от чего он зависит",
+  "Away from": "Вне зоны",
+  "For a second home, first make a zone of it in Home Assistant.": "Для второго дома сначала создайте зону в Home Assistant.",
+  "End when the first person is there": "Завершить, когда первый человек будет на месте",
+  "Only when it started by itself. A mode you turn on yourself is never ended by this.": "Только если он запустился самостоятельно. Режим, который вы включили сами, это никогда не завершает.",
+  "Send a message when it starts or ends by itself": "Отправлять сообщение, когда он сам запускается или завершается",
+  "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Никто не увидит, что эти люди туда прибыли: у них нет телефона или трекера с местом на карте: {names}",
+  "when it starts by itself is not in the file": "когда он запускается самостоятельно, в файле не указано",
+  "That zone is not in Home Assistant.": "Этой зоны нет в Home Assistant."
 }

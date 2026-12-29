@@ -607,8 +607,13 @@ async def test_version_1_0_1_leaves_its_devices_to_their_rules(
     finally:
         sys.path.remove(str(tmp_path))
     hass = home.hass
+    # Also with modes that can start by themselves.
+    options = home.od.options
+    modes = [{**mode, "auto": {"away": True}} for mode in options["modes"]]
+    hass.config_entries.async_update_entry(home.od, options={**options, "modes": modes})
+    await hass.async_block_till_done()
     await home.turn(CLOSED)
-    assert home.off
+    assert home.off and home.od.runtime_data.auto_modes.all
     assert await hass.config_entries.async_unload(home.od.entry_id)
     await hass.async_block_till_done()
     assert hass_storage[STORAGE_KEY]["data"]["modes"] and not hass_storage[STORAGE_KEY]["data"]["overrides"]

@@ -70,6 +70,7 @@ Not sure which devices need one? Off Duty looks through your history and [sugges
 | Choose who gets alerts | [Alerts and notifications](alerts-and-notifications.md) |
 | Rest several devices while I am away | [Holiday mode](holiday-mode.md) |
 | Rest or keep several devices with one switch of my own | [Modes](modes.md) |
+| Rest the devices of a second home while nobody is there | [A second home](modes.md#a-second-home) |
 | Stop all unloading while I look for a fault | [Pause](pause.md) |
 | Use it in automations and dashboards | [Automation examples](automation-examples.md) |
 | Get an automation without writing one | [Blueprints](blueprints.md) |

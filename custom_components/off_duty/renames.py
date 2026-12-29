@@ -37,10 +37,12 @@ from .const import (
     CONF_HOLIDAY_CALENDAR,
     CONF_HOLIDAY_PERSONS,
     CONF_INTERNET,
+    CONF_MODES,
     CONF_PUBLIC_FROM,
     DOMAIN,
     SIGNAL_UPDATE,
 )
+from .modes import renamed as renamed_modes
 from .rule_health import renamed
 from .versions import history
 
@@ -148,6 +150,10 @@ class Renames:
             persons = holiday.get(CONF_HOLIDAY_PERSONS, entry.options.get(CONF_HOLIDAY_PERSONS)) or []
             if old in persons:
                 holiday[CONF_HOLIDAY_PERSONS] = [new if person == old else person for person in persons]
+            # What a mode starts and ends by: its persons, its zone and its calendar (auto_modes.py).
+            modes = holiday.get(CONF_MODES, entry.options.get(CONF_MODES))
+            if (now_modes := renamed_modes(modes, old, new)) is not modes:
+                holiday[CONF_MODES] = now_modes
         changed = bool(holiday)
         for old, new in pairs:
             if manager is not None:

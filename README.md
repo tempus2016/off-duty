@@ -311,7 +311,9 @@ Automations can use `off_duty.start_holiday` (without devices, it takes the ones
 Make up to 8 switches of your own beside holiday mode, such as *Guests*, *Night* or *Workshop closed*.
 While a mode is on, it sets the devices you chose off duty, or keeps them on duty, whatever their rule
 says. When you turn it off, the rules decide again. Each one is a switch in Home Assistant, so an
-automation can turn it. You make the first one in *Settings*, at *Modes*.
+automation can turn it. A mode can also start and end by itself: when everybody has been away from a
+place for some hours, such as a second home, or during the events of a calendar. You make the first one
+in *Settings*, at *Modes*.
 
 ## Pause
 

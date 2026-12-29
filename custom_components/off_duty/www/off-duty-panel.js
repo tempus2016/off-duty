@@ -668,6 +668,8 @@ const ACTIONS = {
   // A mode was turned on or off. The reason is its name. See modes.py.
   mode_on: N("Mode turned on"),
   mode_off: N("Mode turned off"),
+  mode_started: N("Mode started by itself"),
+  mode_ended: N("Mode ended by itself"),
   // Of a holiday of a day or more, however it ended. See holiday_report.py.
   holiday_report: N("Holiday report"),
   // Of a device that must stay on: somebody works on it, so it is not watched for a while.
@@ -1049,6 +1051,7 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("Home Assistant cannot tell where anybody is: no person has a device tracker."),
   N("The integration Off Duty would unload says where that person is, so nobody would be seen to come home."),
   N("That calendar is not in Home Assistant."),
+  N("That zone is not in Home Assistant."),
   N("That room is not in Home Assistant."),
   N("That room has no presence or motion sensor, so nobody can say that it is empty."),
   N("The only presence and motion sensors in that room go away with this device, so nobody would be seen to come in."),
@@ -1136,7 +1139,7 @@ const FINDINGS_SHOWN = 10;
 // How many plugs, hubs and so on of "What your rules need" are shown before somebody asks for all of them.
 const NEEDS_SHOWN = 10;
 // The pictures of what is no device in that list, by the kind or by the domain of the entity.
-const NEED_ICONS = { entry: "mdi:puzzle-outline", label: "mdi:label-outline", area: "mdi:sofa-outline", person: "mdi:account", calendar: "mdi:calendar", script: "mdi:script-text", automation: "mdi:robot", sun: "mdi:white-balance-sunny", ...Object.fromEntries(ICONS) };
+const NEED_ICONS = { entry: "mdi:puzzle-outline", label: "mdi:label-outline", area: "mdi:sofa-outline", person: "mdi:account", zone: "mdi:map-marker", calendar: "mdi:calendar", script: "mdi:script-text", automation: "mdi:robot", sun: "mdi:white-balance-sunny", ...Object.fromEntries(ICONS) };
 const MARKS = { off: mark(""), waking: mark("wait"), on: mark("on"), must: mark("good"), warn: mark("warn"), bad: mark("bad") };
 
 const STYLE = `
@@ -1459,7 +1462,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .leaving { padding-bottom: 8px; } .leaving h3 { margin: 0 0 4px; font-size: 15px; font-weight: 500; } .leaving h3:focus { outline: none; } .leaving :is(.open, .what) { padding-inline: 0; } .leaving small { color: var(--muted); overflow-wrap: anywhere; } .leaving .bad small { color: var(--badtext); } .leaving + .holiday { border-top: 1px solid var(--line); }
 .byitself { margin-top: 16px; } .byitself > p { margin: 12px 0 0; } .byitself h3 { margin: 0 0 4px; font-size: 15px; font-weight: 500; }
 .byitself .opt > input[type=checkbox] { grid-area: 1 / 1; align-self: start; margin-top: 12px; }
-.byitself .opt > label small { color: var(--muted); font-size: 13px; } .byitself .why:not(:empty) { margin-top: 4px; } .byitself .together { white-space: nowrap; }
+.byitself .opt > label small { color: var(--muted); font-size: 13px; } .byitself .why:not(:empty) { margin-top: 4px; } .byitself .together { white-space: nowrap; } .byitself small { overflow-wrap: anywhere; }
 .byitself .who { display: flex; flex-wrap: wrap; gap: 0 16px; flex-basis: 100%; } .byitself .who .tick { min-width: 0; } .byitself .tick input { flex: none; }
 /* The label lies under the radio button too, so the whole line can be tapped. */
 .opt > label { grid-area: 1 / 1 / 2 / -1; padding: 12px 0; padding-inline-start: 32px; }
@@ -4201,10 +4204,15 @@ class OffDutyPanel extends HTMLElement {
     const { devices, until } = this._data.holiday;
     if (!devices.length) return "";
     // Started by itself: said so, with why. The name of a calendar event is nobody's business.
-    const { by, since, calendar } = this._data.holiday_auto || {};
-    const why = by === "away" && since ? t("Started by itself: everybody away since {time}", { time: esc(this._when(since)) }) : by === "calendar" ? t("Started by itself: an event of {calendar}", { calendar: esc(this._entityName(calendar)) }) : "";
+    const why = esc(this._startedBy(this._data.holiday_auto || {}));
     return `<div class="banner"><span><b>${until ? t("Holiday mode until {date}", { date: esc(this._date(until)) }) : t("Holiday mode is on")}</b>${why ? `${why} · ` : ""}${tn(devices.length, "{n} device off duty", "{n} devices off duty")}</span>
       <span class="end"><button class="btn" data-do="holiday">${t("Change")}</button><button class="btn" data-do="end-holiday">${t("End now")}</button></span></div>`;
+  }
+
+  /** What started a holiday or a mode by itself, or nothing when somebody did. */
+  _startedBy({ by, since, calendar }) {
+    if (by === "away" && since) return t("Started by itself: everybody away since {time}", { time: this._when(since) });
+    return by === "calendar" ? t("Started by itself: an event of {calendar}", { calendar: this._entityName(calendar) }) : "";
   }
 
   /* ---------------------------------------------------------------- modes beside holiday mode */
@@ -4226,14 +4234,22 @@ class OffDutyPanel extends HTMLElement {
     if (!modes.length) return "";
     const looks = this._onlyLooks();
     const row = (mode) => {
-      const said = [mode.on && t("On since {time}", { time: this._when(mode.since) }), this._modeDoes(mode)].filter(Boolean).join(" · ");
-      const line = `<span class="ico"><ha-icon aria-hidden="true" icon="${esc(mode.icon)}"></ha-icon></span><span><b>${esc(mode.name)}</b><small>${esc(said)}</small></span>`;
+      const auto = mode.auto && (this._startedBy(mode.auto) || t("Starts by itself"));
+      const said = [mode.on && t("On since {time}", { time: this._when(mode.since) }), this._modeDoes(mode), (!mode.on || mode.auto?.by) && auto].filter(Boolean).join(" · ");
+      const wrong = this._autoGone(mode.auto) ? `<small class="bad">${t("Cannot start or end by itself: something it goes by is gone")}</small>` : "";
+      const line = `<span class="ico"><ha-icon aria-hidden="true" icon="${esc(mode.icon)}"></ha-icon></span><span><b>${esc(mode.name)}</b><small>${esc(said)}</small>${wrong}</span>`;
       if (looks) return `<div class="row"><div class="open still">${line}</div></div>`;
       return `<div class="row"><button class="open" data-do="mode" data-id="${esc(mode.id)}">${line}</button>
         <label class="flips"><input type="checkbox" role="switch" data-do="mode-turn" data-id="${esc(mode.id)}" aria-label="${esc(mode.name)}" ${mode.on ? "checked" : ""}></label></div>`;
     };
     const more = looks || modes.length >= MAX_MODES ? "" : `<div class="foot">${this._newMode()}</div>`;
     return this._card("modes", `<h2>${t("Modes")} <span class="count">${modes.length}</span></h2>`, modes.map(row).join("") + more);
+  }
+
+  /** Whether the zone, the calendar or a person a mode goes by is not in Home Assistant any more. */
+  _autoGone(auto) {
+    if (!auto) return false;
+    return [auto.calendar, ...(auto.away ? [auto.zone, ...auto.persons] : [])].some((id) => id && !this._hass.states[id]);
   }
 
   /** An update while Settings is open. */
@@ -4276,6 +4292,7 @@ class OffDutyPanel extends HTMLElement {
           ${opt("on_duty", t("Keep these devices on duty"))}</fieldset>
         ${all.length ? `<div class="holiday"><label><input type="checkbox" id="everything"><b>${t("All devices")}</b></label>
           ${all.map((d) => `<label><input type="checkbox" name="mode_device" value="${esc(d.id)}" ${picked.has(d.id) ? "checked" : ""}><span><b>${esc(this._name(d.id, d.name))}</b><small>${esc(this._where(d))}</small></span></label>`).join("")}</div>` : `<p>${t("Add a device first. One that must stay on cannot be in a mode.")}</p>`}
+        <details class="options" ${mode?.auto ? "open" : ""}><summary><span>${t("Start by itself")}</span><ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>${this._modeByItself(mode?.auto || {})}</details>
         ${entity ? `<p class="entity">${t("Also as {entity}, for automations.", { entity: `<code>${esc(entity)}</code>` })}</p>` : ""}</div>
       <div class="acts">${mode ? `<button class="btn danger" type="button" data-do="mode-remove" data-id="${esc(id)}">${t("Delete mode")}</button>` : ""}<span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
         <button class="btn fill" type="button" data-do="mode-save" data-id="${esc(id)}" ${all.length ? "" : "disabled"}>${t("Save")}</button></div>`);
@@ -4295,6 +4312,35 @@ class OffDutyPanel extends HTMLElement {
     });
     this._dialog.querySelector(".body").addEventListener("input", (ev) => ev.target !== everything && count());
     count();
+    this._wordField();
+    this._dialog.querySelector(".byitself").addEventListener("change", () => this._drawUnseen());
+    this._drawUnseen();
+  }
+
+  /** How a mode starts and ends by itself (auto_modes.py): as holiday mode does, but away from a zone somebody chooses. */
+  _modeByItself(auto) {
+    const zones = Object.keys(this._hass.states).filter((id) => id.startsWith("zone.")).map((id) => ({ id, name: this._entityName(id) })).sort(byName);
+    const chosen = auto.zone || "zone.home";
+    if (!zones.some((zone) => zone.id === chosen)) zones.push({ id: chosen, name: t("{name} (not found)", { name: chosen }) });
+    const where = `<span class="unit line"><label for="auto-zone">${t("Away from")}</label> <select class="field" id="auto-zone" name="auto_zone">${zones.map((zone) => `<option value="${esc(zone.id)}" ${zone.id === chosen ? "selected" : ""}>${esc(zone.name)}</option>`).join("")}</select></span>
+      ${zones.length > 1 ? "" : `<small>${t("For a second home, first make a zone of it in Home Assistant.")}</small>`}
+      <small role="status" data-unseen></small>`;
+    return `<div class="byitself">${this._waysToStart(auto, where)}
+      <div class="opt"><input type="checkbox" id="auto-home" name="auto_end_home" ${(auto.end_home ?? true) ? "checked" : ""}><label for="auto-home">${t("End when the first person is there")}<small>${t("Only when it started by itself. A mode you turn on yourself is never ended by this.")}</small></label></div>
+      <div class="opt"><input type="checkbox" id="auto-tell" name="auto_tell" ${(auto.tell ?? true) ? "checked" : ""}><label for="auto-tell">${t("Send a message when it starts or ends by itself")}</label></div></div>`;
+  }
+
+  /** The persons who count, but whom nobody can see arrive in this zone: a router only knows home. As `_in_zone` in by_itself.py. */
+  _drawUnseen() {
+    const find = (name) => this._dialog.querySelector(`[name=${name}]`);
+    const { states } = this._hass;
+    const seen = (id) => (states[id]?.attributes.device_trackers || []).some((e) => states[e]?.attributes.source_type === "gps");
+    const zone = find("auto_zone").value;
+    const counted = zone === "zone.home" || !find("auto_away").checked ? [] : [...this._dialog.querySelectorAll("[name=auto_person]:checked")].map((box) => box.value);
+    const unseen = counted.filter((id) => !seen(id)).map((id) => this._entityName(id));
+    const why = unseen.length ? t("Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}", { names: unseen.join(", ") }) : "";
+    const said = this._dialog.querySelector("[data-unseen]");
+    if (said.textContent !== why) said.textContent = why;
   }
 
   _readMode() {
@@ -4304,7 +4350,10 @@ class OffDutyPanel extends HTMLElement {
     const devices = [...this._dialog.querySelectorAll("[name=mode_device]:checked")].map((box) => box.value);
     if (!devices.length) throw mistake(t("Choose at least one device."), this._dialog.querySelector("[name=mode_device]"));
     const chosen = (what) => this._dialog.querySelector(`[name=mode_${what}]:checked`).value;
-    return { name, icon: chosen("icon"), does: chosen("does"), devices };
+    const find = (what) => this._dialog.querySelector(`[name=auto_${what}]`);
+    const auto = this._readWays();
+    const by = auto.away || auto.calendar ? { ...auto, hours: auto.hours ?? 24, zone: find("zone").value, tell: find("tell").checked } : null;
+    return { name, icon: chosen("icon"), does: chosen("does"), devices, auto: by };
   }
 
   /** The switch of a mode. It shows what Off Duty says: when that refuses, it goes back. */
@@ -4393,17 +4442,22 @@ class OffDutyPanel extends HTMLElement {
     });
     this._dialog.querySelector(".body").addEventListener("input", (ev) => ev.target !== everything && count());
     count();
+    this._dialog.querySelector(".byitself").addEventListener("change", () => this._drawNear());
+    this._drawNear();
+    this._wordField();
+    this._loadLeaving();
+  }
+
+  /** The word an event has to have can only be typed when it counts. */
+  _wordField() {
     const word = this._dialog.querySelector("[name=auto_word]");
     const only = this._dialog.querySelector("[name=auto_only]");
     const able = () => (word.disabled = !only.checked);
-    this._dialog.querySelector(".byitself").addEventListener("change", () => this._drawNear());
-    this._drawNear();
     only.addEventListener("change", () => {
       able();
       if (only.checked) word.focus();
     });
     able();
-    this._loadLeaving();
   }
 
   /* What is worth a look before a holiday (leaving.py): a list in the dialog that starts one. Starting never waits for it. */
@@ -4530,6 +4584,15 @@ class OffDutyPanel extends HTMLElement {
    */
   _byItself() {
     const auto = this._data.holiday_auto || {};
+    return `<div class="byitself"><h3>${t("Start by itself")}</h3>
+      ${this._waysToStart(auto)}
+      <div class="opt"><input type="checkbox" id="auto-home" name="auto_end_home" ${(auto.end_home ?? true) ? "checked" : ""}><label for="auto-home">${t("End when the first person is home")}<small>${t("Only a holiday that started by itself. The devices start to wake as soon as somebody is seen at home.")}</small></label></div>
+      ${this._nearField(auto)}
+      <p>${t("You are told when it starts and when it ends, where the alerts go. A holiday you start yourself is never ended by this.")}</p></div>`;
+  }
+
+  /** The two ways holiday mode or a mode can start by itself. `where`: what stands under the hours, for a mode. */
+  _waysToStart(auto, where = "") {
     const chosen = new Set(auto.persons || []);
     // Somebody without a device tracker is never located. One that was chosen before stays in the list, to take away.
     const people = this._people().filter((p) => p.tracked || chosen.has(p.id));
@@ -4543,17 +4606,13 @@ class OffDutyPanel extends HTMLElement {
       .sort(byName);
     if (auto.calendar && !calendars.some((c) => c.id === auto.calendar)) calendars.push({ id: auto.calendar, name: auto.calendar });
     const option = (c) => `<option value="${esc(c.id)}" ${c.id === auto.calendar ? "selected" : ""}>${esc(c.name)}</option>`;
-    return `<div class="byitself"><h3>${t("Start by itself")}</h3>
-      <div class="opt"><input type="checkbox" id="auto-away" name="auto_away" ${auto.away ? "checked" : ""}><label for="auto-away">${t("When everybody has been away for")}</label>
-        <div class="more"><span class="unit"><input class="field" type="number" inputmode="decimal" name="auto_hours" min="1" max="720" step="any" required value="${esc(auto.hours ?? 24)}" aria-label="${t("Hours")}"> ${t("h")}</span>${who}</div></div>
+    return `<div class="opt"><input type="checkbox" id="auto-away" name="auto_away" ${auto.away ? "checked" : ""}><label for="auto-away">${t("When everybody has been away for")}</label>
+        <div class="more"><span class="unit"><input class="field" type="number" inputmode="decimal" name="auto_hours" min="1" max="720" step="any" required value="${esc(auto.hours ?? 24)}" aria-label="${t("Hours")}"> ${t("h")}</span>${where}${who}</div></div>
       <div class="opt"><input type="checkbox" id="auto-calendar" name="auto_calendar" ${auto.calendar ? "checked" : ""}><label for="auto-calendar">${t("During events of a calendar")}</label>
         <div class="more"><select class="field wide" name="auto_calendar_entity" aria-label="${t("Calendar")}"><option value="">${calendars.length ? t("Choose a calendar…") : t("Home Assistant has no calendar")}</option>${calendars.map(option).join("")}</select>
           <span class="unit line"><label class="tick"><input type="checkbox" name="auto_only" ${auto.word ? "checked" : ""}> ${t("Only events with the word")}</label>
             <input class="field" name="auto_word" maxlength="100" value="${esc(auto.word || "")}" aria-label="${t("Word in the name of the event")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span>
-          <small>${t("It ends when the event is over.")}</small></div></div>
-      <div class="opt"><input type="checkbox" id="auto-home" name="auto_end_home" ${(auto.end_home ?? true) ? "checked" : ""}><label for="auto-home">${t("End when the first person is home")}<small>${t("Only a holiday that started by itself. The devices start to wake as soon as somebody is seen at home.")}</small></label></div>
-      ${this._nearField(auto)}
-      <p>${t("You are told when it starts and when it ends, where the alerts go. A holiday you start yourself is never ended by this.")}</p></div>`;
+          <small>${t("It ends when the event is over.")}</small></div></div>`;
   }
 
   /** End it already when somebody is on the way home (coming_home.py). The setting is in km, the field in the unit of the house. */
@@ -4592,8 +4651,8 @@ class OffDutyPanel extends HTMLElement {
     if (said.textContent !== why) said.textContent = why;
   }
 
-  /** What the dialog says about holiday mode by itself, as the settings to save. */
-  _readByItself() {
+  /** What the dialog says about the ways to start by itself, for holiday mode and for a mode. */
+  _readWays() {
     const find = (name) => this._dialog.querySelector(`[name=${name}]`);
     const away = find("auto_away").checked;
     const hours = find("auto_hours");
@@ -4605,6 +4664,22 @@ class OffDutyPanel extends HTMLElement {
     if (find("auto_calendar").checked && !calendar) throw mistake(t("Choose the calendar."), find("auto_calendar_entity"));
     const word = calendar && find("auto_only").checked ? find("auto_word").value.trim() : "";
     if (calendar && find("auto_only").checked && !word) throw mistake(t("Enter the word, or take the tick away."), find("auto_word"));
+    return {
+      away,
+      // A number that cannot be read while this way is off is not saved: the one from before stays.
+      ...(hours.checkValidity() ? { hours: Number(hours.value) } : {}),
+      // Everybody ticked means everybody, also a person who is added later.
+      persons: ticked.length === boxes.length ? [] : ticked,
+      calendar,
+      word,
+      end_home: find("auto_end_home").checked,
+    };
+  }
+
+  /** What the dialog says about holiday mode by itself, as the settings to save. */
+  _readByItself() {
+    const find = (name) => this._dialog.querySelector(`[name=${name}]`);
+    const ways = Object.fromEntries(Object.entries(this._readWays()).map(([key, value]) => [`holiday_${key}`, value]));
     const near = find("auto_near");
     const distance = find("auto_near_distance");
     const { unit, most, of } = this._distance();
@@ -4613,14 +4688,7 @@ class OffDutyPanel extends HTMLElement {
     // The same number as was shown is the same distance: miles that were rounded change nothing.
     const same = was && Number(distance.value) === Number((of * was).toFixed(1));
     return {
-      holiday_away: away,
-      // A number that cannot be read while this way is off is not saved: the one from before stays.
-      ...(hours.checkValidity() ? { holiday_hours: Number(hours.value) } : {}),
-      // Everybody ticked means everybody, also a person who is added later.
-      holiday_persons: ticked.length === boxes.length ? [] : ticked,
-      holiday_calendar: calendar,
-      holiday_word: word,
-      holiday_end_home: find("auto_end_home").checked,
+      ...ways,
       holiday_near: !near.checked ? 0 : same || !distance.checkValidity() ? was : Number((Number(distance.value) / of).toFixed(3)),
     };
   }
@@ -6376,7 +6444,8 @@ class OffDutyPanel extends HTMLElement {
   /** The rules and the settings the map is about: with others than these it is asked for again. */
   _mapOf() {
     const { devices, groups, public_holidays, internet, holiday_auto: { away, calendar, persons } = {} } = this._data;
-    return JSON.stringify([devices.map((d) => [d.id, d.rule, d.from]), groups.map((g) => [g.kind, g.id, g.name, g.rule]), public_holidays?.from, internet?.entity, away, calendar, persons]);
+    const modes = this._modes().map(({ id, name, auto }) => [id, name, auto?.away, auto?.persons, auto?.zone, auto?.calendar]);
+    return JSON.stringify([devices.map((d) => [d.id, d.rule, d.from]), groups.map((g) => [g.kind, g.id, g.name, g.rule]), public_holidays?.from, internet?.entity, away, calendar, persons, modes]);
   }
 
   /** Whether there is a search field. It stays while there is a word in it: the list would be narrowed and nobody could see why. */
@@ -6435,7 +6504,7 @@ class OffDutyPanel extends HTMLElement {
       const key = `${use.for}:${use.id}`;
       if (!users.has(key)) users.set(key, this._needUser(use));
       const user = users.get(key);
-      const said = use.for === "setting" ? "" : this._needSaid(use, this._ruleNow(use.for, use.id));
+      const said = use.for === "setting" || use.for === "mode" ? "" : this._needSaid(use, this._ruleNow(use.for, use.id));
       if (said) user.said.add(said);
     }
     return [...users.values()].map((user) => ({ ...user, said: [...user.said].join(" · ") }));
@@ -6446,6 +6515,10 @@ class OffDutyPanel extends HTMLElement {
     if (kind === "setting") {
       const [title, what, to] = { public_holidays_from: [t("Public holidays"), "jump", "s-public"], internet_entity: [t("Sensor for the internet"), "jump", "s-must"] }[id] || [t("Holiday mode"), "holiday", ""];
       return { title, said: new Set([id.startsWith("holiday") ? t("Start by itself") : t("Settings")]), icon: "mdi:cog", what, id: to };
+    }
+    if (kind === "mode") {
+      const mode = this._modes().find((one) => one.id === id);
+      return { title: mode?.name || "", said: new Set([t("Start by itself")]), icon: mode?.icon || "mdi:tune-variant", what: "mode", id };
     }
     const group = this._data.groups.find((g) => g.kind === kind && g.id === id);
     return { title: group ? this._groupTitle(group) : t("Label or room not found"), said: new Set(), icon: NEED_ICONS[kind], what: "group-edit", id: `${kind}:${id}` };
@@ -6660,9 +6733,9 @@ class OffDutyPanel extends HTMLElement {
     const wanted = items.filter((item) => item.kind !== "mode" && (item.status === "new" || item.status === "replace"));
     // Each mode with what it would do, also the ones that stay out, with why.
     const modes = [...of("modes"), ...of("nomodes")].map((item) => {
-      const { does, devices, without } = item.mode || {};
+      const { does, devices, without, by_hand } = item.mode || {};
       const why = item.status === "same" ? t("the same here already") : item.problem === "mode_no_devices" ? t("none of its devices can be in a mode here") : item.status === "refused" ? lower(this._importWhy(item)) : item.mode ? "" : t("left out");
-      return `${called(item)}: ${item.mode ? [lower(this._modeDoes({ does, devices })), item.status === "replace" && t("replaces the one here"), without && tn(without, "{n} device of the file left out", "{n} devices of the file left out")].filter(Boolean).join("; ") : why}`;
+      return `${called(item)}: ${item.mode ? [lower(this._modeDoes({ does, devices })), item.status === "replace" && t("replaces the one here"), without && tn(without, "{n} device of the file left out", "{n} devices of the file left out"), by_hand && t("when it starts by itself is not in the file")].filter(Boolean).join("; ") : why}`;
     });
     const n = (part) => of(part).length;
     // Each rule that does more, with all of what it would do. Not more lines than somebody reads.

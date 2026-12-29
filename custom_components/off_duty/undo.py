@@ -20,7 +20,7 @@ ended since stays as it is now (`OffDutyManager.bring_back`), and so does what w
 (`by_hand`): putting an older state over those would end a maintenance while somebody has their hands in the
 device, and Off Duty would switch it on.
 
-A mode (modes.py) that was deleted comes back as it was, also when it was on. It has nothing to do with a rule: only the
+A mode (modes.py) that was deleted comes back as it was, also when it was on, by hand or by itself. It has nothing to do with a rule: only the
 mode is in the copy.
 
 The earlier versions of a rule (versions.py) go with it, and are in the copy as well.
@@ -75,6 +75,8 @@ class Deleted:
     # Or a mode, as the options had it, its place in the list, and since when it was on. See modes.py.
     mode: dict[str, Any] | None = None
     mode_since: datetime | None = None
+    # And what it remembers about starting by itself. See auto_modes.py.
+    mode_auto: dict[str, Any] | None = None
     # The earlier versions of those rules. See versions.py.
     versions: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
 
@@ -145,7 +147,9 @@ def remember_mode(hass: HomeAssistant, manager: OffDutyManager, mode_id: str) ->
     if mode is None:
         return None
     since = manager.modes.on.get(mode_id)
-    return _remember(hass, manager, Deleted(dt_util.utcnow() + KEEP, mode=mode, index=index, mode_since=since), [])
+    auto = manager.auto_modes.saved().get(mode_id)
+    deleted = Deleted(dt_util.utcnow() + KEEP, mode=mode, index=index, mode_since=since, mode_auto=auto)
+    return _remember(hass, manager, deleted, [])
 
 
 @callback

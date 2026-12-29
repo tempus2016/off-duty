@@ -2232,5 +2232,17 @@
     "other": "Vekket for hånd rundt {time}, {hits} av de siste {n} gangene"
   },
   "change its rule?": "endre regelen?",
-  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Regelen nedenfor er endret: med den ville enheten ha vært i drift da. Ingenting lagres før du trykker på Lagre."
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Regelen nedenfor er endret: med den ville enheten ha vært i drift da. Ingenting lagres før du trykker på Lagre.",
+  "Mode started by itself": "Modus startet av seg selv",
+  "Mode ended by itself": "Modus avsluttet av seg selv",
+  "Starts by itself": "Starter av seg selv",
+  "Cannot start or end by itself: something it goes by is gone": "Kan ikke starte eller avsluttes av seg selv: noe den går etter, er borte",
+  "Away from": "Borte fra",
+  "For a second home, first make a zone of it in Home Assistant.": "For et ekstra hjem må du først lage en sone i Home Assistant.",
+  "End when the first person is there": "Avslutt når den første personen er der",
+  "Only when it started by itself. A mode you turn on yourself is never ended by this.": "Bare når den startet av seg selv. En modus du selv slår på, avsluttes aldri av dette.",
+  "Send a message when it starts or ends by itself": "Send en melding når den starter eller avsluttes av seg selv",
+  "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Ingen kan se disse personene komme dit, fordi de ikke har telefon eller sporer med et sted på kartet: {names}",
+  "when it starts by itself is not in the file": "når den starter av seg selv, står ikke i filen",
+  "That zone is not in Home Assistant.": "Den sonen finnes ikke i Home Assistant."
 }

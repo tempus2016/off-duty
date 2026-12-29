@@ -2232,5 +2232,17 @@
     "other": "Réveillé à la main vers {time}, {hits} des {n} dernières fois"
   },
   "change its rule?": "modifier sa règle ?",
-  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "La règle ci-dessous est modifiée : avec elle, l’appareil aurait été en service à ces moments-là. Rien n’est enregistré tant que vous n’appuyez pas sur Enregistrer."
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "La règle ci-dessous est modifiée : avec elle, l’appareil aurait été en service à ces moments-là. Rien n’est enregistré tant que vous n’appuyez pas sur Enregistrer.",
+  "Mode started by itself": "Mode démarré tout seul",
+  "Mode ended by itself": "Mode terminé tout seul",
+  "Starts by itself": "Démarre tout seul",
+  "Cannot start or end by itself: something it goes by is gone": "Ne peut pas démarrer ni se terminer tout seul : un élément dont il dépend a disparu",
+  "Away from": "Absent de",
+  "For a second home, first make a zone of it in Home Assistant.": "Pour une résidence secondaire, créez d’abord une zone dans Home Assistant.",
+  "End when the first person is there": "Terminer dès que la première personne est sur place",
+  "Only when it started by itself. A mode you turn on yourself is never ended by this.": "Seulement s’il a démarré tout seul. Un mode que vous activez vous-même n’est jamais terminé ainsi.",
+  "Send a message when it starts or ends by itself": "Envoyer un message quand il démarre ou se termine tout seul",
+  "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Personne ne peut voir ces personnes arriver là-bas, car elles n’ont ni téléphone ni traceur avec une position sur la carte : {names}",
+  "when it starts by itself is not in the file": "quand il démarre tout seul n’est pas dans le fichier",
+  "That zone is not in Home Assistant.": "Cette zone n’est pas dans Home Assistant."
 }

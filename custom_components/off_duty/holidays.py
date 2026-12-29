@@ -7,19 +7,8 @@ is started by hand: the ones that were last chosen for a holiday, or all of them
 
 A whole house is unloaded by this, so it is careful:
 
-- Who started the holiday is kept (`by`). A holiday somebody started or changed by hand is theirs: this
-  never ends it. And when somebody ends by hand one that started by itself, it does not start again for the
-  same absence or the same event: the absence is over when somebody was home, an event is known by its
-  start and end.
-- A person whose state is unknown or unavailable could be at home. That starts nothing and ends nothing, and
-  the hours are counted from the moment everybody was seen to be away (`away_since`, in the store, because a
-  restart of Home Assistant resets every `last_changed`). Nothing is looked at before Home Assistant has started.
-- A holiday only starts on an answer of now: everybody is away now, or the events of the calendar were read
-  since the start and one is going on. While the calendar cannot be read, a holiday that runs goes on.
-- Coming home ends it at once. "Coming home" needs that everybody was away during the holiday: a holiday
-  that an event started while somebody was still packing is not ended by that person.
+- What it starts and ends by, and what it never does, is in by_itself.py: a mode can start by itself in the same way.
 - It tells when it starts and when it ends, where the alerts go to, and writes a line in the log.
-- While Off Duty is paused nothing starts.
 - When somebody chose a distance, a holiday that started because everybody was away ends already when one of them is on
   the way home (coming_home.py). Not one of the calendar, and not while an event of it runs or it cannot be read: the
   event says they are away. When nobody arrives within `ARRIVE`, it was a mistake (they drove past, or stayed near):
@@ -39,6 +28,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .alerts import async_notify, message_text
+from .by_itself import AWAY, CALENDAR, ByItself, moment
 from .coming_home import ComingHome
 from .const import (
     CONF_HOLIDAY_AWAY,
@@ -53,19 +43,16 @@ from .const import (
     DOMAIN,
 )
 from .devices import away_people
-from .rules import UNSEEN, CalendarEvent, event_now, is_away
+from .rules import CalendarEvent
 
 if TYPE_CHECKING:
     from .manager import OffDutyManager
 
 _LOGGER = logging.getLogger(__name__)
 
-AWAY, CALENDAR = "away", "calendar"
 TAG = "off_duty_holiday"
 # Where the message about what is worth a look is: still to be made, or sent and to be taken away at the end.
 LEAVING_DUE, LEAVING_TOLD = "due", "told"
-# How many events are remembered as done. Each is dropped when it is over.
-EVENTS_KEPT = 20
 # How long somebody who was on the way home has to arrive.
 ARRIVE = timedelta(minutes=60)
 
@@ -90,37 +77,11 @@ def refused_holiday(hass: HomeAssistant, settings: dict[str, Any]) -> str | None
     return None
 
 
-def _moment(value: Any) -> datetime | None:
-    return dt_util.parse_datetime(value) if isinstance(value, str) else None
-
-
-def _key(event: CalendarEvent) -> list[str]:
-    """What an event is known by: the calendar action gives no id, and its name is nobody's business."""
-    return [event.start.isoformat(), event.end.isoformat()]
-
-
-class AutoHoliday:
+class AutoHoliday(ByItself):
     """Starts and ends holiday mode by itself, and remembers who started the holiday that runs."""
 
     def __init__(self, hass: HomeAssistant, manager: OffDutyManager) -> None:
-        self.hass = hass
-        self.manager = manager
-        # What started the holiday that runs now: AWAY or CALENDAR. None: nothing runs, or somebody did.
-        self.by: str | None = None
-        # For the overview: since when everybody was away, or when the event began.
-        self.since: datetime | None = None
-        # Everybody was away at some moment of this holiday, so somebody at home has come home.
-        self.left = False
-        # Since when everybody is seen to be away. None: somebody is home, or it was never seen.
-        self.away_since: datetime | None = None
-        # This absence had its holiday, or somebody decided about it by hand. Until somebody was home.
-        self.away_done = False
-        # The persons `away_since` was counted for, as the settings had them. Other persons: another count.
-        self.away_who: list[str] | None = None
-        # The events that had their holiday, or that somebody decided about by hand: [start, end] each.
-        self.events_done: list[list[str]] = []
-        # Somebody decided by hand while the calendar could not be read: the event that is going on then is done.
-        self.event_next_done = False
+        super().__init__(hass, manager)
         # The message about what is worth a look in this holiday (leaving.py): "", LEAVING_DUE or LEAVING_TOLD.
         self.leaving = ""
         # It ended because somebody was on the way home: when, and for which devices, until somebody is there.
@@ -165,54 +126,23 @@ class AutoHoliday:
         """Within how many kilometres somebody on the way home ends it. 0: only somebody at home does."""
         return float(self._options.get(CONF_HOLIDAY_NEAR) or 0)
 
-    @property
-    def enabled(self) -> bool:
-        return self.away_on or bool(self.calendar)
-
-    def entities(self) -> set[str]:
-        """What has to be listened to: the persons and the calendar."""
-        if not self.enabled and not self.by:
-            return set()
-        found = set(self.persons) or {person.entity_id for person in away_people(self.hass, {})}
-        return found | ({self.calendar} if self.calendar else set())
-
     # ------------------------------------------------------------------ storage
 
     def restore(self, saved: Any) -> None:
         """Take what a store has. One from before holiday mode could start by itself has nothing."""
+        super().restore(saved)
         if not isinstance(saved, dict):
             return
-        self.by = saved.get("by") if saved.get("by") in (AWAY, CALENDAR) else None
-        self.since = _moment(saved.get("since"))
-        self.left = bool(saved.get("left"))
-        self.away_since = _moment(saved.get("away_since"))
-        self.away_done = bool(saved.get("away_done"))
-        who = saved.get("away_who")
-        self.away_who = [str(person) for person in who] if isinstance(who, list) else None
-        done = saved.get("events_done")
-        self.events_done = [
-            [str(part) for part in event]
-            for event in (done if isinstance(done, list) else [])[-EVENTS_KEPT:]
-            if isinstance(event, list) and len(event) == 2
-        ]
-        self.event_next_done = bool(saved.get("event_next_done"))
         self.leaving = saved.get("leaving") if saved.get("leaving") in (LEAVING_DUE, LEAVING_TOLD) else ""
         expected = saved.get("expected")
         if isinstance(expected, dict) and isinstance(devices := expected.get("devices"), list):
-            self.expected = _moment(expected.get("since"))
+            self.expected = moment(expected.get("since"))
             self.expected_devices = [str(device_id) for device_id in devices] if self.expected else []
         self.early_done = bool(saved.get("early_done"))
 
     def saved(self) -> dict[str, Any]:
         return {
-            "by": self.by,
-            "since": self.since.isoformat() if self.since else None,
-            "left": self.left,
-            "away_since": self.away_since.isoformat() if self.away_since else None,
-            "away_done": self.away_done,
-            "away_who": self.away_who,
-            "events_done": self.events_done,
-            "event_next_done": self.event_next_done,
+            **super().saved(),
             # Only in a holiday that started by itself: a store without it is one from before, or has none.
             **({"leaving": self.leaving} if self.leaving else {}),
             **(
@@ -253,26 +183,6 @@ class AutoHoliday:
         coming = self._coming.look(self.hass, people, self.near * 1000)
         return coming and (not self.calendar or (known and event is None))
 
-    def _away(self) -> bool | None:
-        """Whether everybody is away now, or None when that cannot be told."""
-        if chosen := self.persons:
-            found = [away_people(self.hass, {CONF_PERSON: person}) for person in chosen]
-            return is_away([people[0].state if people else None for people in found])
-        return is_away([person.state for person in away_people(self.hass, {})])
-
-    def _event(self, now: datetime) -> tuple[bool, CalendarEvent | None]:
-        """Whether the events of the calendar are known for this moment, and the one that is going on."""
-        if not self.calendar:
-            return False, None
-        state = self.hass.states.get(self.calendar)
-        if state is None or state.state in UNSEEN:
-            # The calendar is not there now: what was read before says nothing about this moment.
-            return False, None
-        events = self.manager.calendars.events(self.calendar, now)
-        if events is None:
-            return False, None
-        return True, event_now(events, now, self.word or None)
-
     def _devices(self) -> list[str]:
         """The devices of a holiday: the last choice, or all of them. Never one that must stay on."""
         devices = self.manager.devices
@@ -290,9 +200,8 @@ class AutoHoliday:
     @callback
     def by_hand(self, now: datetime) -> None:
         """Somebody started, changed or ended a holiday: it is theirs, and so is this absence and this event."""
-        self.by, self.since, self.left = None, None, False
         self._not_expected()
-        self._done(self._away(), now)
+        super().by_hand(now)
 
     def _not_expected(self) -> bool:
         """Nobody has to arrive any more for the holiday to stay over. Returns whether that was so."""
@@ -300,168 +209,74 @@ class AutoHoliday:
         self.expected, self.expected_devices = None, []
         return was
 
-    def _done(self, away: bool | None, now: datetime) -> bool:
-        """No holiday by itself for this absence any more, nor for the event that is going on."""
-        changed = False
-        if (self.away_on or self.away_since) and away is not False and not self.away_done:
-            self.away_done = changed = True
-        if self.calendar:
-            known, event = self._event(now)
-            if not known:
-                changed |= not self.event_next_done
-                self.event_next_done = True
-            elif event is not None:
-                changed |= self._event_done(event)
-        return changed
-
-    def _event_done(self, event: CalendarEvent) -> bool:
-        if _key(event) in self.events_done:
-            return False
-        self.events_done.append(_key(event))
-        del self.events_done[:-EVENTS_KEPT]
-        return True
-
     # ------------------------------------------------------------------ the pass
 
     @callback
     def look(self, now: datetime) -> bool:
-        """Start or end a holiday when it is time. Returns True when something changed that has to be kept.
-
-        Called in each pass, before the devices are looked at, and only once Home Assistant has started.
-        """
-        if not self.enabled and not self.by:
-            # Turned off: nothing is counted, and nothing is remembered for when it is turned on again.
-            if self.away_since is None and not (
-                self.away_done or self.events_done or self.event_next_done or self.expected or self.early_done
-            ):
-                return False
-            self._not_expected()
-            self.early_done = False
-            self.away_since, self.away_done, self.events_done, self.event_next_done = None, False, [], False
-            return True
-        changed = False
-        away = self._away()
-        known, event = self._event(now)
-
-        # Since when everybody is away. Unknown keeps what was. Counted for the persons of the settings: when
-        # those are changed, somebody who left an hour ago must not get the hours of the others.
-        who = sorted(self.persons)
-        if self.away_who != who:
-            if self.away_since is not None and not self.by:
-                self.away_since = None
-                if self._not_expected():
-                    # Nobody of the ones before arrived: the hours of these decide, as for an absence that begins.
-                    self.away_done = self.early_done = False
-            self.away_who = who
-            changed = True
-        if away is False or not (self.away_on or self.by):
-            if self.away_since is not None or self.away_done:
-                self.away_since, self.away_done = None, False
-                changed = True
-            if self.expected or self.early_done:
-                # Somebody arrived.
-                self._not_expected()
-                self.early_done = False
-                changed = True
-        elif away is True and self.away_since is None:
-            self.away_since = now
-            changed = True
-
-        # The events that are over are forgotten, and a decision by hand is put on the event it was about.
-        kept = [done for done in self.events_done if (end := _moment(done[1])) is not None and end > now]
-        if not self.calendar:
-            kept = []
-        if kept != self.events_done:
-            self.events_done = kept
-            changed = True
-        if self.event_next_done and (known or not self.calendar):
-            self.event_next_done = False
-            if event is not None:
-                self._event_done(event)
-            changed = True
-
-        running = bool(self.manager.on_holiday)
-        if not running or self.by != AWAY:
+        """Start or end a holiday when it is time. See by_itself.py."""
+        if not self._running() or self.by != AWAY:
             self._coming.forget()
-        if self.by and not running:
-            # It ended another way: every device was woken, or lost its rule. As ended by hand.
-            self.by, self.since, self.left = None, None, False
-            self._done(away, now)
-            return True
-        if self.by and not (self.away_on if self.by == AWAY else self.calendar):
-            # What started it was turned off: from here it is a holiday as one started by hand.
-            self.by, self.since, self.left = None, None, False
-            changed = True
-        if running and not self.by:
-            # Somebody's own holiday. Whatever it covers gets no second one by itself.
-            return self._done(away, now) or changed
-        if self.by:
-            return self._look_at_end(away, known, event, now) or changed
-        if self.manager.paused:
-            return changed
-        if self.expected and away is True and now - self.expected >= ARRIVE:
-            return self._back() or changed
-        if self.away_on and away is True and not self.away_done and self._long_enough(now):
-            return self._start(AWAY, event, now) or changed
-        if known and event is not None and _key(event) not in self.events_done:
-            return self._start(CALENDAR, event, now) or changed
-        return changed
+        return super().look(now)
 
-    def _long_enough(self, now: datetime) -> bool:
-        return self.away_since is not None and now - self.away_since >= timedelta(hours=self.hours)
+    def _running(self) -> bool:
+        return bool(self.manager.on_holiday)
 
-    def _look_at_end(self, away: bool | None, known: bool, event: CalendarEvent | None, now: datetime) -> bool:
-        changed = False
-        if away is True and not self.left:
-            self.left = changed = True
-        if self.end_home and self.left and away is False:
-            return self._end("home", event, now)
-        if self.by == AWAY and self._on_the_way(known, event):
-            devices = self.manager.on_holiday
-            self._end("near", event, now)
-            self.expected, self.expected_devices, self.early_done = now, list(devices), True
-            return True
-        if self.by == CALENDAR and known and event is None:
-            if self.away_on and away is True and not self.away_done and self._long_enough(now):
-                # The event is over and nobody came home in all that time: the holiday goes on for that.
-                self.by, self.since = AWAY, self.away_since
-                self.manager.log_holiday("holiday_started", "Everybody is still away")
-                return True
-            return self._end("event", event, now)
-        return changed
+    def _begin(self) -> bool:
+        if devices := self._devices():
+            self.manager.begin_holiday(devices, None, chosen=False)
+        # Every one of them may be off duty by hand already: then there is no holiday to speak of.
+        return bool(devices) and self._running()
 
-    def _start(self, by: str, event: CalendarEvent | None, now: datetime) -> bool:
-        devices = self._devices()
-        if not devices:
-            return False
-        self.manager.begin_holiday(devices, None, chosen=False)
-        devices = self.manager.on_holiday
-        if not devices:
-            # Every one of them is off duty by hand already: there is no holiday to speak of.
-            return False
-        self.by = by
-        self.left = by == AWAY
+    def _started(self) -> None:
         self._not_expected()
         self.leaving = LEAVING_DUE
-        if by == AWAY:
-            self.since = self.away_since
-            self.away_done = True
+        if self.by == AWAY:
             hours = f"{self.hours:g}"
             reason = f"Everybody away for {hours} h"
             text = ("holiday_started_away", {"hours": hours})
         else:
-            self.since = event.start if event else now
-            if event:
-                self._event_done(event)
             reason = "An event of the calendar began"
             text = ("holiday_started_calendar", {})
-        _LOGGER.info("Holiday mode started by itself: %s (%d devices)", reason, len(devices))
+        count = len(self.manager.on_holiday)
+        _LOGGER.info("Holiday mode started by itself: %s (%d devices)", reason, count)
         self.manager.log_holiday("holiday_started", reason)
-        self._tell("holiday_started_title", text[0], count=str(len(devices)), **text[1])
+        self._tell("holiday_started_title", text[0], count=str(count), **text[1])
+
+    def _goes_on(self) -> None:
+        self.manager.log_holiday("holiday_started", "Everybody is still away")
+
+    def _others(self) -> None:
+        if self._not_expected():
+            # Nobody of the ones before arrived: the hours of these decide, as for an absence that begins.
+            self.away_done = self.early_done = False
+
+    def _arrived(self) -> bool:
+        if not self.expected and not self.early_done:
+            return False
+        self._not_expected()
+        self.early_done = False
         return True
 
-    def _back(self) -> bool:
+    def _remembers(self) -> bool:
+        return super()._remembers() or bool(self.expected or self.early_done)
+
+    def _forget(self) -> None:
+        super()._forget()
+        self._not_expected()
+        self.early_done = False
+
+    def _ends_early(self, known: bool, event: CalendarEvent | None, now: datetime) -> bool:
+        if not self._on_the_way(known, event):
+            return False
+        devices = self.manager.on_holiday
+        self._end("near", event, now)
+        self.expected, self.expected_devices, self.early_done = now, list(devices), True
+        return True
+
+    def _goes_back(self, away: bool | None, now: datetime) -> bool:
         """Nobody arrived: the holiday goes on for the devices it had. Not for one that somebody woke in the meantime."""
+        if not self.expected or away is not True or now - self.expected < ARRIVE:
+            return False
         devices = self.manager.devices
         wanted = [d for d in self.expected_devices if d in devices and not devices[d].must_stay_on]
         wanted = [d for d in wanted if not devices[d].woken]
@@ -477,13 +292,12 @@ class AutoHoliday:
         self._tell("holiday_started_title", "holiday_started_again", count=str(count))
         return True
 
-    def _end(self, why: str, event: CalendarEvent | None, now: datetime) -> bool:
+    def _finish(self) -> int:
         count = len(self.manager.on_holiday)
         self.manager.finish_holiday()
-        self.by, self.since, self.left = None, None, False
-        if event is not None:
-            # Somebody is home while the event still runs: not again for this event.
-            self._event_done(event)
+        return count
+
+    def _ended(self, why: str, count: int) -> None:
         reason = {
             "home": "Somebody is home",
             "near": "Somebody is on the way home",
@@ -492,7 +306,6 @@ class AutoHoliday:
         _LOGGER.info("Holiday mode ended by itself: %s (%d devices)", reason, count)
         self.manager.log_holiday("holiday_ended", reason)
         self._tell("holiday_ended_title", f"holiday_ended_{why}", count=str(count))
-        return True
 
     # ------------------------------------------------------------------ telling
 

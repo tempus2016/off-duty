@@ -2232,5 +2232,17 @@
     "other": "Acordado manualmente por volta das {time}, {hits} das últimas {n} vezes"
   },
   "change its rule?": "mudar a regra?",
-  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "A regra abaixo está alterada: com ela, o dispositivo estaria em serviço nesses momentos. Nada é salvo até você tocar em Salvar."
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "A regra abaixo está alterada: com ela, o dispositivo estaria em serviço nesses momentos. Nada é salvo até você tocar em Salvar.",
+  "Mode started by itself": "O modo iniciou sozinho",
+  "Mode ended by itself": "O modo encerrou sozinho",
+  "Starts by itself": "Inicia sozinho",
+  "Cannot start or end by itself: something it goes by is gone": "Não pode iniciar nem encerrar sozinho: falta algo de que ele depende",
+  "Away from": "Fora de",
+  "For a second home, first make a zone of it in Home Assistant.": "Para uma segunda casa, primeiro crie uma zona no Home Assistant.",
+  "End when the first person is there": "Encerrar quando a primeira pessoa estiver lá",
+  "Only when it started by itself. A mode you turn on yourself is never ended by this.": "Somente quando iniciou sozinho. Um modo que você liga nunca é encerrado por isto.",
+  "Send a message when it starts or ends by itself": "Enviar uma mensagem quando iniciar ou encerrar sozinho",
+  "Nobody can see these persons arrive there, because they have no phone or tracker with a place on the map: {names}": "Ninguém consegue ver estas pessoas chegarem lá, porque elas não têm celular nem rastreador com um local no mapa: {names}",
+  "when it starts by itself is not in the file": "quando inicia sozinho não está no arquivo",
+  "That zone is not in Home Assistant.": "Essa zona não está no Home Assistant."
 }
