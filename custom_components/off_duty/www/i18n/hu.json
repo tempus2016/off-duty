@@ -1901,5 +1901,20 @@
   "Show the second time": "A második alkalom mutatása",
   "Show the first time": "Az első alkalom mutatása",
   "Something changed since then. Show it again.": "Azóta valami megváltozott. Mutassa meg újra.",
-  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "A most ismert adatok alapján. Nem számít bele: amit addig valaki tesz, a módosított szabályok és események, a magától induló szabadság, egy kiesés és az indulási késleltetés. Azok az eszközök, amelyeknek bekapcsolva kell maradniuk, nem szerepelnek."
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "A most ismert adatok alapján. Nem számít bele: amit addig valaki tesz, a módosított szabályok és események, a magától induló szabadság, egy kiesés és az indulási késleltetés. Azok az eszközök, amelyeknek bekapcsolva kell maradniuk, nem szerepelnek.",
+  "What your rules need": "Amire a szabályainak szüksége van",
+  "Before you remove something": "Mielőtt eltávolít valamit",
+  "Every plug, hub, person, calendar and device your rules use, and which rules those are. The most used first.": "Minden konnektor, hub, személy, naptár és eszköz, amelyet a szabályai használnak, és hogy melyik szabályok azok. Elöl a legtöbbet használtak.",
+  "Your rules use nothing else in Home Assistant.": "A szabályai semmi mást nem használnak a Home Assistantban.",
+  "Rules with a template: {n}. What a template reads is not in this list.": "Sablont tartalmazó szabályok: {n}. Amit egy sablon olvas, nincs ebben a listában.",
+  "Integration": "Integráció",
+  "{name} is connected through it": "{name} ezen keresztül kapcsolódik",
+  "Connected through it": "Ezen keresztül kapcsolódik",
+  "{name} belongs to it": "{name} ehhez tartozik",
+  "Belongs to it": "Ehhez tartozik",
+  "Has its rule from here": "Innen kapja a szabályát",
+  "Used by a rule": "Szabály használja",
+  "Without one of these, the rules under it no longer do what you meant.": "Ezek valamelyike nélkül az alatta lévő szabályok már nem azt teszik, amit szeretett volna.",
+  "Hubs and integrations": "Hubok és integrációk",
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Egyik szabály sem nevezi meg őket, de az eszközöknek szükségük van rájuk. Egy integráció csak akkor van itt, ha legalább kettőnek szüksége van rá."
 }

@@ -1903,5 +1903,20 @@
   "Show the second time": "Näytä toinen kerta",
   "Show the first time": "Näytä ensimmäinen kerta",
   "Something changed since then. Show it again.": "Jokin on muuttunut sen jälkeen. Näytä uudelleen.",
-  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Sen perusteella, mitä nyt tiedetään. Ei laskettu mukaan: mitä joku tekee siihen mennessä, muutetut säännöt ja tapahtumat, itsestään alkava loma, katkos ja käynnistysviive. Laitteet, jotka on pidettävä päällä, on jätetty pois."
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Sen perusteella, mitä nyt tiedetään. Ei laskettu mukaan: mitä joku tekee siihen mennessä, muutetut säännöt ja tapahtumat, itsestään alkava loma, katkos ja käynnistysviive. Laitteet, jotka on pidettävä päällä, on jätetty pois.",
+  "What your rules need": "Mitä sääntösi tarvitsevat",
+  "Before you remove something": "Ennen kuin poistat jotakin",
+  "Every plug, hub, person, calendar and device your rules use, and which rules those are. The most used first.": "Jokainen pistorasia, keskitin, henkilö, kalenteri ja laite, jota sääntösi käyttävät, ja mitkä säännöt ne ovat. Eniten käytetyt ensin.",
+  "Your rules use nothing else in Home Assistant.": "Sääntösi eivät käytä mitään muuta Home Assistantissa.",
+  "Rules with a template: {n}. What a template reads is not in this list.": "Sääntöjä, joissa on malli: {n}. Se, mitä malli lukee, ei ole tässä luettelossa.",
+  "Integration": "Integraatio",
+  "{name} is connected through it": "{name} on yhdistetty sen kautta",
+  "Connected through it": "Yhdistetty sen kautta",
+  "{name} belongs to it": "{name} kuuluu siihen",
+  "Belongs to it": "Kuuluu siihen",
+  "Has its rule from here": "Saa sääntönsä täältä",
+  "Used by a rule": "Säännön käytössä",
+  "Without one of these, the rules under it no longer do what you meant.": "Ilman jotakin näistä sen alla olevat säännöt eivät enää tee sitä, mitä tarkoitit.",
+  "Hubs and integrations": "Keskittimet ja integraatiot",
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Mikään sääntö ei nimeä näitä, mutta laitteet tarvitsevat niitä. Integraatio on tässä vain, kun vähintään kaksi tarvitsee sitä."
 }

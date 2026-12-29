@@ -1903,5 +1903,20 @@
   "Show the second time": "Mostrar a segunda vez",
   "Show the first time": "Mostrar a primeira vez",
   "Something changed since then. Show it again.": "Algo mudou desde então. Mostre de novo.",
-  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Com base no que se sabe agora. Não são contados: o que alguém fizer até lá, regras e eventos alterados, férias que começam sozinhas, uma queda e o atraso de inicialização. Dispositivos que devem ficar ligados não aparecem."
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Com base no que se sabe agora. Não são contados: o que alguém fizer até lá, regras e eventos alterados, férias que começam sozinhas, uma queda e o atraso de inicialização. Dispositivos que devem ficar ligados não aparecem.",
+  "What your rules need": "Do que suas regras precisam",
+  "Before you remove something": "Antes de remover algo",
+  "Every plug, hub, person, calendar and device your rules use, and which rules those are. The most used first.": "Cada tomada, hub, pessoa, calendário e dispositivo que suas regras usam, e quais são essas regras. Os mais usados primeiro.",
+  "Your rules use nothing else in Home Assistant.": "Suas regras não usam mais nada no Home Assistant.",
+  "Rules with a template: {n}. What a template reads is not in this list.": "Regras com um modelo: {n}. O que um modelo lê não está nesta lista.",
+  "Integration": "Integração",
+  "{name} is connected through it": "{name} está conectado por meio dele",
+  "Connected through it": "Conectado por meio dele",
+  "{name} belongs to it": "{name} faz parte disto",
+  "Belongs to it": "Faz parte disto",
+  "Has its rule from here": "Recebe a regra daqui",
+  "Used by a rule": "Usado por uma regra",
+  "Without one of these, the rules under it no longer do what you meant.": "Sem um destes, as regras abaixo dele não fazem mais o que você queria.",
+  "Hubs and integrations": "Hubs e integrações",
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Nenhuma regra os menciona, mas os dispositivos precisam deles. Uma integração só aparece aqui quando dois ou mais precisam dela."
 }

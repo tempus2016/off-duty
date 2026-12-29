@@ -46,6 +46,9 @@ from .versions import history
 
 _LOGGER = logging.getLogger(__name__)
 
+# The settings that hold one entity. `holiday_persons` is a list of them. For dependencies.py too.
+ENTITY_OPTIONS = (CONF_HOLIDAY_CALENDAR, CONF_PUBLIC_FROM, CONF_INTERNET)
+
 # How long after the last rename the rules are rewritten, in seconds.
 WAIT = 2.0
 
@@ -139,9 +142,7 @@ class Renames:
         # tells the public holidays (public_holidays.py) and what tells whether the internet is there (internet.py).
         holiday: dict[str, Any] = {}
         for old, new in pairs:
-            if entry.options.get(CONF_HOLIDAY_CALENDAR) == old:
-                holiday[CONF_HOLIDAY_CALENDAR] = new
-            for key in (CONF_PUBLIC_FROM, CONF_INTERNET):
+            for key in ENTITY_OPTIONS:
                 if holiday.get(key, entry.options.get(key)) == old:
                     holiday[key] = new
             persons = holiday.get(CONF_HOLIDAY_PERSONS, entry.options.get(CONF_HOLIDAY_PERSONS)) or []

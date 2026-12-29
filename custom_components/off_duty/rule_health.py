@@ -106,6 +106,18 @@ OF_THE_DEVICE = frozenset(
     {"own_entity", AWAY_OWN_TRACKER, FOLLOW_SELF, FOLLOW_LOOP, TEMPLATE_OWN_ENTITY, TEMPLATE_OWN_DOMAIN}
 )
 
+# The places where a rule keeps the id of one entity, in a condition or beside them. `automations` is a list of them. What
+# follows a rename (`renamed`) and the map of what hangs on what (dependencies.py) both go by this.
+ENTITY_KEYS = (
+    CONF_ENTITY,
+    CONF_PERSON,
+    CONF_VALUE_ENTITY,
+    CONF_STUCK_ENTITY,
+    CONF_WAKE_SWITCH,
+    CONF_SPARE,
+    *RULE_SCRIPTS,
+)
+
 # The kinds of condition that read one entity, by the key they keep its id under.
 _READS = {
     RULE_PLUG_OFF: CONF_ENTITY,
@@ -303,15 +315,7 @@ def renamed(rule: dict, old: str, new: str) -> dict:
     Works for a rule in either shape it is kept in, and for the rule of a label or a room.
     """
     out = dict(rule)
-    for key in (
-        CONF_ENTITY,
-        CONF_PERSON,
-        CONF_VALUE_ENTITY,
-        CONF_STUCK_ENTITY,
-        CONF_WAKE_SWITCH,
-        CONF_SPARE,
-        *RULE_SCRIPTS,
-    ):
+    for key in ENTITY_KEYS:
         if out.get(key) == old:
             out[key] = new
     if isinstance(out.get(CONF_AUTOMATIONS), list):

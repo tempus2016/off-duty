@@ -1903,5 +1903,20 @@
   "Show the second time": "Vis den anden gang",
   "Show the first time": "Vis den første gang",
   "Something changed since then. Show it again.": "Noget er ændret siden da. Vis det igen.",
-  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Ud fra det, der vides nu. Ikke medregnet: hvad nogen gør inden da, regler og begivenheder, der ændres, en ferie, der starter af sig selv, et udfald og opstartsforsinkelsen. Enheder, der skal være tændt, er udeladt."
+  "From what is known now. Not counted: what somebody does until then, rules and events that are changed, a holiday that starts by itself, an outage, and the boot delay. Devices that must stay on are left out.": "Ud fra det, der vides nu. Ikke medregnet: hvad nogen gør inden da, regler og begivenheder, der ændres, en ferie, der starter af sig selv, et udfald og opstartsforsinkelsen. Enheder, der skal være tændt, er udeladt.",
+  "What your rules need": "Det dine regler har brug for",
+  "Before you remove something": "Før du fjerner noget",
+  "Every plug, hub, person, calendar and device your rules use, and which rules those are. The most used first.": "Hvert stik, hver hub, person, kalender og enhed, som dine regler bruger, og hvilke regler det er. De mest brugte først.",
+  "Your rules use nothing else in Home Assistant.": "Dine regler bruger ikke andet i Home Assistant.",
+  "Rules with a template: {n}. What a template reads is not in this list.": "Regler med en skabelon: {n}. Det, en skabelon læser, er ikke på denne liste.",
+  "Integration": "Integration",
+  "{name} is connected through it": "{name} er forbundet gennem den",
+  "Connected through it": "Forbundet gennem den",
+  "{name} belongs to it": "{name} hører til den",
+  "Belongs to it": "Hører til den",
+  "Has its rule from here": "Har sin regel herfra",
+  "Used by a rule": "Bruges af en regel",
+  "Without one of these, the rules under it no longer do what you meant.": "Uden en af disse gør reglerne under den ikke længere det, du ville.",
+  "Hubs and integrations": "Hubs og integrationer",
+  "No rule names these, but the devices need them. An integration is only here when two or more need it.": "Ingen regel nævner disse, men enhederne har brug for dem. En integration er her kun, når to eller flere har brug for den."
 }
