@@ -1,0 +1,18 @@
+{
+  "format": "off_duty_rules",
+  "format_version": 1,
+  "options_version": [
+    1,
+    1
+  ],
+  "groups": [
+    {
+      "label": {
+        "name": "Solar inverter"
+      },
+      "rule": {
+        "rule": "sun_down"
+      }
+    }
+  ]
+}

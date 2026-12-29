@@ -1,0 +1,20 @@
+{
+  "format": "off_duty_rules",
+  "format_version": 1,
+  "options_version": [
+    1,
+    1
+  ],
+  "groups": [
+    {
+      "label": {
+        "name": "Holiday home in winter"
+      },
+      "rule": {
+        "rule": "dates",
+        "start": "11-01",
+        "end": "03-31"
+      }
+    }
+  ]
+}

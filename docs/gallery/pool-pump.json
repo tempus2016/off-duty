@@ -1,0 +1,20 @@
+{
+  "format": "off_duty_rules",
+  "format_version": 1,
+  "options_version": [
+    1,
+    1
+  ],
+  "groups": [
+    {
+      "label": {
+        "name": "Pool"
+      },
+      "rule": {
+        "rule": "dates",
+        "start": "10-01",
+        "end": "04-30"
+      }
+    }
+  ]
+}

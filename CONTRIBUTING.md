@@ -72,6 +72,46 @@ On Windows, Git makes links only with `core.symlinks` on. Without them the demo 
 
 CI builds it with `zensical build --strict`, which fails on a broken link.
 
+## Rule gallery
+
+[The gallery](docs/rule-gallery.md) has ready rules by kind of device. A new one is one file in `docs/gallery/` and one
+short part on that page. Start from this template, which is `docs/gallery/christmas-lights.json`:
+
+```json
+{
+  "format": "off_duty_rules",
+  "format_version": 1,
+  "options_version": [1, 1],
+  "groups": [
+    {
+      "label": { "name": "Christmas lights" },
+      "rule": { "rule": "dates", "start": "01-07", "end": "11-30" }
+    }
+  ]
+}
+```
+
+1. Save it under a name for the kind of device, with small letters and dashes: `dehumidifier.json`.
+2. Choose a label no other file has, and write the rule. To see how Off Duty writes one, make it in the panel for a label,
+   press *Export*, and copy only the part `rule` of that label out of the file.
+3. Add a part to `docs/rule-gallery.md`: when it fits, what the rule does, what to change, the name of the label in bold,
+   and the link to the file. When the rule could do harm to some device, say for which one it is not.
+4. Run `python -m pytest tests/test_gallery.py`. It imports the file in a real Home Assistant, and compares the page with
+   the words the panel has for the rule. When those differ, it shows them: copy them. It needs Node.js for that.
+
+A file must work in every house, so it is a rule for a label, and it can only have times, dates, the sun and *nobody is
+home*. The test refuses the rest:
+
+- **Nothing of your own house:** no names of people, addresses, notes, places, entity IDs, calendars, templates, settings
+  or modes, and no ID of a label.
+- **Nothing that acts on other things:** no scripts, apps, automations, switches or signals over the network.
+
+A rule that needs a plug or a sensor goes on the page without a file, as steps for the editor. When such a rule acts on
+something else, the page says so in bold.
+
+Say in the pull request that you use the rule, and with which device. The page has no counts, votes or reviews, so please
+do not add any.
+
 ## Texts and translations
 
 The panel's texts are written in English in `off-duty-panel.js`, and the English text is the key in
