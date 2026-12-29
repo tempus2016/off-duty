@@ -84,6 +84,8 @@ NAMES_NOTHING = {
         "trial_until",
         "trial_days",
         "charge_reminder",
+        "exercise_reminder",
+        "exercise_text",
         "wake_lan",
         "event_switch",
         "start_early",

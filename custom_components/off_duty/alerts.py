@@ -20,7 +20,6 @@ from .buttons import (
     ACTIONS,
     ARRIVED,
     CAUSE,
-    CHARGE,
     CHARGED,
     MOST,
     ON_PURPOSE,
@@ -97,7 +96,7 @@ ASKED_OFF_DUTY = "off_duty"
 ASKED_WORKING = "working"
 ASKED_HANDLED = "handled"
 ASKED_SEEN = "seen"  # the others are told, not whoever pressed
-ASKED_CHARGED = "charged"  # the reminder is taken off every phone, which says it
+ASKED_CHARGED = "charged"  # a reminder is done: it is taken off every phone, which says it
 # How many devices a notification about a cause names. Its Repairs issue names them all.
 CAUSE_NAMES = 3
 # Not an alert about the device: somebody said they work on it, without an end, and that was long ago.
@@ -126,6 +125,7 @@ CRITICAL = (MISSING, SWITCHED_OFF, *URGENT)
 LINES = 10
 WAITED_TAG = "off_duty_waited"
 TEST_TAG = "off_duty_test"
+# Of the one message with every reminder to charge a battery or to run a device.
 CHARGE_TAG = "off_duty_charge"
 LENT_TAG = "off_duty_lent"
 FORECAST_TAG = "off_duty_battery_forecast"
@@ -900,31 +900,45 @@ class Alerts:
         second = [place for step in steps for place in self.manager.escalation.got(step)]
         return list(dict.fromkeys([*self.notify, *second]))
 
-    # ------------------------------------------------------------------ a battery to charge
+    # ------------------------------------------------------------------ a battery to charge, a device to run
 
     @callback
-    def charge(self, due: list[DeviceState], now: datetime) -> None:
-        """Remind of the batteries to charge: every one that is due, in one message in the place of the last one.
+    def remind(self, due: list[tuple[DeviceState, str]], now: datetime) -> None:
+        """Remind of everything that is due, each a device and one of REMINDERS: one message for all of it, in the
+        place of the last one.
 
-        Never in the hours of Do not disturb: the manager waits for the end of them. With one device it has a
+        Never in the hours of Do not disturb: the manager waits for the end of them. With one reminder it has a
         button "Done". With more it has none, because nobody could tell which of them was meant.
         """
         if not self.notify:
             return
-        for state in due:
-            self.buttons.close(state.device_id, CHARGE)
-        ids = self._buttons(due[0].device_id, CHARGE, [CHARGED], now) if len(due) == 1 else {}
+        for state, kind in due:
+            self.buttons.close(state.device_id, kind)
+        ids = self._buttons(due[0][0].device_id, due[0][1], [CHARGED], now) if len(due) == 1 else {}
+        said = [(state.name, kind, getattr(state, kind).days) for state, kind in due]
         for target in self.notify:
-            self.hass.async_create_task(
-                self._send_charge(target, [(state.name, state.charge.days) for state in due], ids), "off_duty notify"
-            )
+            self.hass.async_create_task(self._send_reminders(target, said, ids), "off_duty notify")
 
-    async def _send_charge(self, target: str, due: list[tuple[str, int]], buttons: dict[str, str]) -> None:
+    async def _send_reminders(self, target: str, due: list[tuple[str, str, int]], buttons: dict[str, str]) -> None:
+        """What to do when it is time to run a device is private (CONF_EXERCISE_TEXT), so it is not in here."""
         try:
-            lines = [await message_text(self.hass, "charge", name=name, days=str(days)) for name, days in due[:LINES]]
+            kinds = {kind for _, kind, _ in due}
+            # Two kinds in one message: each line says which of them it is.
+            lines = [
+                await message_text(
+                    self.hass, "charge" if len(kinds) == 1 else f"{kind}_line", name=name, days=str(days)
+                )
+                for name, kind, days in due[:LINES]
+            ]
             if len(due) > LINES:
                 lines.append(await message_text(self.hass, "summary_more", count=str(len(due) - LINES)))
-            key = "charge_title" if len(due) == 1 else "charges_title"
+            key = (
+                "reminders_title"
+                if len(kinds) > 1
+                else f"{due[0][1]}_title"
+                if len(due) == 1
+                else f"{due[0][1]}s_title"
+            )
             title = await message_text(self.hass, key, name=due[0][0], count=str(len(due)))
             await async_notify(
                 self.hass, target, title, "\n".join(lines), CHARGE_TAG, await self._actions(buttons, target)
@@ -934,9 +948,9 @@ class Alerts:
             self.manager.log_summary("notify_failed", f"{target}: {err}")
 
     @callback
-    def charged(self, state: DeviceState, left: bool) -> None:
-        """The reminder of this device is over. When no other one is `left`, take the message off the phones."""
-        self.buttons.close(state.device_id, CHARGE)
+    def reminded(self, state: DeviceState, kind: str, left: bool) -> None:
+        """This reminder of this device is over. When no other one is `left`, take the message off the phones."""
+        self.buttons.close(state.device_id, kind)
         if not left:
             for target in self.notify:
                 self.hass.async_create_task(self._take_away(target, CHARGE_TAG), "off_duty notify")

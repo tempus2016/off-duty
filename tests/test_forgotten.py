@@ -13,8 +13,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import label_registry as lr
 from homeassistant.util import dt as dt_util
 
-from custom_components.off_duty.charge import Charge
-from custom_components.off_duty.forgotten import DAYS, Forgotten, charge_near, seasonal
+from custom_components.off_duty.charge import Count
+from custom_components.off_duty.forgotten import DAYS, Forgotten, reminder_near, seasonal
 
 from .test_charge import DAY, HOUR, PLUG, START, House
 from .test_readers import _call, _connect
@@ -93,8 +93,8 @@ def test_a_season() -> None:
     ],
 )
 def test_the_charge_reminder_is_near(off: int, told: int, days: int, near: bool) -> None:
-    assert charge_near(Charge(off=off * DAY, told=told * DAY, at=START), days, START) is near
-    assert charge_near(Charge(), days, START)
+    assert reminder_near(Count(off=off * DAY, told=told * DAY, at=START), days, START) is near
+    assert reminder_near(Count(), days, START)
 
 
 # --------------------------------------------------------------------- the question

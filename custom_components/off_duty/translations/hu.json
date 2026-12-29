@@ -91,6 +91,8 @@
           "boot_answer": "Kész, amint válaszol",
           "boot_auto": "Az indulási késleltetés hosszabbítása magától",
           "charge_reminder": "Emlékeztessen az akkumulátor feltöltésére",
+          "exercise_reminder": "Emlékeztessen a járatására",
+          "exercise_text": "Mi a teendő",
           "note": "Megjegyzés",
           "stored_at": "Hol van eltéve"
         },
@@ -146,6 +148,8 @@
           "boot_answer": "Véget vet az indulási késleltetésnek, amint az eszköz válaszol a hálózaton. Amelyik nem válaszol, vagy végig válaszolt, a teljes késleltetést kivárja.",
           "boot_auto": "Ha az utolsó indulások közül 3 tovább tartott az indulási késleltetésnél, az hosszabb lesz: legfeljebb naponta egyszer, soha nem több 900 mp-nél, és soha nem rövidül. Nem használható a „Kész, amint válaszol” beállítással együtt.",
           "charge_reminder": "A pihenőben töltött napokat számolja, és újrakezdi, ha összesen egy napig üzemben volt. Az Off Duty nem tudja, mennyire van feltöltve az akkumulátor. Hagyd üresen, ha nem kérsz emlékeztetőt.",
+          "exercise_reminder": "Olyan eszközhöz, amelynek árt az állás, például tintasugaras nyomtatóhoz vagy szivattyúhoz. Ugyanígy számolja a saját napjait. Az Off Duty ezért soha nem kapcsolja be. Hagyd üresen, ha nem kérsz emlékeztetőt.",
+          "exercise_text": "Például: nyomtass egy oldalt, hogy ne száradjon be a tinta. Az emlékeztetővel együtt látszik az áttekintésben, és csak az adminisztrátoroknak. Az értesítésben nincs benne.",
           "note": "Például hogy miért van a szabály. Az áttekintésben a sorában látszik, és csak az adminisztrátoroknak.",
           "stored_at": "Elpakolt eszközhöz, például: padlás, kék doboz. A sorában látszik, amíg pihenőben van, és csak az adminisztrátoroknak."
         }
@@ -835,6 +839,11 @@
     "charge_title": "Töltsd fel az akkumulátort: {name}",
     "charges_title": "Tölts fel {count} akkumulátort",
     "charge": "{name}: {days} napja pihenőben.",
+    "exercise_title": "Ideje járatni: {name}",
+    "exercises_title": "Ideje járatni {count} eszközt",
+    "reminders_title": "{count} emlékeztető",
+    "charge_line": "{name} · Töltsd fel az akkumulátorát · {days} napja pihenőben",
+    "exercise_line": "{name} · Ideje járatni · {days} napja pihenőben",
     "forecast_title": "{name} akkumulátora hamarosan lemerül",
     "forecasts_title": "{count} akkumulátor hamarosan lemerül",
     "forecast_below": "{name}: {level}%, 2 héten belül valószínűleg {below}% alatt.",

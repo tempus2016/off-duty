@@ -2231,5 +2231,14 @@
   "Perhaps something runs at that hour, such as a router restart or a backup.": "Возможно, в это время что-то запускается, например перезагрузка роутера или резервное копирование.",
   "Perhaps they share a fuse, a socket or a network device.": "Возможно, у них общий предохранитель, розетка или сетевое устройство.",
   "Nothing in the hours, the days or the other devices is more than chance would give.": "Ни в часах, ни в днях, ни в других устройствах нет ничего сверх случайного.",
-  "Half of them were over within {time}, the longest took {longest}.": "Половина закончилась за {time}, самый долгий длился {longest}."
+  "Half of them were over within {time}, the longest took {longest}.": "Половина закончилась за {time}, самый долгий длился {longest}.",
+  "Remind me to run it": "Напоминать о запуске",
+  "For a device that suffers from standing still, such as an inkjet printer or a pump. Counts its own days in the same way. Off Duty never turns it on for this.": "Для устройства, которому вредно долго стоять, например струйного принтера или насоса. Так же считает свои дни. Off Duty никогда не включает его для этого.",
+  "What to do": "Что сделать",
+  "For example: print a page so the ink does not dry. Shown with the reminder in the overview, and only to administrators. It is not in the notification.": "Например: напечатать страницу, чтобы чернила не засохли. Видно вместе с напоминанием в обзоре, и только администраторам. В уведомлении этого нет.",
+  "Time to run it": "Пора его запустить",
+  "Reminder to run it": "Напоминание о запуске",
+  "Reminder to run it over": "Напоминание о запуске снято",
+  "Somebody ran it": "Кто-то запустил его",
+  "It has run": "Оно поработало"
 }

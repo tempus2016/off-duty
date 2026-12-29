@@ -91,6 +91,8 @@
           "boot_answer": "Klaar zodra het antwoordt",
           "boot_auto": "Opstartvertraging vanzelf langer maken",
           "charge_reminder": "Herinner me eraan de batterij op te laden",
+          "exercise_reminder": "Herinner me eraan het te laten draaien",
+          "exercise_text": "Wat er moet gebeuren",
           "note": "Notitie",
           "stored_at": "Waar het bewaard wordt"
         },
@@ -146,6 +148,8 @@
           "boot_answer": "Beëindigt de opstartvertraging zodra het apparaat op het netwerk antwoordt. Een apparaat dat niet antwoordt, of de hele tijd al antwoordde, wacht de hele vertraging af.",
           "boot_auto": "Als 3 van de laatste starts langer duurden dan de opstartvertraging, wordt die langer: hooguit één keer per dag, nooit meer dan 900 s, en nooit korter. Niet samen met ‘Klaar zodra het antwoordt’.",
           "charge_reminder": "Telt de dagen dat het in rust is en begint opnieuw zodra het in totaal een dag in dienst was. Off Duty weet niet hoe vol de batterij is. Laat leeg voor geen herinnering.",
+          "exercise_reminder": "Voor een apparaat dat slecht tegen stilstaan kan, zoals een inkjetprinter of een pomp. Telt op dezelfde manier zijn eigen dagen. Off Duty zet het hiervoor nooit aan. Laat leeg voor geen herinnering.",
+          "exercise_text": "Bijvoorbeeld: print een pagina zodat de inkt niet opdroogt. Staat bij de herinnering in het overzicht, en alleen voor beheerders. Het staat niet in de melding.",
           "note": "Bijvoorbeeld waarom de regel er is. Staat op de rij in het overzicht, en alleen voor beheerders.",
           "stored_at": "Voor een apparaat dat is opgeborgen, bijvoorbeeld: zolder, blauwe doos. Staat op de rij zolang het in rust is, en alleen voor beheerders."
         }
@@ -835,6 +839,11 @@
     "charge_title": "Laad de batterij van {name} op",
     "charges_title": "Laad {count} batterijen op",
     "charge": "{name}: {days} dagen in rust.",
+    "exercise_title": "Tijd om {name} te laten draaien",
+    "exercises_title": "Tijd om {count} apparaten te laten draaien",
+    "reminders_title": "{count} herinneringen",
+    "charge_line": "{name} · Laad de batterij op · {days} dagen in rust",
+    "exercise_line": "{name} · Tijd om het te laten draaien · {days} dagen in rust",
     "forecast_title": "Batterij van {name} is binnenkort leeg",
     "forecasts_title": "{count} batterijen zijn binnenkort leeg",
     "forecast_below": "{name}: op {level}%, waarschijnlijk binnen 2 weken onder {below}%.",

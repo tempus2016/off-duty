@@ -91,6 +91,8 @@
           "boot_answer": "Prêt dès qu’il répond",
           "boot_auto": "Allonger automatiquement le délai de démarrage",
           "charge_reminder": "Me rappeler de charger sa batterie",
+          "exercise_reminder": "Me rappeler de le faire tourner",
+          "exercise_text": "Ce qu’il faut faire",
           "note": "Note",
           "stored_at": "Où il est rangé"
         },
@@ -146,6 +148,8 @@
           "boot_answer": "Met fin au délai de démarrage dès que l’appareil répond sur le réseau. Un appareil qui ne répond pas, ou qui répondait depuis le début, attend tout le délai.",
           "boot_auto": "Quand 3 des derniers démarrages ont duré plus que le délai de démarrage, il s’allonge : une fois par jour au plus, jamais au-delà de 900 s, et il ne raccourcit jamais. Pas en même temps que « Prêt dès qu’il répond ».",
           "charge_reminder": "Compte les jours au repos et recommence dès qu’il a été en service un jour au total. Off Duty ne sait pas si la batterie est pleine. Laissez vide pour ne pas avoir de rappel.",
+          "exercise_reminder": "Pour un appareil qui supporte mal de rester à l’arrêt, comme une imprimante à jet d’encre ou une pompe. Compte ses propres jours de la même façon. Off Duty ne l’allume jamais pour cela. Laissez vide pour ne pas avoir de rappel.",
+          "exercise_text": "Par exemple : imprimer une page pour que l’encre ne sèche pas. Affiché avec le rappel dans l’aperçu, et seulement aux administrateurs. Ce n’est pas dans la notification.",
           "note": "Par exemple, pourquoi la règle existe. Affichée sur sa ligne dans l’aperçu, et seulement aux administrateurs.",
           "stored_at": "Pour un appareil qui est rangé, par exemple : grenier, boîte bleue. Affiché sur sa ligne tant qu’il est au repos, et seulement aux administrateurs."
         }
@@ -835,6 +839,11 @@
     "charge_title": "Chargez la batterie de {name}",
     "charges_title": "Chargez {count} batteries",
     "charge": "{name} : au repos depuis {days} jours.",
+    "exercise_title": "Il est temps de faire tourner {name}",
+    "exercises_title": "Il est temps de faire tourner {count} appareils",
+    "reminders_title": "{count} rappels",
+    "charge_line": "{name} · Chargez sa batterie · Au repos depuis {days} jours",
+    "exercise_line": "{name} · Il est temps de le faire tourner · Au repos depuis {days} jours",
     "forecast_title": "La batterie de {name} sera bientôt vide",
     "forecasts_title": "{count} batteries seront bientôt vides",
     "forecast_below": "{name} : à {level} %, probablement sous {below} % d’ici 2 semaines.",

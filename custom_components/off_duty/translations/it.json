@@ -91,6 +91,8 @@
           "boot_answer": "Pronto appena risponde",
           "boot_auto": "Allunga automaticamente l’attesa di avvio",
           "charge_reminder": "Ricordami di caricare la batteria",
+          "exercise_reminder": "Ricordami di farlo funzionare",
+          "exercise_text": "Cosa fare",
           "note": "Nota",
           "stored_at": "Dove è conservato"
         },
@@ -146,6 +148,8 @@
           "boot_answer": "Termina l’attesa di avvio appena il dispositivo risponde sulla rete. Uno che non risponde, o che rispondeva già da prima, aspetta tutto il tempo.",
           "boot_auto": "Quando 3 degli ultimi avvii sono durati più dell’attesa di avvio, questa si allunga: al massimo una volta al giorno, mai oltre 900 s e mai più corta. Non insieme a “Pronto appena risponde”.",
           "charge_reminder": "Conta i giorni a riposo e ricomincia quando è stato in servizio per un giorno in tutto. Off Duty non sa quanto è carica la batteria. Lascia vuoto per non avere promemoria.",
+          "exercise_reminder": "Per un dispositivo che soffre a stare fermo, come una stampante a getto d’inchiostro o una pompa. Conta i propri giorni allo stesso modo. Off Duty non lo accende mai per questo. Lascia vuoto per non avere promemoria.",
+          "exercise_text": "Per esempio: stampare una pagina perché l’inchiostro non si secchi. Mostrato con il promemoria nella panoramica, e solo agli amministratori. Non è nella notifica.",
           "note": "Per esempio, perché esiste la regola. Mostrata nella sua riga della panoramica, e solo agli amministratori.",
           "stored_at": "Per un dispositivo che è stato riposto, per esempio: soffitta, scatola blu. Mostrato nella sua riga mentre è a riposo, e solo agli amministratori."
         }
@@ -835,6 +839,11 @@
     "charge_title": "Carica la batteria di {name}",
     "charges_title": "Carica {count} batterie",
     "charge": "{name}: a riposo da {days} giorni.",
+    "exercise_title": "È ora di far funzionare {name}",
+    "exercises_title": "È ora di far funzionare {count} dispositivi",
+    "reminders_title": "{count} promemoria",
+    "charge_line": "{name} · Carica la batteria · A riposo da {days} giorni",
+    "exercise_line": "{name} · È ora di farlo funzionare · A riposo da {days} giorni",
     "forecast_title": "La batteria di {name} sta per esaurirsi",
     "forecasts_title": "{count} batterie stanno per esaurirsi",
     "forecast_below": "{name}: al {level} %, probabilmente sotto il {below} % entro 2 settimane.",

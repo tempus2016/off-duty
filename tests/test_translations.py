@@ -135,6 +135,7 @@ def test_the_panel_knows_every_reason() -> None:
             if isinstance(node, ast.Call) and getattr(node.func, "attr", "") in (
                 "log_action",
                 "log_cause",
+                "_reminder_over",
                 "_log_raw",
                 "_setup",
             ):

@@ -25,6 +25,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import Context, HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
 
+from .charge import REMINDERS
 from .const import (
     CONF_ABOVE,
     CONF_ADMINS_CONTROL,
@@ -140,7 +141,7 @@ _DEVICE = (
     "stuck",
     "stuck_since",
 )
-# Of the reminder to charge its battery: only one that is due.
+# Of the reminders to charge its battery and to run it: only one that is due.
 _CHARGE = ("days", "due")
 # Of what is planned once: when. There is nothing else in it, and *Set off* with its end is shown as well.
 _PLANNED = ("start", "until")
@@ -231,9 +232,9 @@ _RULE = (
 )
 # Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH), also for an event (CONF_EVENT_SWITCH), its two scripts (RULE_SCRIPTS), how early an integration
 # starts (CONF_START_EARLY), that its boot delay ends when it answers (CONF_BOOT_ANSWER) or grows by itself
-# (CONF_BOOT_AUTO), that it is woken over the network (CONF_WAKE_LAN), which devices have to be back first (CONF_START_AFTER: the row says so while it waits), after how many days it asks to charge its battery (CONF_CHARGE), that its alerts can wait
+# (CONF_BOOT_AUTO), that it is woken over the network (CONF_WAKE_LAN), which devices have to be back first (CONF_START_AFTER: the row says so while it waits), after how many days it asks to charge its battery (CONF_CHARGE) or to run it (CONF_EXERCISE), that its alerts can wait
 # (CONF_CAN_WAIT), and the spare of a device that must stay on (CONF_SPARE). They are nothing the overview shows.
-# Nor the two texts somebody wrote about the device (RULE_TEXTS): those are private.
+# Nor the texts somebody wrote about the device (RULE_TEXTS): those are private.
 # Kept as a key and emptied: the text of a template (somebody may have written anything in one), the word a
 # calendar rule looks for in the names of events, and the address a rule asks for an answer.
 _RULE_EMPTIED = (CONF_TEMPLATE, CONF_WORD, CONF_HOST)
@@ -296,6 +297,8 @@ LOG_REASONS = frozenset(
         "sent_on",
         "charge_due",
         "charge_over",
+        "exercise_due",
+        "exercise_over",
         "held_back",
         "power_cut",
         "battery_low",
@@ -446,7 +449,10 @@ def _device(device: dict[str, Any]) -> dict[str, Any]:
         "trial": trial and {**trial, "periods": []},
         "uptime": _named(device.get("uptime"), _UPTIME),
         "planned": _each(device.get("planned"), _PLANNED),
-        "charge": _named(charge, _CHARGE) if (charge := device.get("charge")) and charge.get("due") else None,
+        **{
+            kind: _named(count, _CHARGE) if (count := device.get(kind)) and count.get("due") else None
+            for kind in REMINDERS
+        },
         # A longer boot delay and a rule nobody needs are suggestions: things to decide.
         "boot": None,
         "boot_auto": None,

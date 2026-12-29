@@ -91,6 +91,8 @@
           "boot_answer": "Klar när den svarar",
           "boot_auto": "Gör startfördröjningen längre av sig själv",
           "charge_reminder": "Påminn mig om att ladda batteriet",
+          "exercise_reminder": "Påminn mig om att köra den",
+          "exercise_text": "Vad som ska göras",
           "note": "Anteckning",
           "stored_at": "Var den förvaras"
         },
@@ -146,6 +148,8 @@
           "boot_answer": "Avslutar startfördröjningen så snart enheten svarar på nätverket. En som inte svarar, eller som svarade hela tiden, väntar hela fördröjningen.",
           "boot_auto": "När 3 av de senaste starterna tog längre tid än startfördröjningen blir den längre: högst en gång om dagen, aldrig över 900 s och aldrig kortare. Inte tillsammans med ”Klar när den svarar”.",
           "charge_reminder": "Räknar dagarna den är i vila och börjar om när den har varit i drift i sammanlagt ett dygn. Off Duty vet inte hur fullt batteriet är. Lämna tomt för ingen påminnelse.",
+          "exercise_reminder": "För en enhet som mår dåligt av att stå stilla, till exempel en bläckstråleskrivare eller en pump. Räknar sina egna dagar på samma sätt. Off Duty slår aldrig på den för detta. Lämna tomt för ingen påminnelse.",
+          "exercise_text": "Till exempel: skriv ut en sida så att bläcket inte torkar. Visas med påminnelsen i översikten, och bara för administratörer. Det står inte i aviseringen.",
           "note": "Till exempel varför regeln finns. Visas på dess rad i översikten, och bara för administratörer.",
           "stored_at": "För en enhet som är undanstoppad, till exempel: vinden, blå låda. Visas på dess rad medan den är i vila, och bara för administratörer."
         }
@@ -835,6 +839,11 @@
     "charge_title": "Ladda batteriet i {name}",
     "charges_title": "Ladda {count} batterier",
     "charge": "{name}: i vila i {days} dagar.",
+    "exercise_title": "Dags att köra {name}",
+    "exercises_title": "Dags att köra {count} enheter",
+    "reminders_title": "{count} påminnelser",
+    "charge_line": "{name} · Ladda batteriet · I vila i {days} dagar",
+    "exercise_line": "{name} · Dags att köra den · I vila i {days} dagar",
     "forecast_title": "Batteriet i {name} är snart slut",
     "forecasts_title": "{count} batterier är snart slut",
     "forecast_below": "{name}: på {level} %, troligen under {below} % inom 2 veckor.",

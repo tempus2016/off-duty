@@ -1,15 +1,20 @@
-"""The reminder to charge the battery of a device that has been off duty for a long time (`charge_reminder`).
+"""The reminders about a device that has been off duty for a long time.
+
+There are two, and a rule can have both: to charge its battery (`charge_reminder`), and to run it, because a printer
+dries out and a pump gets stuck (`exercise_reminder`). They are the same count with other days and other words. Each
+is counted, told and done for itself, but whatever is due is in one message. Neither turns anything on.
 
 Nobody knows how full the battery of a device is that does not answer, so Off Duty does not say anything about
 that. It counts one thing: how long the device has been off duty. When that is as many days as the rule says, it
-asks to charge it, and "Done" starts the count again.
+asks to charge it, or to run it, and "Done" starts that count again.
 
 What counts:
 
 - Off duty, whatever the reason: its rule, by hand, a holiday. A pause of Off Duty does not stop the count, because
   the device is as off as it was. The time Home Assistant itself was off counts as what it was before.
 - On duty and back: that stops the count, and does not start it again. Waking a device for an hour to look at
-  something charges nothing, and to lose months of counting for that would leave the battery empty.
+  something charges nothing, and to lose months of counting for that would leave the battery empty. Nor does Off
+  Duty know whether it ran in that hour: whoever ran it says "Done".
 - But once it was back for `USED` in all since the count began, it is in use, and the count starts again. So a
   device that is off every night never gets to its days.
 - On duty and not back yet (its integration does not run, or it does not answer): neither. Nobody knows.
@@ -25,6 +30,14 @@ from datetime import datetime, time, timedelta
 from typing import Any
 
 from homeassistant.util import dt as dt_util
+
+from .const import CONF_CHARGE, CONF_EXERCISE
+
+# The reminders, and the key of a rule that has the days of each. Also the name of its count in the store, in what the
+# panel gets, of its attribute of a device (`DeviceState.charge`), and of the kind of its button.
+CHARGE = "charge"
+EXERCISE = "exercise"
+REMINDERS = {CHARGE: CONF_CHARGE, EXERCISE: CONF_EXERCISE}
 
 # When Off Duty looks, on the clock at home.
 HOUR = 10
@@ -48,8 +61,8 @@ def last_look(now: datetime) -> datetime:
 
 
 @dataclass
-class Charge:
-    """The count of one device."""
+class Count:
+    """The count of one reminder of one device."""
 
     # How long it was off duty and on duty since the count began, up to `at`. None: the count did not begin yet.
     off: timedelta = _NONE
@@ -122,7 +135,7 @@ class Charge:
         }
 
     @classmethod
-    def restored(cls, saved: Any) -> Charge:
+    def restored(cls, saved: Any) -> Count:
         """From what `saved` returned. Anything else begins a new count."""
         try:
             at, looked = (dt_util.parse_datetime(saved[key], raise_on_error=True) for key in ("at", "looked"))

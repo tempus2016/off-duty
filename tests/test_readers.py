@@ -713,7 +713,7 @@ DEVICE_KEYS = {
     "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "waits_answer", "waits_for", "tries", "tries_of", "try_at", "note",
     "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
     "not_back", "expected_since", "maintenance", "boot", "boot_auto", "trial", "paused_off", "paused_reason", "automations_off",
-    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge", "forgotten", "lent", "diary", "planned", "earlier",
+    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge", "exercise", "forgotten", "lent", "diary", "planned", "earlier",
 }  # fmt: skip
 RULE_KEYS = {
     "rule", "entity", "attribute", "state", "states", "watts", "minutes", "hours", "start", "end", "days", "on_duty", "weeks", "public_holidays", "start_offset", "end_offset",
@@ -739,6 +739,7 @@ READER_SHAPE = {
     "devices[].seen": {"missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck"},
     "devices[].maintenance": {"since", "until", "reminded", "until_back"},
     "devices[].charge": {"days", "due"},
+    "devices[].exercise": {"days", "due"},
     "devices[].planned[]": {"start", "until"},
     "devices[].trial": {"until", "over", "count", "seconds", "real", "unfit", "since", "periods"},
     "devices[].uptime": {
@@ -783,6 +784,8 @@ ONLY_FOR_ADMINS = {
         "boot_auto",
         "start_after",
         "charge_reminder",
+        "exercise_reminder",
+        "exercise_text",
         "note",
         "stored_at",
     },
@@ -969,6 +972,8 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             "start_after": [ids["printer"]],
             "wake_lan": True,
             "charge_reminder": 90,
+            "exercise_reminder": 45,
+            "exercise_text": "a private thing to do",
         },  # fmt: skip
         ids["printer"]: {
             **PLUG_OFF,

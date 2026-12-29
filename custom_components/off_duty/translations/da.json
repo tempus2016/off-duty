@@ -91,6 +91,8 @@
           "boot_answer": "Klar, når den svarer",
           "boot_auto": "Gør opstartsforsinkelsen længere af sig selv",
           "charge_reminder": "Mind mig om at oplade batteriet",
+          "exercise_reminder": "Mind mig om at lade den køre",
+          "exercise_text": "Hvad der skal gøres",
           "note": "Note",
           "stored_at": "Hvor den opbevares"
         },
@@ -146,6 +148,8 @@
           "boot_answer": "Afslutter opstartsforsinkelsen, så snart enheden svarer på netværket. En, der ikke svarer, eller som svarede hele tiden, venter hele forsinkelsen.",
           "boot_auto": "Når 3 af de seneste starter tog længere tid end opstartsforsinkelsen, bliver den længere: højst én gang om dagen, aldrig over 900 s og aldrig kortere. Ikke sammen med “Klar, når den svarer”.",
           "charge_reminder": "Tæller de dage, den er i hvile, og begynder forfra, når den har været i drift i alt et døgn. Off Duty ved ikke, hvor fuldt batteriet er. Lad feltet være tomt for ingen påmindelse.",
+          "exercise_reminder": "For en enhed, der ikke har godt af at stå stille, for eksempel en blækprinter eller en pumpe. Tæller sine egne dage på samme måde. Off Duty tænder den aldrig for det. Lad feltet være tomt for ingen påmindelse.",
+          "exercise_text": "For eksempel: udskriv en side, så blækket ikke tørrer ud. Vises sammen med påmindelsen i oversigten, og kun for administratorer. Det står ikke i notifikationen.",
           "note": "For eksempel hvorfor reglen er der. Vises på dens række i oversigten, og kun for administratorer.",
           "stored_at": "For en enhed, der er pakket væk, for eksempel: loftet, blå kasse. Vises på dens række, mens den er i hvile, og kun for administratorer."
         }
@@ -835,6 +839,11 @@
     "charge_title": "Oplad batteriet i {name}",
     "charges_title": "Oplad {count} batterier",
     "charge": "{name}: i hvile i {days} dage.",
+    "exercise_title": "Tid til at lade {name} køre",
+    "exercises_title": "Tid til at lade {count} enheder køre",
+    "reminders_title": "{count} påmindelser",
+    "charge_line": "{name} · Oplad batteriet · I hvile i {days} dage",
+    "exercise_line": "{name} · Tid til at lade den køre · I hvile i {days} dage",
     "forecast_title": "Batteriet i {name} er snart tomt",
     "forecasts_title": "{count} batterier er snart tomme",
     "forecast_below": "{name}: på {level} %, sandsynligvis under {below} % inden for 2 uger.",

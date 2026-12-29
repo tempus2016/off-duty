@@ -16,7 +16,7 @@ JSON, as `export` builds it:
     }
 
 A rule is what the options hold for its device, without where that device is kept (`stored_at`). A note that
-somebody wrote about the rule is in the file. So the file names the entities a rule reads, the
+somebody wrote about the rule is in the file, and so is what to do when it is time to run the device. So the file names the entities a rule reads, the
 automations it switches off, the address a rule asks, and the text of a template: that is the rule. Of the
 device only what is needed to find it again in another Home Assistant: its name, the integration it is of,
 its manufacturer and its model. Never its serial number, its addresses, its identifiers, anything of its

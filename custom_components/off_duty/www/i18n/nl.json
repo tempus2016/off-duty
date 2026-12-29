@@ -2017,5 +2017,14 @@
   "Perhaps something runs at that hour, such as a router restart or a backup.": "Misschien draait er iets op dat uur, zoals een herstart van de router of een back-up.",
   "Perhaps they share a fuse, a socket or a network device.": "Misschien delen ze een zekering, een stopcontact of een netwerkapparaat.",
   "Nothing in the hours, the days or the other devices is more than chance would give.": "Niets in de uren, de dagen of de andere apparaten is meer dan toeval zou geven.",
-  "Half of them were over within {time}, the longest took {longest}.": "De helft was binnen {time} voorbij, de langste duurde {longest}."
+  "Half of them were over within {time}, the longest took {longest}.": "De helft was binnen {time} voorbij, de langste duurde {longest}.",
+  "Remind me to run it": "Herinner me eraan het te laten draaien",
+  "For a device that suffers from standing still, such as an inkjet printer or a pump. Counts its own days in the same way. Off Duty never turns it on for this.": "Voor een apparaat dat slecht tegen stilstaan kan, zoals een inkjetprinter of een pomp. Telt op dezelfde manier zijn eigen dagen. Off Duty zet het hiervoor nooit aan.",
+  "What to do": "Wat er moet gebeuren",
+  "For example: print a page so the ink does not dry. Shown with the reminder in the overview, and only to administrators. It is not in the notification.": "Bijvoorbeeld: print een pagina zodat de inkt niet opdroogt. Staat bij de herinnering in het overzicht, en alleen voor beheerders. Het staat niet in de melding.",
+  "Time to run it": "Tijd om het te laten draaien",
+  "Reminder to run it": "Herinnering om te laten draaien",
+  "Reminder to run it over": "Herinnering om te laten draaien voorbij",
+  "Somebody ran it": "Iemand heeft het laten draaien",
+  "It has run": "Het heeft gedraaid"
 }

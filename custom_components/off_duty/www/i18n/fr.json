@@ -2017,5 +2017,14 @@
   "Perhaps something runs at that hour, such as a router restart or a backup.": "Peut-être que quelque chose tourne à cette heure, comme un redémarrage du routeur ou une sauvegarde.",
   "Perhaps they share a fuse, a socket or a network device.": "Peut-être partagent-ils un fusible, une prise ou un appareil réseau.",
   "Nothing in the hours, the days or the other devices is more than chance would give.": "Rien dans les heures, les jours ou les autres appareils ne dépasse ce que donnerait le hasard.",
-  "Half of them were over within {time}, the longest took {longest}.": "La moitié a duré {time} au plus, la plus longue {longest}."
+  "Half of them were over within {time}, the longest took {longest}.": "La moitié a duré {time} au plus, la plus longue {longest}.",
+  "Remind me to run it": "Me rappeler de le faire tourner",
+  "For a device that suffers from standing still, such as an inkjet printer or a pump. Counts its own days in the same way. Off Duty never turns it on for this.": "Pour un appareil qui supporte mal de rester à l’arrêt, comme une imprimante à jet d’encre ou une pompe. Compte ses propres jours de la même façon. Off Duty ne l’allume jamais pour cela.",
+  "What to do": "Ce qu’il faut faire",
+  "For example: print a page so the ink does not dry. Shown with the reminder in the overview, and only to administrators. It is not in the notification.": "Par exemple : imprimer une page pour que l’encre ne sèche pas. Affiché avec le rappel dans l’aperçu, et seulement aux administrateurs. Ce n’est pas dans la notification.",
+  "Time to run it": "Il est temps de le faire tourner",
+  "Reminder to run it": "Rappel de le faire tourner",
+  "Reminder to run it over": "Rappel de le faire tourner terminé",
+  "Somebody ran it": "Quelqu’un l’a fait tourner",
+  "It has run": "Il a tourné"
 }

@@ -2017,5 +2017,14 @@
   "Perhaps something runs at that hour, such as a router restart or a backup.": "Kanske körs något vid den tiden, till exempel en omstart av routern eller en säkerhetskopiering.",
   "Perhaps they share a fuse, a socket or a network device.": "Kanske delar de en säkring, ett uttag eller en nätverksenhet.",
   "Nothing in the hours, the days or the other devices is more than chance would give.": "Inget i timmarna, dagarna eller de andra enheterna är mer än slumpen skulle ge.",
-  "Half of them were over within {time}, the longest took {longest}.": "Hälften var över inom {time}, det längsta varade {longest}."
+  "Half of them were over within {time}, the longest took {longest}.": "Hälften var över inom {time}, det längsta varade {longest}.",
+  "Remind me to run it": "Påminn mig om att köra den",
+  "For a device that suffers from standing still, such as an inkjet printer or a pump. Counts its own days in the same way. Off Duty never turns it on for this.": "För en enhet som mår dåligt av att stå stilla, till exempel en bläckstråleskrivare eller en pump. Räknar sina egna dagar på samma sätt. Off Duty slår aldrig på den för detta.",
+  "What to do": "Vad som ska göras",
+  "For example: print a page so the ink does not dry. Shown with the reminder in the overview, and only to administrators. It is not in the notification.": "Till exempel: skriv ut en sida så att bläcket inte torkar. Visas med påminnelsen i översikten, och bara för administratörer. Det står inte i aviseringen.",
+  "Time to run it": "Dags att köra den",
+  "Reminder to run it": "Påminnelse om att köra den",
+  "Reminder to run it over": "Påminnelse om att köra den över",
+  "Somebody ran it": "Någon har kört den",
+  "It has run": "Den har körts"
 }

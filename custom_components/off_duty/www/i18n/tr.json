@@ -1958,5 +1958,14 @@
   "Perhaps something runs at that hour, such as a router restart or a backup.": "Belki o saatte yönlendiricinin yeniden başlaması veya yedekleme gibi bir şey çalışıyordur.",
   "Perhaps they share a fuse, a socket or a network device.": "Belki ortak bir sigortaları, prizleri veya ağ cihazları vardır.",
   "Nothing in the hours, the days or the other devices is more than chance would give.": "Saatlerde, günlerde veya diğer cihazlarda rastlantının vereceğinden fazlası yok.",
-  "Half of them were over within {time}, the longest took {longest}.": "Yarısı {time} içinde bitti, en uzunu {longest} sürdü."
+  "Half of them were over within {time}, the longest took {longest}.": "Yarısı {time} içinde bitti, en uzunu {longest} sürdü.",
+  "Remind me to run it": "Çalıştırmayı hatırlat",
+  "For a device that suffers from standing still, such as an inkjet printer or a pump. Counts its own days in the same way. Off Duty never turns it on for this.": "Mürekkep püskürtmeli yazıcı veya pompa gibi, uzun süre durması zararlı olan bir cihaz için. Kendi günlerini aynı şekilde sayar. Off Duty bunun için onu asla açmaz.",
+  "What to do": "Yapılacak iş",
+  "For example: print a page so the ink does not dry. Shown with the reminder in the overview, and only to administrators. It is not in the notification.": "Örneğin: mürekkep kurumasın diye bir sayfa yazdır. Genel bakışta hatırlatmayla birlikte ve yalnızca yöneticilere gösterilir. Bildirimde yer almaz.",
+  "Time to run it": "Çalıştırma zamanı",
+  "Reminder to run it": "Çalıştırma hatırlatması",
+  "Reminder to run it over": "Çalıştırma hatırlatması bitti",
+  "Somebody ran it": "Biri çalıştırdı",
+  "It has run": "Çalıştırıldı"
 }

@@ -29,6 +29,7 @@ from .access import (
 )
 from .alerts import SEEN_KINDS
 from .automations import refused_automation, wanted_of
+from .charge import CHARGE, REMINDERS
 from .coming import KINDS
 from .const import (
     ATTR_DEVICE_ID,
@@ -75,6 +76,8 @@ from .const import (
     CONF_ESCALATE_MINUTES,
     CONF_ESCALATE_TO,
     CONF_EVENT_SWITCH,
+    CONF_EXERCISE,
+    CONF_EXERCISE_TEXT,
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
     CONF_GROUPS,
@@ -170,6 +173,7 @@ from .const import (
     MAX_ENERGY_PRICE,
     MAX_ESCALATE_MINUTES,
     MAX_EXCEPTIONS,
+    MAX_EXERCISE_TEXT_LENGTH,
     MAX_GONE_MINUTES,
     MAX_HOLIDAY_DEVICES,
     MAX_HOLIDAY_HOURS,
@@ -739,9 +743,6 @@ _WAKE = {
 # Whether the device is started over the network. For a label or a room as well: each device has its own network card.
 _LAN = {vol.Optional(CONF_WAKE_LAN): cv.boolean}
 
-# The days off duty after which Off Duty asks to charge its battery. For a label or a room as well: each device has
-# its own count.
-_CHARGE = {vol.Optional(CONF_CHARGE): vol.All(vol.Coerce(int), vol.Range(min=MIN_CHARGE_DAYS, max=MAX_CHARGE_DAYS))}
 
 # The scripts that are started when the device goes off duty and when it is back. Only a script, and only for the rule
 # of one device: one for a label or a room would start it for each of its devices.
@@ -769,6 +770,15 @@ def _text(longest: int) -> vol.All:
     """A text somebody wrote, without the space around it. An empty one is not kept: see `_marked_or_not`."""
     return vol.All(str, str.strip, vol.Length(max=longest))
 
+
+# The days off duty after which Off Duty asks to charge its battery, and those after which it asks to run it, with what
+# to do then. For a label or a room as well: each device has its own count.
+_REMINDER_DAYS = vol.All(vol.Coerce(int), vol.Range(min=MIN_CHARGE_DAYS, max=MAX_CHARGE_DAYS))
+_REMIND = {
+    vol.Optional(CONF_CHARGE): _REMINDER_DAYS,
+    vol.Optional(CONF_EXERCISE): _REMINDER_DAYS,
+    vol.Optional(CONF_EXERCISE_TEXT): _text(MAX_EXERCISE_TEXT_LENGTH),
+}
 
 # Why the device has this rule, and where it is kept while it is off duty. The first is for a label or a room as
 # well. The second is about one device, and not for one that must stay on: that is never packed away.
@@ -859,6 +869,13 @@ def _marked_or_not(rule: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in rule.items() if k not in empty}
 
 
+def _text_of_a_reminder(rule: dict[str, Any]) -> dict[str, Any]:
+    """What to do when it is time to run the device says nothing in a rule that never says when that is."""
+    if CONF_EXERCISE_TEXT in rule and CONF_EXERCISE not in rule:
+        return {k: v for k, v in rule.items() if k != CONF_EXERCISE_TEXT}
+    return rule
+
+
 def _answer_or_learn(rule: dict[str, Any]) -> dict[str, Any]:
     """A boot delay that ends when the device answers says nothing to learn from. Nobody can say which was meant."""
     if rule.get(CONF_BOOT_ANSWER) and rule.get(CONF_BOOT_AUTO):
@@ -911,7 +928,7 @@ RULE_SCHEMA = vol.All(
                         **_WAIT,
                         **_TRIAL,
                         **_AUTOMATIONS,
-                        **_CHARGE,
+                        **_REMIND,
                         **_LAN,
                         **_WAKE,
                         **_SCRIPTS,
@@ -930,7 +947,7 @@ RULE_SCHEMA = vol.All(
                     **_WHOLE,
                     **_MARK,
                     **_AUTOMATIONS,
-                    **_CHARGE,
+                    **_REMIND,
                     **_LAN,
                     **_WAKE,
                     **_SCRIPTS,
@@ -949,7 +966,7 @@ RULE_SCHEMA = vol.All(
                     **_WAIT,
                     **_TRIAL,
                     **_AUTOMATIONS,
-                    **_CHARGE,
+                    **_REMIND,
                     **_LAN,
                     **_WAKE,
                     **_SCRIPTS,
@@ -968,7 +985,7 @@ RULE_SCHEMA = vol.All(
                     **_WAIT,
                     **_TRIAL,
                     **_AUTOMATIONS,
-                    **_CHARGE,
+                    **_REMIND,
                     **_LAN,
                     **_WAKE,
                     **_SCRIPTS,
@@ -984,7 +1001,7 @@ RULE_SCHEMA = vol.All(
                     **_WHOLE,
                     **_MARK,
                     **_AUTOMATIONS,
-                    **_CHARGE,
+                    **_REMIND,
                     **_LAN,
                     **_WAKE,
                     **_SCRIPTS,
@@ -1027,6 +1044,7 @@ RULE_SCHEMA = vol.All(
     _trial_from_now,
     _hours_that_fit,
     _marked_or_not,
+    _text_of_a_reminder,
     _answer_or_learn,
     _fails_only_when_turned_on,
     _limits_that_fit,
@@ -1047,15 +1065,15 @@ GROUP_RULE_SCHEMA = vol.All(
         {
             **{
                 kind: _rule_schema(
-                    kind, {**fields, **_SECOND, **_MARK, **_CHARGE, **_LAN, **_WAIT, **_TRIAL, **_AUTOMATIONS}
+                    kind, {**fields, **_SECOND, **_MARK, **_REMIND, **_LAN, **_WAIT, **_TRIAL, **_AUTOMATIONS}
                 )
                 for kind, fields in _CONDITIONS.items()
             },
             RULE_COMBINED: _rule_schema(
-                RULE_COMBINED, {**_COMBINED, **_MARK, **_CHARGE, **_LAN, **_WAIT, **_TRIAL, **_AUTOMATIONS}
+                RULE_COMBINED, {**_COMBINED, **_MARK, **_REMIND, **_LAN, **_WAIT, **_TRIAL, **_AUTOMATIONS}
             ),
             RULE_UNLESS: _rule_schema(
-                RULE_UNLESS, {**_UNLESS, **_MARK, **_CHARGE, **_LAN, **_WAIT, **_TRIAL, **_AUTOMATIONS}
+                RULE_UNLESS, {**_UNLESS, **_MARK, **_REMIND, **_LAN, **_WAIT, **_TRIAL, **_AUTOMATIONS}
             ),
         }
     ),
@@ -1068,6 +1086,7 @@ GROUP_RULE_SCHEMA = vol.All(
     _trial_from_now,
     _hours_that_fit,
     _marked_or_not,
+    _text_of_a_reminder,
     stored,
 )
 _GROUP_TARGET = {
@@ -1534,8 +1553,8 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     How early its integration starts is about how long this device takes, as the boot delay is. So is whether that
     delay ends when the device answers: the other one may have no address, or answer long before it is ready.
     And whether the delay follows the starts: nothing is learned for a device nobody chose it for.
-    Nor when to charge its battery: the other device may have none. Nor which devices have to be back before it
-    starts: that is about how this one is connected.
+    Nor when to charge its battery or to run it: the other device may have none, and not suffer from standing still.
+    Nor which devices have to be back before it starts: that is about how this one is connected.
     Where it is kept is not copied: that is one device in one place. The note is, because it says why the rule is
     there. But not over a note the other device has: nobody would see that one go.
     """
@@ -1552,6 +1571,8 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
         CONF_START_EARLY,
         CONF_START_AFTER,
         CONF_CHARGE,
+        CONF_EXERCISE,
+        CONF_EXERCISE_TEXT,
         CONF_STORED_AT,
     )
     kept = {k: v for k, v in old.items() if k in own or (k in (CONF_MARK_ONLY, CONF_NOTE) and v)}
@@ -1907,10 +1928,17 @@ async def ws_plan_cancel(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "off_duty/charged", vol.Required(ATTR_DEVICE_ID): str})
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/charged",
+        vol.Required(ATTR_DEVICE_ID): str,
+        # Which of its reminders.
+        vol.Optional("reminder", default=CHARGE): vol.In(list(REMINDERS)),
+    }
+)
 @callback
 def ws_charged(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """The battery of a device was charged: its reminder is done, and the days are counted again.
+    """The battery of a device was charged, or it was run: that reminder is done, and the days are counted again.
 
     A reminder that is over by now is no error: the panel shows that by itself.
     """
@@ -1918,7 +1946,7 @@ def ws_charged(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
         if msg[ATTR_DEVICE_ID] not in manager.devices:
             connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "That device has no rule")
             return
-        manager.async_charged(msg[ATTR_DEVICE_ID])
+        manager.async_charged(msg[ATTR_DEVICE_ID], msg["reminder"])
         connection.send_result(msg["id"])
 
 

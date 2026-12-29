@@ -91,6 +91,8 @@
           "boot_answer": "Bereit, sobald es antwortet",
           "boot_auto": "Startverzögerung von selbst verlängern",
           "charge_reminder": "An das Laden der Batterie erinnern",
+          "exercise_reminder": "Daran erinnern, es laufen zu lassen",
+          "exercise_text": "Was zu tun ist",
           "note": "Notiz",
           "stored_at": "Wo es aufbewahrt wird"
         },
@@ -146,6 +148,8 @@
           "boot_answer": "Beendet die Startverzögerung, sobald das Gerät im Netzwerk antwortet. Eines, das nicht antwortet oder die ganze Zeit geantwortet hat, wartet die volle Verzögerung ab.",
           "boot_auto": "Wenn 3 der letzten Starts länger gedauert haben als die Startverzögerung, wird sie länger: höchstens einmal am Tag, nie über 900 s und nie kürzer. Nicht zusammen mit „Bereit, sobald es antwortet“.",
           "charge_reminder": "Zählt die Tage außer Dienst und beginnt von vorn, sobald es insgesamt einen Tag im Dienst war. Off Duty weiß nicht, wie voll die Batterie ist. Leer lassen für keine Erinnerung.",
+          "exercise_reminder": "Für ein Gerät, dem langes Stehen schadet, zum Beispiel ein Tintenstrahldrucker oder eine Pumpe. Zählt auf dieselbe Weise eigene Tage. Off Duty schaltet es dafür nie ein. Leer lassen für keine Erinnerung.",
+          "exercise_text": "Zum Beispiel: eine Seite drucken, damit die Tinte nicht eintrocknet. Steht mit der Erinnerung in der Übersicht, und nur für Administratoren. In der Benachrichtigung steht es nicht.",
           "note": "Zum Beispiel, warum es die Regel gibt. Steht in ihrer Zeile in der Übersicht, und nur für Administratoren.",
           "stored_at": "Für ein Gerät, das weggeräumt ist, zum Beispiel: Dachboden, blaue Kiste. Steht in seiner Zeile, solange es außer Dienst ist, und nur für Administratoren."
         }
@@ -835,6 +839,11 @@
     "charge_title": "Batterie von {name} laden",
     "charges_title": "{count} Batterien laden",
     "charge": "{name}: seit {days} Tagen außer Dienst.",
+    "exercise_title": "Zeit, {name} laufen zu lassen",
+    "exercises_title": "Zeit, {count} Geräte laufen zu lassen",
+    "reminders_title": "{count} Erinnerungen",
+    "charge_line": "{name} · Batterie laden · Seit {days} Tagen außer Dienst",
+    "exercise_line": "{name} · Zeit, es laufen zu lassen · Seit {days} Tagen außer Dienst",
     "forecast_title": "Batterie von {name} ist bald leer",
     "forecasts_title": "{count} Batterien sind bald leer",
     "forecast_below": "{name}: bei {level} %, wahrscheinlich innerhalb von 2 Wochen unter {below} %.",

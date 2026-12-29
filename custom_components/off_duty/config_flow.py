@@ -15,6 +15,7 @@ from homeassistant.util import dt as dt_util
 from . import disturb
 from .alerts import targets
 from .automations import refused_automation
+from .charge import REMINDERS
 from .const import (
     AUTOMATION_DOMAIN,
     CALENDAR_DOMAIN,
@@ -29,7 +30,6 @@ from .const import (
     CONF_BOOT_AUTO,
     CONF_BOOT_DELAY,
     CONF_CAN_WAIT,
-    CONF_CHARGE,
     CONF_CYCLE,
     CONF_DAYS,
     CONF_DEVICES,
@@ -41,6 +41,8 @@ from .const import (
     CONF_ENTITY,
     CONF_ESCALATE_MINUTES,
     CONF_ESCALATE_TO,
+    CONF_EXERCISE,
+    CONF_EXERCISE_TEXT,
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
     CONF_GROUPS,
@@ -123,6 +125,7 @@ from .const import (
     MAX_CHARGE_DAYS,
     MAX_CYCLE_DAYS,
     MAX_ESCALATE_MINUTES,
+    MAX_EXERCISE_TEXT_LENGTH,
     MAX_GONE_MINUTES,
     MAX_IDLE_HOURS,
     MAX_NO_ANSWER_MINUTES,
@@ -347,8 +350,10 @@ class OffDutyOptionsFlow(OptionsFlow):
 
     def _texts(self) -> dict[str, int]:
         """The texts this rule can have, and how long they can be. A device that must stay on is never packed away."""
-        stored = {} if self._rule == RULE_MUST_STAY_ON else {CONF_STORED_AT: MAX_STORED_AT_LENGTH}
-        return {CONF_NOTE: MAX_NOTE_LENGTH, **stored}
+        note = {CONF_NOTE: MAX_NOTE_LENGTH}
+        if self._rule == RULE_MUST_STAY_ON:
+            return note
+        return {CONF_EXERCISE_TEXT: MAX_EXERCISE_TEXT_LENGTH, **note, CONF_STORED_AT: MAX_STORED_AT_LENGTH}
 
     async def async_step_rule(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """The rule's own settings. Rules without settings still ask for the boot delay."""
@@ -549,8 +554,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_WAKE_LAN] = True
             if self._rule != RULE_MUST_STAY_ON:
                 rule.update({key: user_input[key] for key in RULE_SCRIPTS if user_input.get(key)})
-            if self._rule != RULE_MUST_STAY_ON and user_input.get(CONF_CHARGE):
-                rule[CONF_CHARGE] = int(user_input[CONF_CHARGE])
+            if self._rule != RULE_MUST_STAY_ON:
+                rule.update({key: int(user_input[key]) for key in REMINDERS.values() if user_input.get(key)})
             if user_input.get(CONF_BOOT_ANSWER):
                 rule[CONF_BOOT_ANSWER] = True
             if user_input.get(CONF_BOOT_AUTO):
@@ -571,6 +576,9 @@ class OffDutyOptionsFlow(OptionsFlow):
                     rule[key] = text
                     if len(text) > longest:
                         errors[key] = "text_long"
+            if CONF_EXERCISE not in rule:
+                # As the panel: what to do says nothing without when.
+                rule.pop(CONF_EXERCISE_TEXT, None)
             if self._rule in TURNABLE and user_input.get(CONF_NEGATE):
                 rule[CONF_NEGATE] = True
             if not errors:
@@ -810,12 +818,13 @@ class OffDutyOptionsFlow(OptionsFlow):
                     selector.SelectSelectorConfig(options=choices, multiple=True, mode="dropdown")
                 )
             fields.update(_tries_field())
-            charge = {"suggested_value": (written if user_input is None else user_input).get(CONF_CHARGE)}
-            fields[vol.Optional(CONF_CHARGE, description=charge)] = selector.NumberSelector(
-                selector.NumberSelectorConfig(
-                    min=MIN_CHARGE_DAYS, max=MAX_CHARGE_DAYS, step=1, unit_of_measurement="d", mode="box"
+            for key in REMINDERS.values():
+                days = {"suggested_value": (written if user_input is None else user_input).get(key)}
+                fields[vol.Optional(key, description=days)] = selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=MIN_CHARGE_DAYS, max=MAX_CHARGE_DAYS, step=1, unit_of_measurement="d", mode="box"
+                    )
                 )
-            )
         # What somebody wrote about the device: a rule that is changed here keeps it, unless it is emptied.
         for key in self._texts():
             text = {"suggested_value": (written if user_input is None else user_input).get(key)}
