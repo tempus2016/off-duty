@@ -35,7 +35,7 @@ change of the options starts Off Duty again.
 When somebody gives an entity another id, the rules that use it are rewritten to the new id (`renamed`):
 that is what Home Assistant does for its own helpers. Only the places where a rule keeps an entity id are
 rewritten: `entity` and `person` of each condition, the list `automations`, `value_entity`, `stuck_entity`,
-`wake_switch`, `spare`, the two scripts and `checklist`. The text of a template is never touched.
+`signal_entity`, `wake_switch`, `spare`, the two scripts and `checklist`. The text of a template is never touched.
 """
 
 from __future__ import annotations
@@ -59,6 +59,7 @@ from .const import (
     CONF_PERSON,
     CONF_RULE,
     CONF_SECOND,
+    CONF_SIGNAL_ENTITY,
     CONF_SPARE,
     CONF_STUCK_ENTITY,
     CONF_UNLESS,
@@ -132,6 +133,7 @@ ENTITY_KEYS = (
     CONF_PERSON,
     CONF_VALUE_ENTITY,
     CONF_STUCK_ENTITY,
+    CONF_SIGNAL_ENTITY,
     CONF_WAKE_SWITCH,
     CONF_SPARE,
     *RULE_SCRIPTS,
@@ -184,8 +186,8 @@ class Problem:
 def inputs(rule: dict) -> list[tuple[int, str]]:
     """Every entity the rule reads by id, with the condition that reads it. Not what a template reads."""
     if rule.get(CONF_RULE) == RULE_MUST_STAY_ON:
-        keys = (CONF_ENTITY, CONF_VALUE_ENTITY, CONF_STUCK_ENTITY)
-        # Once, also when both alerts about a value watch the same entity.
+        keys = (CONF_ENTITY, CONF_VALUE_ENTITY, CONF_STUCK_ENTITY, CONF_SIGNAL_ENTITY)
+        # Once, also when two alerts watch the same entity.
         return [(NO_CONDITION, entity) for entity in dict.fromkeys(rule.get(key) for key in keys) if entity]
     found: list[tuple[int, str]] = []
     for index, condition in enumerate(everything(rule)):

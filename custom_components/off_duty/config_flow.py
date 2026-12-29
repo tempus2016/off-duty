@@ -69,6 +69,7 @@ from .const import (
     CONF_RULE,
     CONF_SEASON_CHECK,
     CONF_SHOW_REASON,
+    CONF_SIGNAL_ENTITY,
     CONF_SPARE,
     CONF_STAGGER,
     CONF_START,
@@ -219,6 +220,7 @@ from .rules import (
     with_waits,
     without_power,
 )
+from .signal_watch import signal_sensors
 from .spare import refused_spare
 from .start_order import can_be_first, first_of, refused_order
 from .templates import async_check, refused_template
@@ -447,6 +449,8 @@ class OffDutyOptionsFlow(OptionsFlow):
                         errors[CONF_STUCK_ENTITY] = refused
                 elif user_input.get(CONF_STUCK_HOURS):
                     errors[CONF_STUCK_ENTITY] = "value_entity"
+                if user_input.get(CONF_SIGNAL_ENTITY):
+                    rule[CONF_SIGNAL_ENTITY] = user_input[CONF_SIGNAL_ENTITY]
                 if user_input.get(CONF_CAN_WAIT):
                     rule[CONF_CAN_WAIT] = True
             if self._rule == RULE_ENTITY:
@@ -688,6 +692,10 @@ class OffDutyOptionsFlow(OptionsFlow):
             fields[vol.Optional(CONF_STUCK_HOURS)] = selector.NumberSelector(
                 selector.NumberSelectorConfig(min=1, max=MAX_STUCK_HOURS, step=1, unit_of_measurement="h", mode="box")
             )
+            if signals := [entity.entity_id for entity in signal_sensors(self.hass, self._device_id)]:
+                fields[vol.Optional(CONF_SIGNAL_ENTITY)] = selector.EntitySelector(
+                    selector.EntitySelectorConfig(include_entities=signals)
+                )
             fields[vol.Required(CONF_CAN_WAIT, default=False)] = selector.BooleanSelector()
         elif self._rule == RULE_PLUG_POWER:
             fields[vol.Required(CONF_ENTITY)] = selector.EntitySelector(

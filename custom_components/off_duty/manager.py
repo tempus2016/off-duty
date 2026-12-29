@@ -73,6 +73,7 @@ from .alerts import (
     OVER,
     QUIET,
     SEEN_KINDS,
+    SIGNAL_WEAK,
     STUCK,
     SWITCHED_OFF,
     VALUE_WRONG,
@@ -132,6 +133,7 @@ from .const import (
     CONF_RUN_BEFORE,
     CONF_SEASON_CHECK,
     CONF_SHOW_REASON,
+    CONF_SIGNAL_ENTITY,
     CONF_SPARE,
     CONF_STAGGER,
     CONF_START_EARLY,
@@ -161,6 +163,7 @@ from .const import (
     EVENT_MISSING,
     EVENT_NOT_BACK,
     EVENT_QUIET,
+    EVENT_SIGNAL,
     EVENT_STUCK,
     EVENT_SWITCH_MINUTES,
     EVENT_SWITCHED_OFF,
@@ -221,6 +224,7 @@ from .devices import (
     refused_follow,
     siblings,
     telling_entities,
+    unit_of,
 )
 from .diary import Diary
 from .diary import merged as merged_diary
@@ -291,6 +295,7 @@ from .rules import (
     without_texts,
 )
 from .scanner import SuggestionScanner
+from .signal_watch import Signal, SignalWatch, fall_of, is_back, recent_of, signal_problem, signal_sensors, since_work
 from .spare import Spare, Spares, key_of
 from .start_order import StartOrder, can_be_first
 from .summary import Summary
@@ -491,6 +496,9 @@ class DeviceState:
     # It said something else since the last pass, and whether the store may still have what it said before.
     stuck_moved: bool = False
     stuck_unsaved: bool = False
+    # Its signal got much weaker, and when that was last told. See signal_watch.py.
+    signal: Signal = field(default_factory=Signal)
+    signal_weak_told_at: datetime | None = None
     # How its last starts went, for the boot delay it seems to need. See boot.py.
     starts: list[dict[str, Any]] = field(default_factory=list)
     # The suggested boot delay somebody did not want to hear of again, or 0.
@@ -597,6 +605,11 @@ class DeviceState:
     @property
     def must_stay_on(self) -> bool:
         return self.rule.get(CONF_RULE) == RULE_MUST_STAY_ON
+
+    @property
+    def signal_weak(self) -> bool:
+        """The warning about its signal is open."""
+        return self.signal.fall is not None
 
     @property
     def maintenance(self) -> bool:
@@ -725,6 +738,12 @@ class DeviceState:
                     }
                 }
                 if self.stuck_from or (self.stuck_since and dt_util.utcnow() - self.stuck_since >= STUCK_KEPT)
+                else {}
+            ),
+            # Only for a rule that watches its signal, once that was looked at.
+            **(
+                {"signal": {**self.signal.saved(), "told_at": _iso(self.signal_weak_told_at)}}
+                if CONF_SIGNAL_ENTITY in self.rule and (self.signal.looked or self.signal.since)
                 else {}
             ),
             # Only while a cause's alert stands for it: a store without it is one from before, or of a device
@@ -882,6 +901,11 @@ class DeviceState:
                     # More hours in the rule do not end an alert: only another value does.
                     self.stuck = same.get("alert") is True
                     self.stuck_told_at = _parse(same.get("told_at")) if self.stuck else None
+            weak = saved.get("signal")
+            entity = self.rule.get(CONF_SIGNAL_ENTITY)
+            if entity and isinstance(weak, dict) and (saved.get("rule") or {}).get(CONF_SIGNAL_ENTITY) == entity:
+                self.signal = Signal.restored(weak)
+                self.signal_weak_told_at = _parse(weak.get("told_at")) if self.signal_weak else None
             self.missing = bool(saved.get("missing"))
             cause = saved.get("cause")
             self.cause = cause if self.missing and isinstance(cause, str) else None
@@ -1172,6 +1196,8 @@ class OffDutyManager:
         self.figures = Figures()
         # About how long the batteries last. See forecast.py.
         self.forecast = BatteryForecast(hass, self)
+        # Whether the signal of a device gets weaker. See signal_watch.py.
+        self.signals = SignalWatch(hass, self)
         self.escalation = Escalation(self)
         self.spares = Spares(self, self._save_now)
         # Which integration starts first when several devices come back, and how far apart. See start_order.py.
@@ -1757,7 +1783,11 @@ class OffDutyManager:
                     named = [condition[CONF_PERSON]] if condition.get(CONF_PERSON) else []
                     ids.update(named or (person.entity_id for person in away_people(self.hass, condition)))
             ids.update(e.entity_id for e in device_entities(ent_reg, device_id))
-            ids.update(state.rule[key] for key in (CONF_VALUE_ENTITY, CONF_STUCK_ENTITY) if state.rule.get(key))
+            ids.update(
+                state.rule[key]
+                for key in (CONF_VALUE_ENTITY, CONF_STUCK_ENTITY, CONF_SIGNAL_ENTITY)
+                if state.rule.get(key)
+            )
             # To see at once when somebody switches one on that Off Duty switched off.
             ids.update(wanted_of(state.rule))
         ids.update(self.automations.remembered)
@@ -1813,6 +1843,7 @@ class OffDutyManager:
                 # After a start of Home Assistant only once every device had the time to say how it is.
                 changed = self.alerts.release(now) or changed
                 changed = self.forecast.look(now) or changed
+                self.signals.look(now)
             if self._started and not self._stopping:
                 # After the alerts: what they told of a spare is not told again.
                 changed = await self.spares.look(now) or changed
@@ -1886,6 +1917,7 @@ class OffDutyManager:
                 changed = self._evaluate_quiet(state, entity_states, now) or changed
                 changed = self._evaluate_value(state, now) or changed
                 changed = self._evaluate_stuck(state, now) or changed
+                changed = self._evaluate_signal(state, now) or changed
             # While somebody works on it, its switch may be pulled out as well: nothing is pointed out.
             state.health = [] if state.maintenance else self._switch_health(state, now)
             changed |= self._note_outage(state, entity_states, now)
@@ -2314,7 +2346,9 @@ class OffDutyManager:
         found: list[Problem] = []
         if not self._started:
             return found
-        values = {state.rule[key] for key in (CONF_VALUE_ENTITY, CONF_STUCK_ENTITY) if state.rule.get(key)}
+        values = {
+            state.rule[key] for key in (CONF_VALUE_ENTITY, CONF_STUCK_ENTITY, CONF_SIGNAL_ENTITY) if state.rule.get(key)
+        }
         own = {e.entity_id for e in device_entities(er.async_get(self.hass), state.device_id)} if values else set()
         for index, entity in inputs(state.rule):
             wrong = self.entity_problem(state, entity, now)
@@ -3031,6 +3065,12 @@ class OffDutyManager:
         if not self._closed:
             self._debouncer.async_schedule_call()
 
+    @callback
+    def signal_read(self) -> None:
+        """The history of the signal was read: what came of it is judged in the next pass."""
+        if not self._closed:
+            self._debouncer.async_schedule_call()
+
     # ------------------------------------------------------------------ lent out
 
     def _evaluate_loans(self, now: datetime) -> bool:
@@ -3454,6 +3494,65 @@ class OffDutyManager:
             },
         )
 
+    def _evaluate_signal(self, state: DeviceState, now: datetime) -> bool:
+        """Warn when the signal of a must-stay-on device got much weaker for days. See signal_watch.py.
+
+        Judged once a day, when its days were read. A device that is gone keeps the warning: it may say why.
+        """
+        if CONF_SIGNAL_ENTITY not in state.rule or not self._started or self._stopping:
+            return False
+        reading = self.signals.read.pop(state.device_id, None)
+        if reading is None:
+            return state.signal_weak and self.alerts.repeat_attention(state, SIGNAL_WEAK, now)
+        signal = state.signal
+        signal.looked = now
+        reading = since_work(reading, signal.since)
+        if signal.fall is None:
+            signal.fall = fall_of(reading)
+            if signal.fall:
+                self.log_action(state, "signal_weak", self._signal_reason(state))
+                self.alerts.start_attention(state, SIGNAL_WEAK, now)
+                self._fire_signal(state)
+            return True
+        level = recent_of(reading)
+        if level is None:
+            # Nothing on record for days: the last answer stands.
+            self.alerts.repeat_attention(state, SIGNAL_WEAK, now)
+            return True
+        signal.fall = replace(signal.fall, now=level)
+        if is_back(reading.scale, signal.fall, level):
+            self.log_action(state, "signal_ok", self._signal_reason(state))
+            self._end_signal(state, back=True)
+            return True
+        self.alerts.signal_moved(state)
+        self.alerts.repeat_attention(state, SIGNAL_WEAK, now)
+        return True
+
+    def signal_shown(self, state: DeviceState) -> dict[str, Any] | None:
+        """The signal now and before, while the warning is open."""
+        return state.signal.shown(unit_of(self.hass, state.rule.get(CONF_SIGNAL_ENTITY)))
+
+    def _signal_reason(self, state: DeviceState) -> str:
+        said = state.signal.texts(unit_of(self.hass, state.rule[CONF_SIGNAL_ENTITY]))
+        return f"Signal {said['now']} (it was {said['usual']})"
+
+    def _end_signal(self, state: DeviceState, back: bool) -> None:
+        # First: the message that it is over says what the signal is now.
+        self.alerts.end_attention(state, SIGNAL_WEAK, back=back)
+        state.signal.fall = None
+        self._fire_signal(state)
+
+    def _fire_signal(self, state: DeviceState) -> None:
+        self.hass.bus.async_fire(
+            EVENT_SIGNAL,
+            {
+                "device_id": state.device_id,
+                "name": state.name,
+                "signal_weak": state.signal_weak,
+                "signal": self.signal_shown(state),
+            },
+        )
+
     def _note_uptime(self, state: DeviceState, entity_states: list[str | None], now: datetime) -> bool:
         """Add the time since the last look to the uptime of a must-stay-on device. See uptime.py.
 
@@ -3554,6 +3653,8 @@ class OffDutyManager:
             state.quiet_from = now
         if CONF_STUCK_ENTITY in state.rule:
             state.stuck_from = now
+        # It may hang in another place now, so the days before this do not count.
+        state.signal.since = now
         self.log_action(state, "maintenance_ended", reason)
 
     def _evaluate_switch(self, state: DeviceState, now: datetime) -> bool:
@@ -4414,7 +4515,7 @@ class OffDutyManager:
             return True
         for state in self.devices.values():
             # Or the value of a device that must stay on is read from it: unloaded, no alert could ever start.
-            for key in (CONF_VALUE_ENTITY, CONF_STUCK_ENTITY):
+            for key in (CONF_VALUE_ENTITY, CONF_STUCK_ENTITY, CONF_SIGNAL_ENTITY):
                 watched = ent_reg.async_get(state.rule.get(key) or "")
                 if watched is not None and watched.config_entry_id == entry_id:
                     return True
@@ -5263,6 +5364,9 @@ class OffDutyManager:
                 self._end_stuck(state, back=False)
             # And its hours: see `_end_maintenance`.
             state.stuck_mark, state.stuck_since, state.stuck_moved = "", None, False
+            if state.signal_weak:
+                self._end_signal(state, back=False)
+            self.signals.read.pop(state.device_id, None)
             # Whoever works on it knows more than a count of tries: afterwards everything starts anew.
             state.answered()
             state.maintenance_since = state.maintenance_since or now
@@ -5685,6 +5789,9 @@ class OffDutyManager:
             # Or an entity has said the same for too long, and since when. Never what it says.
             "stuck": state.stuck,
             "stuck_since": _iso(state.stuck_since) if state.stuck else None,
+            # Or its signal got much weaker: what it is now, what it was, and where the device dropped out before.
+            "signal_weak": state.signal_weak,
+            "signal": self.signal_shown(state),
             # Of a must-stay-on device: the share of the last 30 days it was there, and each of those days.
             "uptime": state.uptime.figures if state.must_stay_on else None,
             # How many outages it had, and the notes on the one that goes on and the last one before it. The panel
@@ -5928,6 +6035,11 @@ class OffDutyManager:
             "last_heard": _iso(last_heard(self.hass, device_id, dt_util.utcnow())),
             # Why that cannot be told for this device, as a key, or None.
             "quiet_problem": quiet_problem(self.hass, device_id),
+            # The sensors whose signal can be watched, and why there are none, as a key, or None.
+            "signal": {
+                "sensors": [entity.entity_id for entity in signal_sensors(self.hass, device_id)],
+                "problem": signal_problem(self.hass, device_id),
+            },
             # Every automation, for "also switch off": the ones that use this device come first in the editor.
             "automations": automation_choices(self.hass, device_id),
             # The panel cannot work these out: it shows when a sun rule with offsets starts and ends.

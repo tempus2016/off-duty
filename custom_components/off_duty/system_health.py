@@ -62,7 +62,8 @@ def counts(manager: OffDutyManager, now: datetime) -> dict[str, int]:
         "unloaded": sum(s.unloaded for s in states),
         "must_stay_on": len(must),
         "need_attention": sum(
-            s.missing or s.switched_off or s.battery_low or s.quiet or s.value_wrong or s.stuck for s in must
+            s.missing or s.switched_off or s.battery_low or s.quiet or s.value_wrong or s.stuck or s.signal_weak
+            for s in must
         ),
         "worked_on": sum(s.maintenance for s in must),
         "not_back": sum(s.not_back for s in states),

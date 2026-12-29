@@ -67,8 +67,9 @@ def siblings(hass: HomeAssistant, device_id: str) -> list[dr.DeviceEntry]:
     return [d for d in dr.async_entries_for_config_entry(dev_reg, entry.entry_id) if d.id != device_id]
 
 
-def device_entities(ent_reg: er.EntityRegistry, device_id: str) -> list[er.RegistryEntry]:
-    return [e for e in er.async_entries_for_device(ent_reg, device_id) if e.platform != DOMAIN]
+def device_entities(ent_reg: er.EntityRegistry, device_id: str, disabled: bool = False) -> list[er.RegistryEntry]:
+    """The entities of a device without those of Off Duty. `disabled`: with those that somebody has to enable first."""
+    return [e for e in er.async_entries_for_device(ent_reg, device_id, disabled) if e.platform != DOMAIN]
 
 
 def telling_entities(hass: HomeAssistant, device_id: str) -> list[er.RegistryEntry]:

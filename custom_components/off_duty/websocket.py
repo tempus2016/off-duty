@@ -117,6 +117,7 @@ from .const import (
     CONF_SEASON_CHECK,
     CONF_SECOND,
     CONF_SHOW_REASON,
+    CONF_SIGNAL_ENTITY,
     CONF_SPARE,
     CONF_STAGGER,
     CONF_START,
@@ -220,6 +221,7 @@ from .const import (
     MIN_SUN_BELOW,
     NO_BATTERY,
     NO_LAST_SEEN,
+    NO_SIGNAL,
     NOT_SUGGESTED,
     NUMBER_DOMAINS,
     ON_FAIL_ALERT,
@@ -263,6 +265,8 @@ from .const import (
     SEVERAL_GROUP_RULE,
     SEVERAL_NO_BOOT_DELAY,
     SEVERAL_NOT_WATCHED,
+    SIGNAL_DISABLED,
+    SIGNAL_NO_STATISTICS,
     SIGNAL_UPDATE,
     SWITCH_DOMAINS,
     TEMPLATE_ALL_STATES,
@@ -337,6 +341,7 @@ from .rules import (
     with_waits,
     without_power,
 )
+from .signal_watch import refused_signal
 from .spare import SPARE_OWN, SPARE_PLUG, SPARE_SAME, SPARE_UNLOADS, refused_spare
 from .start_order import first_of, refused_order
 from .sun import sun_events
@@ -412,6 +417,9 @@ _REFUSED = {
     NO_BATTERY: "This device has no battery sensor, so Off Duty cannot watch its battery.",
     NO_LAST_SEEN: "Home Assistant only hears from this device when a value changes, "
     "so Off Duty needs its Last seen sensor, and that is not there or not enabled.",
+    NO_SIGNAL: "That is not a sensor of this device that says how strong its signal is.",
+    SIGNAL_DISABLED: "The signal sensor of this device is disabled. Enable it in Home Assistant first.",
+    SIGNAL_NO_STATISTICS: "Home Assistant keeps no statistics of the signal sensor of this device.",
     HOST_INVALID: "Enter an address or a name of your own network, for example 192.168.1.40 or printer.local.",
     HOST_OUTSIDE: "That address is not in your own network. Off Duty only asks devices at home.",
     # {entity} and {error} are filled in by the panel, from what is sent along.
@@ -1091,6 +1099,8 @@ RULE_SCHEMA = vol.All(
                     # And one for an entity, of any kind, that has said the same for so many hours.
                     vol.Optional(CONF_STUCK_ENTITY): cv.entity_id,
                     vol.Optional(CONF_STUCK_HOURS): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_STUCK_HOURS)),
+                    # A warning when its signal got much weaker, by this sensor of the device. See signal_watch.py.
+                    vol.Optional(CONF_SIGNAL_ENTITY): cv.entity_domain("sensor"),
                     # During Do not disturb its alerts wait as well.
                     vol.Optional(CONF_CAN_WAIT): cv.boolean,
                 },
@@ -1165,6 +1175,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_subscribe,
         ws_log,
         ws_battery,
+        ws_signal,
         ws_diary,
         ws_diary_note,
         ws_diary_pattern,
@@ -1311,6 +1322,21 @@ async def ws_battery(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     """About when the battery of a device gets under a limit, or None when nobody can say. See forecast.py."""
     if manager := _require_manager(hass, connection, msg):
         connection.send_result(msg["id"], await manager.forecast.async_ask(msg[ATTR_DEVICE_ID], msg["below"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/signal",
+        vol.Required(ATTR_DEVICE_ID): str,
+        vol.Required("entity_id"): cv.entity_id,
+    }
+)
+@websocket_api.async_response
+async def ws_signal(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The signal of a device in the last two weeks, or None when nothing is on record. See signal_watch.py."""
+    if manager := _require_manager(hass, connection, msg):
+        connection.send_result(msg["id"], await manager.signals.async_ask(msg[ATTR_DEVICE_ID], msg["entity_id"]))
 
 
 @websocket_api.require_admin
@@ -1572,6 +1598,8 @@ def _refused(
         # Only a must-stay-on rule has these, and there the device's own entity is what they are for.
         if (watched := rule.get(key)) and (refused := refused_entity(hass, target, watched, unloads=False)):
             return refused, {}
+    if (signal := rule.get(CONF_SIGNAL_ENTITY)) and (refused := refused_signal(hass, target, signal)):
+        return refused, {}
     for condition in everything(rule):
         refused = None
         about: dict[str, str] = {}

@@ -81,6 +81,7 @@
           "value_minutes": "For at least",
           "stuck_entity": "Alert when a value is stuck",
           "stuck_hours": "The same for",
+          "signal_entity": "Warn when its signal gets weaker",
           "can_wait": "Its alerts can wait",
           "wake_switch": "Waking turns this on first",
           "wake_lan": "Wake it over the network",
@@ -143,6 +144,7 @@
           "value_minutes": "How long the value has to be past the limit first. 30 minutes when left empty.",
           "stuck_entity": "For a device that still answers but hangs, such as a thermometer that shows the same temperature for days. Not for something that may rightly stay the same, such as a door or a full tank. Leave empty for no alert.",
           "stuck_hours": "How long it has to say exactly the same first. 48 hours when left empty.",
+          "signal_entity": "The sensor of this device that says how strong its signal is. Off Duty compares the last two weeks and warns when it falls clearly for days. Leave empty for no warning.",
           "can_wait": "During Do not disturb they come at the end, also when the device is gone.",
           "wake_switch": "Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.",
           "wake_lan": "Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.",
@@ -494,6 +496,10 @@
     "stuck": {
       "title": "{name}: a value is stuck",
       "description": "{name} must stay on. It still answers, but {entity} has said exactly the same for {hours} hours or more. Check the device. This clears itself when the value changes."
+    },
+    "signal_weak": {
+      "title": "{name} has a weaker signal",
+      "description": "{name} must stay on. Its signal has been much weaker for days: {now}, and it was {usual}. It may drop out. Bring it closer, or put a repeater in between. This clears itself when the signal is better again."
     },
     "cause_hub": {
       "title": "{name} is unavailable",
@@ -897,6 +903,11 @@
     "stuck": "{entity} has said exactly the same for {lasted}.",
     "stuck_ok_title": "{name}: the value changes again",
     "stuck_ok": "{entity} says something else again.",
+    "signal_weak_title": "{name} has a weaker signal",
+    "signal_weak": "Its signal is {now} now, {fall} weaker than before. Bring it closer, or put a repeater in between.",
+    "signal_weak_near": "Its signal is {now} now, {fall} weaker than before. It dropped out at {limit} before. Bring it closer, or put a repeater in between.",
+    "signal_ok_title": "{name} has a better signal again",
+    "signal_ok": "Its signal is {now} now.",
     "cause_hub_title": "{name} is unavailable",
     "cause_hub": "Devices behind it that are gone too: {count}. Must stay on: {watched} ({names}). One alert for all of them.",
     "cause_integration_title": "{name}: its devices are missing",

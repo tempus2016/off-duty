@@ -97,6 +97,7 @@ from .const import (
     CONF_SEASON_CHECK,
     CONF_SECOND,
     CONF_SHOW_REASON,
+    CONF_SIGNAL_ENTITY,
     CONF_SPARE,
     CONF_STAGGER,
     CONF_START,
@@ -320,6 +321,7 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
             CONF_PERSON,
             CONF_VALUE_ENTITY,
             CONF_STUCK_ENTITY,
+            CONF_SIGNAL_ENTITY,
             CONF_WAKE_SWITCH,
             CONF_SPARE,
             *RULE_SCRIPTS,
@@ -596,6 +598,8 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
             # Not what it says: that can be any text.
             "stuck": state.stuck,
             "stuck_since": _iso(state.stuck_since),
+            # The numbers and the moments of the watch over its signal. See signal_watch.py.
+            "signal": state.signal.saved(),
         }
     return about
 

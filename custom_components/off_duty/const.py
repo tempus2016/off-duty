@@ -347,9 +347,16 @@ CONF_STUCK_ENTITY: Final = "stuck_entity"
 CONF_STUCK_HOURS: Final = "stuck_hours"
 DEFAULT_STUCK_HOURS: Final = 48
 MAX_STUCK_HOURS: Final = 720
+# A warning about a must-stay-on device whose signal got clearly weaker for days: the sensor of the device that says how
+# strong it is. Without the key: no warning. See signal_watch.py.
+CONF_SIGNAL_ENTITY: Final = "signal_entity"
+# Why it cannot be watched: no such sensor, only one that somebody has to enable first, or one without statistics.
+NO_SIGNAL: Final = "no_signal"
+SIGNAL_DISABLED: Final = "signal_disabled"
+SIGNAL_NO_STATISTICS: Final = "signal_no_statistics"
 # In the rule of a must-stay-on device: during Do not disturb its alerts wait as well. Without the key they never do.
 CONF_CAN_WAIT: Final = "can_wait"
-# The two warnings above are told again once a day at most, however often the other alerts are repeated.
+# The warnings about the battery, the silence and the signal are told again once a day at most, however often the other alerts are repeated.
 ATTENTION_REPEAT_HOURS: Final = 24
 # When Home Assistant starts it writes every state again, and a Zigbee hub sends the last values it has. For
 # this long after a start that does not count as a sign of life from a device that was quiet before it.
@@ -610,6 +617,7 @@ EVENT_BATTERY_LOW: Final = f"{DOMAIN}_battery_low"
 EVENT_QUIET: Final = f"{DOMAIN}_quiet"
 EVENT_VALUE: Final = f"{DOMAIN}_value"
 EVENT_STUCK: Final = f"{DOMAIN}_stuck"
+EVENT_SIGNAL: Final = f"{DOMAIN}_signal"
 EVENT_SCRIPT: Final = f"{DOMAIN}_script"
 
 SERVICE_SET: Final = "set"
