@@ -2264,5 +2264,14 @@
   "Outages, with a bar for each day": "Výpadky, s pruhem pro každý den",
   "Battery level": "Stav baterie",
   "Last outage {date}": "Poslední výpadek {date}",
-  "No device here must stay on": "Žádné zařízení tu nemusí zůstat zapnuté"
+  "No device here must stay on": "Žádné zařízení tu nemusí zůstat zapnuté",
+  "Look ahead before a device comes back": "Podívat se dopředu, než se zařízení vrátí",
+  "This many days before a device comes back from 10 days or more off duty, Off Duty looks at what it knows: a login, a battery, an entity its rule uses. You get a message only when something needs a look. 0 turns this off.": "Tolik dní před návratem zařízení, které bylo v klidu 10 dní nebo déle, se Off Duty podívá na to, co ví: přihlášení, baterii, entitu jeho pravidla. Zprávu dostanete, jen když je potřeba něco zkontrolovat. 0 to vypne.",
+  "Back on {date}": "Zpět {date}",
+  "wake it to sign in": "probuďte ho a přihlaste se",
+  "{entity} is unavailable": "{entity} je nedostupná",
+  "Needs a look before it is back": "Zkontrolovat před návratem",
+  "Looked at before it is back": "Zkontrolováno před návratem",
+  "It was looked at": "Je zkontrolováno",
+  "days": "dní"
 }

@@ -158,12 +158,24 @@ def test_what_is_stored_comes_back() -> None:
         assert Season.restored(wrong, None) == Season()
 
 
-def test_only_a_rule_with_a_list_stores_something() -> None:
+def test_the_season_of_every_device_is_stored_and_a_list_that_is_added_in_one_comes_too_late() -> None:
     state = DeviceState("id", "TV", PLAIN)
-    state.season = Season(START)
     assert "season" not in state.saved()
-    state.rule = RULE
-    assert state.saved()["season"]["since"] == START.isoformat()
+    state.season = Season(START)
+    # Its next start is looked at too (season_start.py), so without a list as well.
+    saved = state.saved()
+    assert saved["season"]["since"] == START.isoformat()
+    for rule, going in ((PLAIN, MISSED), (RULE, MISSED)):
+        again = DeviceState("id", "TV", rule)
+        again.restore(saved, True)
+        assert again.season.since == START and again.season.going == going
+    # With a list all the time: nothing was missed.
+    again = DeviceState("id", "TV", RULE)
+    again.restore({**saved, "rule": RULE}, True)
+    assert again.season.since == START and again.season.going == ""
+    # One that must stay on has no season.
+    state.rule = {"rule": "must_stay_on"}
+    assert "season" not in state.saved()
 
 
 # ------------------------------------------------------------------------ in the house

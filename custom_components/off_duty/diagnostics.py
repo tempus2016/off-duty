@@ -92,6 +92,7 @@ from .const import (
     CONF_READERS,
     CONF_ROOM,
     CONF_RULE,
+    CONF_SEASON_CHECK,
     CONF_SECOND,
     CONF_SHOW_REASON,
     CONF_SPARE,
@@ -208,6 +209,7 @@ _SETTINGS = {
     CONF_ALERT_BUTTONS,
     CONF_POWER_REPORT,
     CONF_BATTERY_FORECAST,
+    CONF_SEASON_CHECK,
     CONF_DND,
     CONF_DND_FROM,
     CONF_DND_TO,
@@ -543,6 +545,9 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
         **{kind: count.saved() if (count := state.reminders.get(kind)) else None for kind in REMINDERS},
         # Since when it is off duty without a break, and what was answered to "do you still have it?".
         "forgotten": state.forgotten.saved(),
+        # This time off duty, and what is known about the next start: moments, a level, and yes or no.
+        "season": state.season.saved(),
+        "season_start": {**state.season_start.saved(), "back": _iso(state.season_start.back)},
         # How many outages are kept, and how many of them have a note. Never what it says.
         "diary": {"outages": len(state.diary.outages), "notes": state.diary.notes},
         "included_devices": len(manager.included(state)),

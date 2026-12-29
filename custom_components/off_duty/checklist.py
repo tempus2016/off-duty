@@ -44,7 +44,7 @@ from homeassistant.util import dt as dt_util
 
 from . import loans
 from .charge import USED
-from .coming import async_events, device_of, walk
+from .coming import Device, async_events, device_of, walk
 from .const import CONF_CHECKLIST_BACK, CONF_CHECKLIST_OFF, TODO_DOMAIN
 from .planned import calendars_of, sunny
 from .rule_health import GONE_WAIT
@@ -57,7 +57,7 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 # How long a time off duty has to be: ten days. Longer than a weekend, than every other week with the weekends beside it,
-# and than Christmas to New Year. An hour less, because the clocks may go forward in those days.
+# and than Christmas to New Year. This is what a season is, here and in season_start.py. An hour less, because the clocks may go forward in those days.
 LASTS = timedelta(days=10, hours=-1)
 # How long a device has to be off duty, or on duty again, before a list comes. A plug that is moved is neither.
 SETTLE = timedelta(minutes=5)
@@ -80,7 +80,7 @@ READY, SILENT, GONE = "ready", "silent", "gone"
 
 @dataclass
 class Season:
-    """One time off duty of a device, for the lists of its rule."""
+    """One time off duty of a device. Followed for every device: season_start.py goes by it as well."""
 
     # Since when it is off duty. None: it is on duty, and nothing is counted.
     since: datetime | None = None
@@ -183,26 +183,34 @@ async def async_will_last(
 ) -> bool:
     """Whether it is certain now that this device stays off duty until then."""
     zone = dt_util.get_default_time_zone()
-    device = device_of(manager, state, zone)
+    device: Device | None = device_of(manager, state, zone)
     if device.by_hand and device.hand_until is None:
         # Set by hand without an end: nobody knows for how long, but for a loan. Its rule may say it all the same.
         back = loans.back_of(loan) if (loan := loans.loan(manager.overrides.get(state.device_id))) else None
         at = datetime.combine(back, time(0), tzinfo=zone) if back else None
         device = replace(device, by_hand=at is not None, hand_until=dt_util.as_utc(at) if at else None)
-    if device.hours is None:
-        rule = state.rule
-        planned = {entity: await async_events(hass, entity, now, until) for entity in calendars_of(rule)}
-        known = {entity: events for entity, events in planned.items() if events is not None}
-        sun = sun_every_day(hass, now, (until - now).days + 2, 1) if sunny(rule) else ([], [])
-        if sunny(rule) and not sun[0]:
-            return False
-        try:
-            hours = Hours(*both_ways(rule, now, until, zone, sun, known, manager.public_holidays.days))
-        except (KeyError, TypeError, ValueError):
-            return False
-        device = replace(device, hours=hours)
+    device = await async_ahead(hass, manager, device, now, until)
     # As it would be without a pause: the device is as off as it was.
-    return all(step.would is True for step in walk(device, now, until, zone))
+    return device is not None and all(step.would is True for step in walk(device, now, until, zone))
+
+
+async def async_ahead(
+    hass: HomeAssistant, manager: OffDutyManager, device: Device, now: datetime, until: datetime
+) -> Device | None:
+    """The device with the hours of its rule until then. None when they cannot be read. Also for season_start.py."""
+    if device.hours is not None:
+        return device
+    rule, zone = device.rule, dt_util.get_default_time_zone()
+    planned = {entity: await async_events(hass, entity, now, until) for entity in calendars_of(rule)}
+    known = {entity: events for entity, events in planned.items() if events is not None}
+    sun = sun_every_day(hass, now, (until - now).days + 2, 1) if sunny(rule) else ([], [])
+    if sunny(rule) and not sun[0]:
+        return None
+    try:
+        hours = Hours(*both_ways(rule, now, until, zone, sun, known, manager.public_holidays.days))
+    except (KeyError, TypeError, ValueError):
+        return None
+    return replace(device, hours=hours)
 
 
 @callback

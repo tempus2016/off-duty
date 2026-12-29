@@ -40,6 +40,9 @@ CONF_ALERT_BUTTONS: Final = "alert_buttons"
 CONF_POWER_REPORT: Final = "power_report"
 # Tell of a battery that probably runs out within two weeks. Off by default. See forecast.py.
 CONF_BATTERY_FORECAST: Final = "battery_forecast"
+# How many days before a device comes back from a season Off Duty looks whether it will start. 0: not at all. See
+# season_start.py.
+CONF_SEASON_CHECK: Final = "season_check"
 # Do not disturb: between two times of day ("HH:MM", local time, the end may be on the next day) only what cannot
 # wait is sent. Off without the key. See disturb.py. Not CONF_QUIET_HOURS, which is about a silent device.
 CONF_DND: Final = "do_not_disturb"

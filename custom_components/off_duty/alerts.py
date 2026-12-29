@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from functools import partial
 from typing import TYPE_CHECKING, Any
 
@@ -129,6 +129,7 @@ TEST_TAG = "off_duty_test"
 CHARGE_TAG = "off_duty_charge"
 LENT_TAG = "off_duty_lent"
 FORECAST_TAG = "off_duty_battery_forecast"
+SEASON_TAG = "off_duty_season_start"
 POWER_TAG = "off_duty_power"
 # Beside the message about the power cut, which may name devices that are still not back.
 POWER_BACK_TAG = "off_duty_power_back"
@@ -1009,6 +1010,50 @@ class Alerts:
         """Every device is back, or lent for longer: take the message away."""
         for target in self.notify:
             self.hass.async_create_task(self._take_away(target, LENT_TAG), "off_duty notify")
+
+    @callback
+    def season_starts(self, due: list[tuple[str, date, list[dict[str, Any]]]]) -> None:
+        """Tell what needs a look before these devices are back from a season: one message for all of them. Each is its
+        name, the day it is back, and what season_start.look found."""
+        for target in self.notify:
+            self.hass.async_create_task(self._send_season_starts(target, due), "off_duty notify")
+
+    async def _send_season_starts(self, target: str, due: list[tuple[str, date, list[dict[str, Any]]]]) -> None:
+        try:
+            lines = []
+            for name, back, look in due[:LINES]:
+                said = [
+                    await message_text(
+                        self.hass,
+                        f"season_{one['key']}",
+                        entity=self._entity_name(one.get("entity", "")),
+                        level=str(one.get("level", "")),
+                    )
+                    for one in look[:LINES]
+                ]
+                if len(look) > LINES:
+                    said.append(await message_text(self.hass, "summary_more", count=str(len(look) - LINES)))
+                # The title says the device and the day when there is only one.
+                lines += said if len(due) == 1 else [" · ".join([name, back.isoformat(), *said])]
+            if len(due) > LINES:
+                lines.append(await message_text(self.hass, "summary_more", count=str(len(due) - LINES)))
+            key = "season_title" if len(due) == 1 else "seasons_title"
+            title = await message_text(self.hass, key, name=due[0][0], date=due[0][1].isoformat(), count=str(len(due)))
+            await async_notify(self.hass, target, title, "\n".join(lines), SEASON_TAG)
+        except Exception as err:  # noqa: BLE001 - whatever a notifier raises must not stop Off Duty
+            _LOGGER.warning("Could not send a notification to %s: %s", target, err)
+            self.manager.log_summary("notify_failed", f"{target}: {err}")
+
+    def _entity_name(self, entity: str) -> str:
+        """By its name when it still has one."""
+        state = self.hass.states.get(entity) if entity else None
+        return state.name if state else entity
+
+    @callback
+    def season_starts_over(self) -> None:
+        """Nothing of it needs a look any more: take the message away."""
+        for target in self.notify:
+            self.hass.async_create_task(self._take_away(target, SEASON_TAG), "off_duty notify")
 
     # ------------------------------------------------------------------ a power cut
 

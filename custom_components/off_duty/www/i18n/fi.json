@@ -2053,5 +2053,14 @@
   "Outages, with a bar for each day": "Katkokset, palkki jokaiselle päivälle",
   "Battery level": "Akun varaus",
   "Last outage {date}": "Viimeisin katkos {date}",
-  "No device here must stay on": "Mitään laitetta ei tässä tarvitse pitää päällä"
+  "No device here must stay on": "Mitään laitetta ei tässä tarvitse pitää päällä",
+  "Look ahead before a device comes back": "Tarkista ennen kuin laite palaa",
+  "This many days before a device comes back from 10 days or more off duty, Off Duty looks at what it knows: a login, a battery, an entity its rule uses. You get a message only when something needs a look. 0 turns this off.": "Näin monta päivää ennen kuin vähintään 10 päivää levossa ollut laite palaa, Off Duty katsoo, mitä se tietää: kirjautumisen, akun, säännön entiteetin. Saat viestin vain, kun jokin on tarkistettava. 0 poistaa tämän käytöstä.",
+  "Back on {date}": "Palaa {date}",
+  "wake it to sign in": "herätä se, niin voit kirjautua",
+  "{entity} is unavailable": "{entity} ei ole käytettävissä",
+  "Needs a look before it is back": "Tarkistettava ennen paluuta",
+  "Looked at before it is back": "Tarkistettu ennen paluuta",
+  "It was looked at": "Se on tarkistettu",
+  "days": "päivää"
 }

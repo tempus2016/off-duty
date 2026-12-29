@@ -2053,5 +2053,14 @@
   "Outages, with a bar for each day": "Avbrott, med en stapel för varje dag",
   "Battery level": "Batterinivå",
   "Last outage {date}": "Senaste avbrott {date}",
-  "No device here must stay on": "Ingen enhet här måste vara på"
+  "No device here must stay on": "Ingen enhet här måste vara på",
+  "Look ahead before a device comes back": "Titta framåt innan en enhet är tillbaka",
+  "This many days before a device comes back from 10 days or more off duty, Off Duty looks at what it knows: a login, a battery, an entity its rule uses. You get a message only when something needs a look. 0 turns this off.": "Så många dagar innan en enhet är tillbaka efter 10 dagar eller mer i vila tittar Off Duty på det den vet: en inloggning, ett batteri, en entitet i regeln. Du får bara ett meddelande när något behöver kontrolleras. 0 stänger av det.",
+  "Back on {date}": "Tillbaka {date}",
+  "wake it to sign in": "väck den för att logga in",
+  "{entity} is unavailable": "{entity} är otillgänglig",
+  "Needs a look before it is back": "Behöver kontrolleras innan den är tillbaka",
+  "Looked at before it is back": "Kontrollerad innan den är tillbaka",
+  "It was looked at": "Den är kontrollerad",
+  "days": "dagar"
 }

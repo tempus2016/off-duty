@@ -12,7 +12,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import selector
 from homeassistant.util import dt as dt_util
 
-from . import disturb
+from . import disturb, season_start
 from .alerts import targets
 from .automations import refused_automation
 from .charge import REMINDERS
@@ -66,6 +66,7 @@ from .const import (
     CONF_QUIET_HOURS,
     CONF_ROOM,
     CONF_RULE,
+    CONF_SEASON_CHECK,
     CONF_SHOW_REASON,
     CONF_SPARE,
     CONF_STAGGER,
@@ -900,6 +901,7 @@ class OffDutyOptionsFlow(OptionsFlow):
             options[CONF_ALERT_BUTTONS] = user_input[CONF_ALERT_BUTTONS]
             options[CONF_POWER_REPORT] = user_input[CONF_POWER_REPORT]
             options[CONF_BATTERY_FORECAST] = user_input[CONF_BATTERY_FORECAST]
+            options[CONF_SEASON_CHECK] = int(user_input[CONF_SEASON_CHECK])
             options[CONF_DND] = user_input[CONF_DND]
             for key in (CONF_DND_FROM, CONF_DND_TO):
                 options[key] = str(user_input[key])[:5]
@@ -959,6 +961,13 @@ class OffDutyOptionsFlow(OptionsFlow):
                 vol.Required(
                     CONF_BATTERY_FORECAST, default=current.get(CONF_BATTERY_FORECAST, False)
                 ): selector.BooleanSelector(),
+                vol.Required(
+                    CONF_SEASON_CHECK, default=current.get(CONF_SEASON_CHECK, season_start.DEFAULT_DAYS)
+                ): selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=0, max=season_start.MAX_DAYS, step=1, unit_of_measurement="d", mode="box"
+                    )
+                ),
                 vol.Required(CONF_DND, default=current.get(CONF_DND, False)): selector.BooleanSelector(),
                 vol.Required(CONF_DND_FROM, default=f"{dnd_from}:00"): selector.TimeSelector(),
                 vol.Required(CONF_DND_TO, default=f"{dnd_to}:00"): selector.TimeSelector(),

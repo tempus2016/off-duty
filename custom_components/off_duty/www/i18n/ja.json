@@ -1952,5 +1952,14 @@
   "Outages, with a bar for each day": "停止の記録（1 日ごとのバー付き）",
   "Battery level": "バッテリー残量",
   "Last outage {date}": "最後の停止 {date}",
-  "No device here must stay on": "ここには常時オンのデバイスがありません"
+  "No device here must stay on": "ここには常時オンのデバイスがありません",
+  "Look ahead before a device comes back": "デバイスが復帰する前に確認する",
+  "This many days before a device comes back from 10 days or more off duty, Off Duty looks at what it knows: a login, a battery, an entity its rule uses. You get a message only when something needs a look. 0 turns this off.": "10 日以上休止中だったデバイスが復帰するこの日数前に、Off Duty は分かっていること（ログイン、バッテリー、ルールのエンティティ）を確認します。確認が必要なときだけメッセージが届きます。0 でオフになります。",
+  "Back on {date}": "{date} に復帰",
+  "wake it to sign in": "起こしてログインしてください",
+  "{entity} is unavailable": "{entity} は利用できません",
+  "Needs a look before it is back": "復帰前に確認が必要",
+  "Looked at before it is back": "復帰前に確認済み",
+  "It was looked at": "確認しました",
+  "days": "日"
 }

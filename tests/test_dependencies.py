@@ -105,6 +105,7 @@ SETTINGS_WITHOUT = {
     *(
         "power_report",
         "battery_forecast",
+        "season_check",
         "do_not_disturb",
         "do_not_disturb_from",
         "do_not_disturb_to",

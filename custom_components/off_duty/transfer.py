@@ -72,6 +72,7 @@ from homeassistant.helpers import label_registry as lr
 from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
+from . import season_start
 from .const import (
     CONF_ALERT_BUTTONS,
     CONF_AREA,
@@ -102,6 +103,7 @@ from .const import (
     CONF_RULE,
     CONF_RUN_AFTER,
     CONF_RUN_BEFORE,
+    CONF_SEASON_CHECK,
     CONF_SHOW_REASON,
     CONF_SPARE,
     CONF_STAGGER,
@@ -261,6 +263,7 @@ _DEFAULTS: dict[str, Any] = {
     CONF_ALERT_BUTTONS: True,
     CONF_POWER_REPORT: True,
     CONF_BATTERY_FORECAST: False,
+    CONF_SEASON_CHECK: season_start.DEFAULT_DAYS,
     CONF_DND: False,
     CONF_DND_FROM: DEFAULT_DND_FROM,
     CONF_DND_TO: DEFAULT_DND_TO,
