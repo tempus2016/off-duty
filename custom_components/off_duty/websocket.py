@@ -268,6 +268,7 @@ from .const import (
     WEEKS_EVEN,
     WEEKS_ODD,
 )
+from .daily import SPANS
 from .devices import device_name, plug_entry, refused_away, refused_calendar, refused_entity, refused_follow
 from .diary import MAX_NOTE, beside_log
 from .groups import choices, members, name_of, with_group
@@ -1065,6 +1066,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_diary,
         ws_diary_note,
         ws_timeline,
+        ws_timeline_long,
         ws_coming,
         ws_device,
         ws_preview,
@@ -1252,6 +1254,15 @@ async def ws_timeline(hass: HomeAssistant, connection: websocket_api.ActiveConne
             connection.send_error(msg["id"], err.translation_key or "failed", str(err))
             return
         connection.send_result(msg["id"], answer)
+
+
+@require_read
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/timeline/long", vol.Required("span"): vol.In(SPANS)})
+@callback
+def ws_timeline_long(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """How much of each day, or of each week of a year, every watched device was off duty. See daily.py."""
+    if manager := _require_manager(hass, connection, msg):
+        connection.send_result(msg["id"], manager.daily.shown(manager.devices, msg["span"]))
 
 
 @require_read

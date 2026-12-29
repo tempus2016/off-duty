@@ -1966,5 +1966,14 @@
   "It has the people of today. Add new ones yourself.": "De personen van vandaag staan erin. Voeg nieuwe zelf toe.",
   "Copied": "Gekopieerd",
   "Your browser did not let Off Duty copy. The text is selected: copy it yourself.": "Je browser liet Off Duty niet kopiëren. De tekst is geselecteerd: kopieer hem zelf.",
-  "The rule as an automation, to read and to take further.": "De regel als automatisering, om te lezen en verder uit te werken."
+  "The rule as an automation, to read and to take further.": "De regel als automatisering, om te lezen en verder uit te werken.",
+  "A year": "Een jaar",
+  "The last 30 days": "De laatste 30 dagen",
+  "The last 12 months": "De laatste 12 maanden",
+  "How far back": "Hoe ver terug",
+  "{time} off duty, {percent} of the time": "{time} in rust, {percent} van de tijd",
+  "{time} with an alert": "{time} met een melding",
+  "Each bar is a week, from Monday to Sunday.": "Elke balk is een week, van maandag tot en met zondag.",
+  "Each bar is a day.": "Elke balk is een dag.",
+  "Off Duty has counted this itself since {date}. What was before that is not known.": "Off Duty telt dit zelf sinds {date}. Wat daarvoor was, is niet bekend."
 }

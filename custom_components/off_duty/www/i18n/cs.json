@@ -2175,5 +2175,14 @@
   "It has the people of today. Add new ones yourself.": "Obsahuje dnešní osoby. Nové přidejte sami.",
   "Copied": "Zkopírováno",
   "Your browser did not let Off Duty copy. The text is selected: copy it yourself.": "Váš prohlížeč nedovolil Off Duty kopírovat. Text je vybraný: zkopírujte ho sami.",
-  "The rule as an automation, to read and to take further.": "Pravidlo jako automatizace, k přečtení a dalším úpravám."
+  "The rule as an automation, to read and to take further.": "Pravidlo jako automatizace, k přečtení a dalším úpravám.",
+  "A year": "Rok",
+  "The last 30 days": "Posledních 30 dní",
+  "The last 12 months": "Posledních 12 měsíců",
+  "How far back": "Jak daleko zpět",
+  "{time} off duty, {percent} of the time": "{time} v klidu, {percent} času",
+  "{time} with an alert": "{time} s upozorněním",
+  "Each bar is a week, from Monday to Sunday.": "Každý sloupec je týden od pondělí do neděle.",
+  "Each bar is a day.": "Každý sloupec je jeden den.",
+  "Off Duty has counted this itself since {date}. What was before that is not known.": "Off Duty to počítá samo od {date}. Co bylo předtím, není známo."
 }

@@ -1907,5 +1907,14 @@
   "It has the people of today. Add new ones yourself.": "Bugünkü kişileri içerir. Yenilerini kendiniz ekleyin.",
   "Copied": "Kopyalandı",
   "Your browser did not let Off Duty copy. The text is selected: copy it yourself.": "Tarayıcınız Off Duty'nin kopyalamasına izin vermedi. Metin seçili: kendiniz kopyalayın.",
-  "The rule as an automation, to read and to take further.": "Kuralın otomasyon hâli, okumak ve geliştirmek için."
+  "The rule as an automation, to read and to take further.": "Kuralın otomasyon hâli, okumak ve geliştirmek için.",
+  "A year": "Bir yıl",
+  "The last 30 days": "Son 30 gün",
+  "The last 12 months": "Son 12 ay",
+  "How far back": "Ne kadar geriye",
+  "{time} off duty, {percent} of the time": "{time} dinlenmede, sürenin {percent} kadarı",
+  "{time} with an alert": "{time} uyarı",
+  "Each bar is a week, from Monday to Sunday.": "Her çubuk pazartesiden pazara bir haftadır.",
+  "Each bar is a day.": "Her çubuk bir gündür.",
+  "Off Duty has counted this itself since {date}. What was before that is not known.": "Off Duty bunu {date} tarihinden beri kendisi sayıyor. Öncesi bilinmiyor."
 }

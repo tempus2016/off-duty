@@ -2178,5 +2178,14 @@
   "It has the people of today. Add new ones yourself.": "В ней люди на сегодня. Новых добавьте сами.",
   "Copied": "Скопировано",
   "Your browser did not let Off Duty copy. The text is selected: copy it yourself.": "Браузер не дал Off Duty скопировать. Текст выделен: скопируйте его сами.",
-  "The rule as an automation, to read and to take further.": "Правило как автоматизация, чтобы прочитать и развить дальше."
+  "The rule as an automation, to read and to take further.": "Правило как автоматизация, чтобы прочитать и развить дальше.",
+  "A year": "Год",
+  "The last 30 days": "Последние 30 дней",
+  "The last 12 months": "Последние 12 месяцев",
+  "How far back": "За какой период",
+  "{time} off duty, {percent} of the time": "{time} в покое, {percent} времени",
+  "{time} with an alert": "{time} с оповещением",
+  "Each bar is a week, from Monday to Sunday.": "Каждый столбец — неделя с понедельника по воскресенье.",
+  "Each bar is a day.": "Каждый столбец — один день.",
+  "Off Duty has counted this itself since {date}. What was before that is not known.": "Off Duty считает это само с {date}. Что было раньше, неизвестно."
 }

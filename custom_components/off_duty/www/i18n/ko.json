@@ -1866,5 +1866,14 @@
   "It has the people of today. Add new ones yourself.": "오늘 있는 사람들이 들어 있습니다. 새 사람은 직접 추가하세요.",
   "Copied": "복사했습니다",
   "Your browser did not let Off Duty copy. The text is selected: copy it yourself.": "브라우저가 Off Duty의 복사를 허용하지 않았습니다. 텍스트가 선택되어 있으니 직접 복사하세요.",
-  "The rule as an automation, to read and to take further.": "규칙을 자동화로 보여 줍니다. 읽고 더 다듬을 수 있습니다."
+  "The rule as an automation, to read and to take further.": "규칙을 자동화로 보여 줍니다. 읽고 더 다듬을 수 있습니다.",
+  "A year": "1년",
+  "The last 30 days": "최근 30일",
+  "The last 12 months": "최근 12개월",
+  "How far back": "조회 기간",
+  "{time} off duty, {percent} of the time": "휴식 {time}, 전체 시간의 {percent}",
+  "{time} with an alert": "경고 {time}",
+  "Each bar is a week, from Monday to Sunday.": "막대 하나가 월요일부터 일요일까지 한 주입니다.",
+  "Each bar is a day.": "막대 하나가 하루입니다.",
+  "Off Duty has counted this itself since {date}. What was before that is not known.": "Off Duty가 {date}부터 직접 집계했습니다. 그 이전은 알 수 없습니다."
 }

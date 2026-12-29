@@ -417,7 +417,7 @@ What you should know:
 
 ![The Timeline tab](images/timeline.png)
 
-A bar for each watched device over the last 7 days, today included. The days are the days where Home Assistant is, with a line at each midnight; in a week with a clock change one day is an hour wider or narrower.
+A bar for each watched device over the last 7 days, today included. With **30 days** and **A year** above the bars you see [further back](#30-days-and-a-year). The days are the days where Home Assistant is, with a line at each midnight; in a week with a clock change one day is an hour wider or narrower.
 
 | Colour | What it means |
 |---|---|
@@ -445,6 +445,31 @@ The name of a device opens [its page](#the-page-of-a-device). The search field a
 A gap shorter than 2 minutes between two times the sensor said the same is closed: every change of a rule reloads Off Duty for a second. A bar has at most 96 stretches. A device that changed more often than that has its shortest stretches drawn together with the one before, and its row says so; the hours and the number of periods a screen reader reads out are counted before that, so they are exact.
 
 **An alert is not an outage.** The red of a device that must stay on begins when the alert was raised, after the minutes you set, not at the second the device went. The [uptime figures](must-stay-on.md#uptime) count from the first second.
+
+### 30 days and a year
+
+Above the bars you choose how far back they go: **7 days**, **30 days** or **A year**. Users who may only look can choose as well.
+
+For 30 days there is a column for each day, and for a year a column for each week, from Monday to Sunday. The height of the whole column is the whole day or week:
+
+| Part of the column | What it means |
+|---|---|
+| Grey, at the bottom | Off duty. For a device that must stay on: somebody was working on it. |
+| Blue, above it | On duty. |
+| Red, at the very bottom | For a device that must stay on: it had an alert. A short one is drawn a little higher than it is, so you see it. |
+| Empty | Not known. Today and this week are empty at the top until they are over. |
+
+Under the name is what it comes to, such as *213 h off duty, 31% of the time*. The time is the time that is known, so days nobody counted make no difference.
+
+**Off Duty counts this itself**, because the recorder keeps 10 days unless you changed that. It starts empty on the day you install the version that has this, and a line under the bars says since when it counts. Nothing is made up for the time before, and a day that was not counted is empty and not *on duty all day*. That is also why the last days can be empty here while the bars of 7 days have them.
+
+- Time in which Home Assistant was off or starting, or in which Off Duty did not run, is not known.
+- The count is written once an hour, when Home Assistant stops and before a backup. After a power cut up to an hour is missing.
+- A day is a day where Home Assistant is. The day on which the clock changes has 23 or 25 hours, and a full column is that many hours.
+- At most 400 days are kept for each device, in the file `.storage/off_duty.daily`. With 200 devices that is about 1 MB.
+- The days belong to the device and not to its rule. When you delete the rule they are not shown any more, and when the device gets a rule again they are back, with the time in between not known. They go when they are too old, a month after the device was removed from Home Assistant, or when you remove Off Duty.
+
+An alert is counted from the moment it was raised, as in the bars of 7 days. The [uptime figures](must-stay-on.md#uptime) count from the first second.
 
 ### What if it were another time
 

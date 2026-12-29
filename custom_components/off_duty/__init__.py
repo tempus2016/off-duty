@@ -45,6 +45,7 @@ from .const import (
     SERVICE_WAKE,
     SIGNAL_UPDATE,
 )
+from .daily import daily
 from .entries import async_in_time
 from .manager import OffDutyManager, unloaded_entries, wake_end
 from .migrate import async_migrate_entry as _migrate_entry
@@ -291,6 +292,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> 
     await manager.async_restore_automations()
     await manager.async_remove_store()
     await history(hass).async_remove()
+    await daily(hass).async_remove()
     issues = ir.async_get(hass).issues
     for issue_id in [issue_id for domain, issue_id in issues if domain == DOMAIN]:
         ir.async_delete_issue(hass, DOMAIN, issue_id)

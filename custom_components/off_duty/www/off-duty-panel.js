@@ -173,10 +173,12 @@ const WATCH = {
   fridge: N("its name says fridge"),
 };
 
+/* How far back the bars of the timeline go. The first one comes from the recorder (timeline.py), the others from what Off Duty counts itself (daily.py). */
+const REACHES = { week: N("The last 7 days"), month: N("The last 30 days"), year: N("The last 12 months") };
 const TABS = { overview: N("Overview"), timeline: N("Timeline"), log: N("Log"), settings: N("Settings") };
 // What somebody who may only look can press: nothing here changes anything. Every other control is taken off
 // the page for them, and the server refuses what it would have sent anyway.
-const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "find-state", "find-clear", "filter", "log-csv", "cause-show", "all-energy", "layout-mode", "layout-move", "layout-reset", "pin-menu", "pin", "unpin", "pin-move", "close", "device", "log-all", "log-retry", "what-if", "what-if-second"]);
+const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "reach", "find-state", "find-clear", "filter", "log-csv", "cause-show", "all-energy", "layout-mode", "layout-move", "layout-reset", "pin-menu", "pin", "unpin", "pin-move", "close", "device", "log-all", "log-retry", "what-if", "what-if-second"]);
 
 /**
  * The sections of the overview somebody can move, by the number of columns there is room for. Needs attention
@@ -1180,6 +1182,10 @@ summary .head > :first-child { min-width: 0; overflow-wrap: anywhere; } summary 
 .lane.week { background: none; box-shadow: inset 0 0 0 1px var(--line); } .lane.week i { min-width: 0; }
 .lane.week i.k1, .tlkey i.k1 { background: color-mix(in srgb, var(--accent) 55%, transparent); } .lane.week i.k2, .tlkey i.k2 { background: var(--chip); }
 .lane.week i.k3, .tlkey i.k3 { min-width: 2px; background: var(--bad); z-index: 1; } .lane.week u { z-index: 2; }
+/* 30 days or a year: a column for each day or week. */
+.head .filter { flex-wrap: wrap; margin-inline-start: auto; align-self: center; }
+.lane.week.long { height: 40px; } .long svg { position: absolute; inset: 0; width: 100%; height: 100%; } .long svg:dir(rtl) { transform: scaleX(-1); }
+.long .k1 { fill: color-mix(in srgb, var(--accent) 55%, transparent); } .long .k2 { fill: var(--chip); } .long .k3 { fill: var(--bad); }
 .lane.hrs i, .tlkey i.hrs { background: repeating-linear-gradient(135deg, var(--muted) 0 2px, transparent 2px 6px); }
 .lane.hrs i.once, .tlkey i.once { background: var(--accent); }
 .tlkey { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 4px 16px 12px; color: var(--muted); font-size: 12px; } .tlkey span { display: inline-flex; gap: 6px; align-items: center; }
@@ -1898,6 +1904,9 @@ class OffDutyPanel extends HTMLElement {
     this._log = null;
     this._error = "";
     this._folds = {}; // sections somebody opened or closed, kept with the user
+    this._reach = "week"; // how far back the bars of the timeline go
+    this._long = {}; // the answers for 30 days and for a year
+    this._longError = "";
     this._placed = {}; // the columns somebody made, by how many there are; kept with the user
     this._wrongSeen = []; // the problems there were when Needs attention was closed: a new one opens it
     this._pins = []; // the devices this user pinned, in their order; kept with the user
@@ -1960,7 +1969,8 @@ class OffDutyPanel extends HTMLElement {
   _noAccess() {
     this._denied = true;
     this._data = this._log = this._tl = this._users = this._page = this._then = null;
-    this._tlError = this._error = "";
+    this._tlError = this._longError = this._error = "";
+    this._long = {};
     this._unsub?.then((unsub) => unsub()).catch(() => {});
     this._unsub = null;
     clearInterval(this._timer);
@@ -2200,7 +2210,7 @@ class OffDutyPanel extends HTMLElement {
     this._loadComing();
     if (this._page) {
       this._pageDraw();
-      if (this._tab !== "timeline") this._pageLoadTimeline();
+      if (this._tab !== "timeline" || this._far()) this._pageLoadTimeline();
     }
     if (this._tab === "timeline") {
       if (this._timelineStill()) {
@@ -2208,7 +2218,7 @@ class OffDutyPanel extends HTMLElement {
         return this._drawFinder();
       }
       // Asked while Off Duty was reloading: this is the update that says it is back.
-      if (!this._tl && !this._tlError) this._loadTimeline();
+      if (this._far() ? !this._long[this._reach] && !this._longError : !this._tl && !this._tlError) this._loadBars();
     }
     // Settings holds fields somebody may be typing in: only draw them once.
     const history = this._tab === "settings" && this._main.querySelector("#history");
@@ -2287,10 +2297,39 @@ class OffDutyPanel extends HTMLElement {
    * update only changes them when a device or a rule did, and then they are asked for again.
    */
   _timelineStill() {
-    if (this._error || !this._tl || !this._main.querySelector(".tl")) return false;
-    if (this._tlOf === this._timelineOf()) return true;
-    this._loadTimeline();
+    if (this._error || !(this._far() ? this._long[this._reach] : this._tl) || !this._main.querySelector(".tl")) return false;
+    if ((this._far() ? this._long[this._reach].of : this._tlOf) === this._timelineOf()) return true;
+    this._loadBars();
     return false;
+  }
+
+  /** Whether the bars are the ones of 30 days or a year. */
+  _far() {
+    return this._reach === "month" || this._reach === "year";
+  }
+
+  _loadBars() {
+    return this._far() ? this._loadLong() : this._loadTimeline();
+  }
+
+  /** The bars of 30 days or a year. What is shown stays until the answer is there. */
+  async _loadLong() {
+    const span = this._reach;
+    const [of, all] = [this._timelineOf(), this._long];
+    if (this._longBusy === span) return;
+    this._longBusy = span;
+    let error = "";
+    try {
+      const answer = await this._hass.callWS({ type: "off_duty/timeline/long", span });
+      all[span] = { ...answer, of, at: Date.now() };
+    } catch (err) {
+      error = err?.code === "not_loaded" ? null : problem(err);
+    }
+    if (this._longBusy === span) this._longBusy = "";
+    // Reloading: the next update asks again. Or somebody chose the other one meanwhile, or is another user now.
+    if (error === null || this._reach !== span || this._long !== all) return;
+    this._longError = error;
+    if (this._tab === "timeline") this._render();
   }
 
   /** Only asked for when the tab is opened: it reads a week of history. */
@@ -2326,11 +2365,15 @@ class OffDutyPanel extends HTMLElement {
 
   _bars() {
     this._tlShown = null;
-    const tl = this._tl;
-    const failed = this._tlError ? `<div class="card"><div class="lead"><p role="alert">${esc(t(this._tlError))}</p><button class="btn" data-do="timeline-retry">${t("Try again")}</button></div></div>` : "";
-    if (!tl) {
-      return failed || `<div class="card"><div class="lead"><p>${t("Loading…")}</p></div></div>`;
-    }
+    const far = this._far();
+    const tl = far ? this._long[this._reach] : this._tl;
+    const error = far ? this._longError : this._tlError;
+    const reach = this._reach || "week";
+    const choice = { week: tn(7, "{n} day", "{n} days"), month: tn(30, "{n} day", "{n} days"), year: t("A year") };
+    const head = (sub) => `<div class="head"><h2>${t(REACHES[reach])}</h2>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}<div class="filter" role="group" aria-label="${t("How far back")}">${Object.entries(choice).map(([id, label]) => `<button type="button" data-do="reach" data-id="${id}" aria-pressed="${id === reach}">${label}</button>`).join("")}</div></div>`;
+    const lead = (inner) => `<div class="card">${tl ? "" : head("")}<div class="lead">${inner}</div></div>`;
+    const failed = error ? lead(`<p role="alert">${esc(t(error))}</p><button class="btn" data-do="timeline-retry">${t("Try again")}</button>`) : "";
+    if (!tl) return failed || lead(`<p>${t("Loading…")}</p>`);
     const bars = new Map((Array.isArray(tl.devices) ? tl.devices : []).map((bar) => [bar.id, bar]));
     const isMust = (d) => d.rule.rule === "must_stay_on";
     // The ones that must stay on come last: their bars say something else.
@@ -2353,10 +2396,78 @@ class OffDutyPanel extends HTMLElement {
     };
     this._tlShown = new Set(shown.map((d) => d.id));
     if (!shown.length) return `${failed}<div class="card big" id="nothing"><p>${t("No device matches.")}</p><button class="btn" data-do="find-clear">${t("Show all devices")}</button></div>`;
-    const { lanes, sub } = this._lanes(shown, bars) || {};
+    const { lanes, sub } = (far ? this._longLanes(shown, bars) : this._lanes(shown, bars)) || {};
     if (!lanes) return failed;
-    return `${failed}<div class="card"><div class="head"><h2>${t("The last 7 days")}</h2><span class="sub">${esc(sub)}</span></div>
+    return `${failed}<div class="card">${head(sub)}
       ${lanes}</div>`;
+  }
+
+  /**
+   * A column for each of 30 days, or for each week of a year: how much of it the device was off duty. All of it
+   * comes from Home Assistant (daily.py): the days, how long each is, and the seconds. What is empty is not known,
+   * and so is the part of today that is still to come.
+   */
+  _longLanes(shown, bars) {
+    const tl = this._long[this._reach];
+    const columns = (Array.isArray(tl.columns) ? tl.columns : []).filter((one) => Array.isArray(one) && /^\d{4}-\d\d-\d\d$/.test(one[0]) && one[1] > 0);
+    const n = columns.length;
+    if (!n || n !== tl.columns.length) return null;
+    const year = this._reach === "year";
+    const day = (iso, options) => new Intl.DateTimeFormat(this._locale(), { ...options, timeZone: "UTC" }).format(new Date(`${iso}T00:00Z`));
+    const full = (iso) => day(iso, { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}) });
+    // The columns under one label: a month, or seven days.
+    const parts = [];
+    columns.forEach(([iso], i) => {
+      const key = year ? iso.slice(0, 7) : Math.floor(i / 7);
+      if (parts.at(-1)?.key === key) parts.at(-1).n += 1;
+      else parts.push({ key, iso, at: i, n: 1 });
+    });
+    // On a phone four weeks are too narrow for the name of a month in some languages: there every second month has one.
+    const labels = [];
+    for (const part of parts) {
+      if (year && this._room() === 1 && part.n >= 3 && labels.at(-1)?.months === 1) Object.assign(labels.at(-1), { n: labels.at(-1).n + part.n, months: 2 });
+      else labels.push({ ...part, months: part.n < 3 ? 0 : 1 });
+    }
+    const axis = labels.map((part) => `<span style="flex:${part.n} 1 0">${part.n < 3 ? "" : esc(day(part.iso, year ? { month: "short" } : { day: "numeric", month: "short" }))}</span>`).join("");
+    const lines = parts.slice(1).map((part) => `<u style="inset-inline-start:${Math.round((part.at / n) * 10000) / 100}%"></u>`).join("");
+    const hours = (seconds) => this._duration(seconds < 48 * 3600 ? Math.max(1, Math.round(seconds / 60)) : Math.round(seconds / 3600) * 60);
+    const row = (d) => {
+      const bar = bars.get(d.id);
+      const must = d.rule.rule === "must_stay_on";
+      const name = this._name(d.id, d.name);
+      const paths = ["", "", "", ""];
+      (Array.isArray(bar.bars) ? bar.bars : []).slice(0, n).forEach((one, i) => {
+        if (!Array.isArray(one) || !one.every(Number.isFinite)) return;
+        const share = (seconds) => Math.min(100, Math.max(0, (seconds / columns[i][1]) * 100));
+        const known = share(one[0]);
+        // An alert of a few minutes is seen as well.
+        const bad = one[2] > 0 ? Math.max(6, share(one[2])) : 0;
+        const off = Math.min(share(one[1]), Math.max(0, known - bad));
+        let from = 100;
+        for (const [kind, high] of [[3, bad], [2, off], [1, known - bad - off]]) {
+          if (high <= 0) continue;
+          paths[kind] += `M${i + 0.08} ${Math.round(from * 100) / 100}h.84v${-Math.round(high * 100) / 100}h-.84z`;
+          from -= high;
+        }
+      });
+      const share = bar.known ? bar.off / bar.known : 0;
+      const digits = share >= 0.1 && share < 0.99 ? 0 : 2;
+      const percent = new Intl.NumberFormat(this._locale(), { style: "percent", maximumFractionDigits: share === 1 ? 0 : digits }).format(share);
+      const told = must ? (bar.bad ? t("{time} with an alert", { time: hours(bar.bad) }) : "") : bar.off ? t("{time} off duty, {percent} of the time", { time: hours(bar.off), percent }) : "";
+      const said = !bar.known ? t("{name}: no history", { name }) : told ? `${name}: ${told}` : must ? t("{name}: no alerts", { name }) : t("{name}: never off duty", { name });
+      // From when this one is known, when the others are known from before that.
+      const notes = [told, !bar.known ? t("No history") : bar.from > columns[0][0] && bar.from > tl.since ? t("Known from {date}", { date: full(bar.from) }) : ""].filter(Boolean);
+      return `<span class="who"><button type="button" data-do="device" data-id="${esc(d.id)}">${esc(must ? t("{name} (must stay on)", { name }) : name)}</button>${notes.map((note) => `<small>${esc(note)}</small>`).join("")}</span>
+        <div class="lane week long" role="img" aria-label="${esc(said)}" title="${esc(said)}"><svg viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true">${paths.map((path, kind) => (path ? `<path class="k${kind}" d="${path}"/>` : "")).join("")}</svg>${lines}</div>`;
+    };
+    const key = (kind, label) => `<span><i class="${kind}"></i>${esc(label)}</span>`;
+    const notes = [
+      year ? t("Each bar is a week, from Monday to Sunday.") : t("Each bar is a day."),
+      tl.since > columns[0][0] ? t("Off Duty has counted this itself since {date}. What was before that is not known.", { date: full(tl.since) }) : "",
+    ].filter(Boolean);
+    const lanes = `<div class="tl"><div class="lanes"><span></span><span class="ax" aria-hidden="true">${axis}</span>${shown.map(row).join("")}</div></div>
+      <div class="tlkey">${key("k1", lower(t("On duty")))}${key("k2", lower(t("Off duty")))}${key("k3", t("fault"))}${key("k0", t("not known"))}</div>${notes.map((note) => `<p class="tlnote">${esc(note)}</p>`).join("")}`;
+    return { lanes, sub: t("{start} to {end}", { start: full(columns[0][0]), end: full(tl.today) }) };
   }
 
   /** The bars of these devices, with the days above them and what the colours mean below. `alone`: on the page of the device, which says its name and its rule already. */
@@ -3078,7 +3189,7 @@ class OffDutyPanel extends HTMLElement {
     this.shadowRoot.querySelector(".scroll").scrollTop = 0;
     this._loadComing();
     if (tab === "log") this._loadLog();
-    if (tab === "timeline") this._loadTimeline();
+    if (tab === "timeline") this._loadBars();
     if (tab === "settings") {
       this._loadUsers();
       this._mapAgain();
@@ -6064,7 +6175,8 @@ class OffDutyPanel extends HTMLElement {
     this._freshTemplates();
     if (this._data && Date.now() >= this._comingDue) this._loadComing();
     // A page that stays open gets its bars again every 5 minutes.
-    if (this._tlAt && Date.now() - this._tlAt > 300000 && (this._pageShown() || (this._tab === "timeline" && !this._dialog.open))) this._loadTimeline();
+    if (this._tlAt && Date.now() - this._tlAt > 300000 && (this._pageShown() || (this._tab === "timeline" && !this._far() && !this._dialog.open))) this._loadTimeline();
+    if (this._tab === "timeline" && this._far() && !this._dialog.open && Date.now() - (this._long[this._reach]?.at || Date.now()) > 300000) this._loadLong();
     const roots = this._pageShown() ? [this._main, this._dialog] : [this._main];
     const all = (which) => roots.flatMap((root) => [...root.querySelectorAll(which)]);
     for (const el of all("[data-until]")) el.textContent = this._countdown(el.dataset.until);
@@ -9565,17 +9677,28 @@ class OffDutyPanel extends HTMLElement {
           // Only the log failed: the updates still come.
           this._render();
           if (this._tab === "log") this._loadLog();
-          if (this._tab === "timeline") this._loadTimeline();
+          if (this._tab === "timeline") this._loadBars();
           return;
         }
         clearInterval(this._timer);
         this._start();
         return;
       case "timeline-retry":
-        this._tlError = "";
+        if (this._pageShown() || !this._far()) {
+          this._tlError = "";
+          this._loadTimeline();
+        } else {
+          this._longError = "";
+          this._loadLong();
+        }
         this._render();
         this._pageDraw();
-        this._loadTimeline();
+        return;
+      case "reach":
+        this._reach = id;
+        this._longError = "";
+        this._render();
+        this._loadBars();
         return;
       case "find-state":
         this._findBy("state", id || "");

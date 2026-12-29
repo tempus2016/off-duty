@@ -1866,5 +1866,14 @@
   "It has the people of today. Add new ones yourself.": "其中是目前的人员。新的人员请自行添加。",
   "Copied": "已复制",
   "Your browser did not let Off Duty copy. The text is selected: copy it yourself.": "您的浏览器不允许 Off Duty 复制。文本已选中：请自行复制。",
-  "The rule as an automation, to read and to take further.": "把规则写成自动化，供您阅读和继续修改。"
+  "The rule as an automation, to read and to take further.": "把规则写成自动化，供您阅读和继续修改。",
+  "A year": "一年",
+  "The last 30 days": "最近 30 天",
+  "The last 12 months": "最近 12 个月",
+  "How far back": "回溯多久",
+  "{time} off duty, {percent} of the time": "休息 {time}，占 {percent} 的时间",
+  "{time} with an alert": "警报 {time}",
+  "Each bar is a week, from Monday to Sunday.": "每根柱子代表周一到周日的一周。",
+  "Each bar is a day.": "每根柱子代表一天。",
+  "Off Duty has counted this itself since {date}. What was before that is not known.": "Off Duty 自 {date} 起自行统计。此前的情况未知。"
 }
