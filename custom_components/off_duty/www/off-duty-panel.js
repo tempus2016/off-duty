@@ -1317,7 +1317,7 @@ header { background: var(--app-header-background-color, var(--card-background-co
 .pct { flex: none; margin-inline: 4px 12px; text-align: end; font-variant-numeric: tabular-nums; } .row .pct small { color: var(--muted); white-space: nowrap; }
 .days { display: flex; gap: 2px; max-width: 208px; margin-top: 4px; } .days i { flex: 1 1 5px; height: 14px; border-radius: 1px; background: var(--good); } .days i.b { background: var(--bad); } .days i.n { background: var(--line); }
 .row > .btn.soft { max-width: 42%; margin-inline-end: 12px; padding-block: 6px; color: var(--accent); white-space: normal; }
-.row.bad .ico { background: var(--bad); color: #fff; } .bad small, small.bad { color: var(--badtext); }
+.row.bad .ico { background: var(--bad); color: #fff; } .bad small, small.bad, .wakes small.bad { color: var(--badtext); }
 /* The menu of a row, see _pinMenu: dots in place of the icon under the mouse, and a button in Pinned. */
 .dots { display: none; } .pins > .menu { flex: none; margin: 0; color: var(--muted); }
 /* With one button more, the buttons go below the text as soon as that gets narrow. */
