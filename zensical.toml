@@ -30,6 +30,7 @@ nav = [
     { "Dashboard card" = "dashboard-card.md" },
     { "Actions and events" = "actions-and-events.md" },
     { "Automation examples" = "automation-examples.md" },
+    { "Zigbee, ESPHome and Frigate" = "zigbee-esphome-frigate.md" },
     { "Blueprints" = "blueprints.md" },
     { "Voice" = "voice.md" },
     { "For developers" = "for-developers.md" },

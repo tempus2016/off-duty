@@ -172,7 +172,7 @@ Off Duty never unloads these integrations, because other things depend on them:
 
 `backup`, `cloud`, `deconz`, `hassio`, `homeassistant`, `hue`, `matter`, `mqtt`, `otbr`, `recorder`, `sun`, `thread`, `zha`, `zwave_js`, and Off Duty itself.
 
-Zigbee2MQTT devices come in through `mqtt`, so they are marked only.
+Zigbee2MQTT devices come in through `mqtt`, so they are marked only. Zigbee2MQTT itself goes on looking for such a device for a while: see [how to make it stop](zigbee-esphome-frigate.md#zigbee2mqtt).
 
 ## When something is unavailable
 
