@@ -2627,5 +2627,12 @@
   "That address has a user name or a password in it. Off Duty does not send those.": "В этом адресе есть имя пользователя или пароль. Off Duty их не отправляет.",
   "An address can have 500 characters at most.": "В адресе может быть не более 500 символов.",
   "There is no address to call.": "Нет адреса для обращений.",
-  "Calling…": "Обращение…"
+  "Calling…": "Обращение…",
+  "No values from about {start} to {end}, and none again since about {since}": "Нет значений примерно с {start} по {end}, и снова нет примерно с {since}",
+  "Off duty from about {start} to {end}, and again since about {since}": "В покое примерно с {start} по {end}, и снова примерно с {since}",
+  "Off duty until about {last}, and from about {start} to {end} a year later": "В покое примерно до {last}, а через год примерно с {start} по {end}",
+  "a rule with dates?": "правило с датами?",
+  "These are the days on which Home Assistant got no value from its sensors. A fault looks the same, so check the dates": "В эти дни Home Assistant не получал значений от его датчиков. Неисправность выглядит так же, поэтому проверьте даты",
+  "The rule below is changed: with it, the device goes off duty on those dates by itself. Nothing is saved until you press Save.": "Правило ниже изменено: с ним устройство само уходит в покой в эти даты. Ничего не сохраняется, пока вы не нажмёте «Сохранить».",
+  "No values": "Нет значений"
 }

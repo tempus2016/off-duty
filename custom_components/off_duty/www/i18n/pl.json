@@ -2627,5 +2627,12 @@
   "That address has a user name or a password in it. Off Duty does not send those.": "W tym adresie jest nazwa użytkownika lub hasło. Off Duty ich nie wysyła.",
   "An address can have 500 characters at most.": "Adres może mieć najwyżej 500 znaków.",
   "There is no address to call.": "Nie ma adresu do wywołania.",
-  "Calling…": "Wywoływanie…"
+  "Calling…": "Wywoływanie…",
+  "No values from about {start} to {end}, and none again since about {since}": "Brak wartości mniej więcej od {start} do {end} i znów brak mniej więcej od {since}",
+  "Off duty from about {start} to {end}, and again since about {since}": "W spoczynku mniej więcej od {start} do {end} i znów mniej więcej od {since}",
+  "Off duty until about {last}, and from about {start} to {end} a year later": "W spoczynku mniej więcej do {last}, a rok później mniej więcej od {start} do {end}",
+  "a rule with dates?": "reguła z datami?",
+  "These are the days on which Home Assistant got no value from its sensors. A fault looks the same, so check the dates": "W te dni Home Assistant nie dostał żadnej wartości z jego czujników. Usterka wygląda tak samo, więc sprawdź daty",
+  "The rule below is changed: with it, the device goes off duty on those dates by itself. Nothing is saved until you press Save.": "Reguła poniżej jest zmieniona: z nią urządzenie samo przechodzi w spoczynek w te dni. Nic nie zostanie zapisane, dopóki nie naciśniesz Zapisz.",
+  "No values": "Brak wartości"
 }

@@ -3058,19 +3058,22 @@ async def ws_suggestions_scan(
         vol.Required("type"): "off_duty/suggestions/ignore",
         vol.Required(ATTR_DEVICE_ID): str,
         # Of a device with a rule: "rule" for a better one (better_rule.py), nothing for its boot delay.
+        # "season" for a rule with dates (seasonal.py).
         # Of any device: "log" for the lines its integration writes (noisy.py).
-        vol.Optional("about"): vol.In(["rule", "log"]),
+        vol.Optional("about"): vol.In(["rule", "season", "log"]),
     }
 )
 @callback
 def ws_suggestions_ignore(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Never suggest this device again. For a device with a rule: not the boot delay that is suggested for it now.
 
-    With `about`: only not the better rule, or not the lines its integration writes to the log.
+    With `about`: only not the better rule, not the one with dates, or not the lines its integration writes to the log.
     """
     if manager := _require_manager(hass, connection, msg):
         if msg.get("about") == "log":
             manager.noisy.async_ignore(msg[ATTR_DEVICE_ID])
+        elif msg.get("about") == "season":
+            manager.ignore_season(msg[ATTR_DEVICE_ID])
         elif msg.get("about"):
             manager.ignore_better(msg[ATTR_DEVICE_ID])
         elif msg[ATTR_DEVICE_ID] in manager.devices:

@@ -2381,5 +2381,12 @@
   "That address has a user name or a password in it. Off Duty does not send those.": "Der er et brugernavn eller en adgangskode i adressen. Dem sender Off Duty ikke.",
   "An address can have 500 characters at most.": "En adresse kan højst have 500 tegn.",
   "There is no address to call.": "Der er ingen adresse at kalde.",
-  "Calling…": "Kalder…"
+  "Calling…": "Kalder…",
+  "No values from about {start} to {end}, and none again since about {since}": "Ingen værdier fra omkring {start} til {end}, og igen ingen siden omkring {since}",
+  "Off duty from about {start} to {end}, and again since about {since}": "I hvile fra omkring {start} til {end}, og igen siden omkring {since}",
+  "Off duty until about {last}, and from about {start} to {end} a year later": "I hvile indtil omkring {last}, og et år senere fra omkring {start} til {end}",
+  "a rule with dates?": "en regel med datoer?",
+  "These are the days on which Home Assistant got no value from its sensors. A fault looks the same, so check the dates": "På disse dage fik Home Assistant ingen værdi fra dens sensorer. En fejl ser ens ud, så tjek datoerne",
+  "The rule below is changed: with it, the device goes off duty on those dates by itself. Nothing is saved until you press Save.": "Reglen nedenfor er ændret: med den går enheden selv i hvile på de datoer. Intet gemmes, før du trykker på Gem.",
+  "No values": "Ingen værdier"
 }

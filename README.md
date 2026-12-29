@@ -356,6 +356,8 @@ in the panel. A device whose integration cannot connect right now is listed the 
   only at the weekend. It is always a suggestion, so a fault that comes back every day is not hidden.
 - **A device that follows the sun**, such as an inverter that is offline every night. Off Duty suggests the rule
   *While the sun is down*, with the minutes before or after that fit.
+- **A device that is away for a season every year**, such as a pool pump in winter. When it went again within three
+  weeks of the same day as last year, Off Duty suggests a rule with those dates. One year is never enough.
 - **Something else that is off at the same times**: another device you watch, a second integration of the same
   TV, a receiver, a schedule, or your router's tracker of the device.
 - **A device that goes offline now and then**, on at least 3 different days. When it answers a ping while it is on,

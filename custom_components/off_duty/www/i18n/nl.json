@@ -2381,5 +2381,12 @@
   "That address has a user name or a password in it. Off Duty does not send those.": "In dat adres staat een gebruikersnaam of een wachtwoord. Off Duty verstuurt die niet.",
   "An address can have 500 characters at most.": "Een adres kan hoogstens 500 tekens hebben.",
   "There is no address to call.": "Er is geen adres om aan te roepen.",
-  "Calling…": "Aanroepen…"
+  "Calling…": "Aanroepen…",
+  "No values from about {start} to {end}, and none again since about {since}": "Geen waarden van ongeveer {start} tot {end}, en weer geen sinds ongeveer {since}",
+  "Off duty from about {start} to {end}, and again since about {since}": "In rust van ongeveer {start} tot {end}, en weer sinds ongeveer {since}",
+  "Off duty until about {last}, and from about {start} to {end} a year later": "In rust tot ongeveer {last}, en een jaar later van ongeveer {start} tot {end}",
+  "a rule with dates?": "een regel met datums?",
+  "These are the days on which Home Assistant got no value from its sensors. A fault looks the same, so check the dates": "Op deze dagen kreeg Home Assistant geen waarde van de sensoren. Een storing ziet er hetzelfde uit, dus controleer de datums",
+  "The rule below is changed: with it, the device goes off duty on those dates by itself. Nothing is saved until you press Save.": "De regel hieronder is aangepast: daarmee gaat het apparaat op die datums vanzelf in rust. Er wordt niets opgeslagen tot je op Opslaan drukt.",
+  "No values": "Geen waarden"
 }

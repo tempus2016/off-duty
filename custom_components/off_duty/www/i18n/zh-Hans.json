@@ -2267,5 +2267,12 @@
   "That address has a user name or a password in it. Off Duty does not send those.": "该地址包含用户名或密码。Off Duty 不会发送这些内容。",
   "An address can have 500 characters at most.": "地址最多 500 个字符。",
   "There is no address to call.": "没有要调用的地址。",
-  "Calling…": "正在调用…"
+  "Calling…": "正在调用…",
+  "No values from about {start} to {end}, and none again since about {since}": "约 {start} 至 {end} 没有数值，约 {since} 起又没有数值",
+  "Off duty from about {start} to {end}, and again since about {since}": "约 {start} 至 {end} 休息中，约 {since} 起再次休息",
+  "Off duty until about {last}, and from about {start} to {end} a year later": "休息至约 {last}，一年后约 {start} 至 {end} 再次休息",
+  "a rule with dates?": "用日期规则？",
+  "These are the days on which Home Assistant got no value from its sensors. A fault looks the same, so check the dates": "这些天 Home Assistant 没有从它的传感器收到任何数值。故障看起来也一样，请核对日期",
+  "The rule below is changed: with it, the device goes off duty on those dates by itself. Nothing is saved until you press Save.": "下方的规则已更改：按此规则，设备会在这些日期自动休息。按下“保存”之前不会保存任何内容。",
+  "No values": "没有数值"
 }

@@ -549,7 +549,7 @@ Under the name is what it comes to, such as *213 h off duty, 31% of the time*. T
 - Time in which Home Assistant was off or starting, or in which Off Duty did not run, is not known.
 - The count is written once an hour, when Home Assistant stops and before a backup. After a power cut up to an hour is missing.
 - A day is a day where Home Assistant is. The day on which the clock changes has 23 or 25 hours, and a full column is that many hours.
-- At most 400 days are kept for each device, in the file `.storage/off_duty.daily`. With 200 devices that is about 1 MB.
+- At most 460 days are kept for each device, in the file `.storage/off_duty.daily`. With 200 devices that is a little over 1 MB.
 - The days belong to the device and not to its rule. When you delete the rule they are not shown any more, and when the device gets a rule again they are back, with the time in between not known. They go when they are too old, a month after the device was removed from Home Assistant, or when you remove Off Duty.
 
 An alert is counted from the moment it was raised, as in the bars of 7 days. The [uptime figures](must-stay-on.md#uptime) count from the first second.

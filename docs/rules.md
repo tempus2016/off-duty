@@ -185,6 +185,8 @@ A calendar tells the days ahead, a Workday sensor only tells today. Days that no
 
 Both days are included. A range can run over the new year: 1 November to 31 March.
 
+When a device was away for the same season last year, Off Duty can [suggest the dates](suggestions.md#away-for-a-season-every-year).
+
 ## While the sun is down
 
 Off duty while `sun.sun` is `below_horizon`: from sunset to sunrise. An inverter often goes to sleep some time after sunset and starts some time after sunrise, so you can move both ends, or use the height of the sun instead.

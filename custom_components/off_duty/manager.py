@@ -65,6 +65,7 @@ from . import (
     unused,
     wake_lan,
 )
+from . import seasonal as seasons
 from .access import PRIVATE, admins_control, readers
 from .alerts import (
     ASKED_CHARGED,
@@ -207,6 +208,7 @@ from .const import (
     RULE_FOLLOWS,
     RULE_GONE,
     RULE_IDLE,
+    RULE_MANUAL,
     RULE_MUST_STAY_ON,
     RULE_NO_ANSWER,
     RULE_NUMBER,
@@ -1230,6 +1232,8 @@ class OffDutyManager:
         self.pings = Pings(hass, entry, self._calendar_changed, self._save)
         self.templates = Templates(hass, self._calendar_changed)
         self.scanner = SuggestionScanner(hass, self, self._suggestions_changed)
+        # What was found about the seasons of a device, and for which day. See _season.
+        self._habits: dict[str, tuple[Any, dict[str, Any] | None]] = {}
         # The integrations that cannot connect right now, for devices without a rule. See failing.py.
         self.failing = FailingEntries(hass, self, self._suggestions_changed)
         # The devices that are new in Home Assistant, to ask about once. See new_devices.py.
@@ -6086,6 +6090,9 @@ class OffDutyManager:
             "unused": self._unused(state, dt_util.utcnow()),
             # People wake it again and again at the same hour: a rule that fits better, and when. For administrators.
             "better": self._better(state, dt_util.utcnow()),
+            # Somebody sets it off duty for the same season every year: a rule with dates, and which seasons those were.
+            # For administrators. See seasonal.py.
+            "season": self._season(state, dt_util.utcnow()),
             # Off duty for half a year without a break: does anybody still have it? None for every other device.
             "forgotten": self._forgotten(state, dt_util.utcnow()),
             # Comes back from a season within days, and something needs a look first: when, and what. For administrators.
@@ -6213,6 +6220,46 @@ class OffDutyManager:
     def forget_better_ignored(self) -> None:
         for state in self.devices.values():
             state.wakes.ignored = False
+
+    def _season(self, state: DeviceState, now: datetime, ignored: bool = False) -> dict[str, Any] | None:
+        """A rule with dates for a device somebody sets off duty for the same season every year. See seasonal.py.
+
+        With `ignored`: also when somebody did not want to hear of it.
+        """
+        if not self.scanner.enabled or state.must_stay_on or state.on_trial or state.health:
+            return None
+        if (state.device_id in self.scanner.ignored_seasons) != ignored or not seasons.fits(state.rule):
+            return None
+        override = self.overrides.get(state.device_id)
+        if (override is None) == state.off_duty:
+            # Its rule has it off duty, or a mode or a planned time. Or it was woken while it is set off duty.
+            return None
+        if override and (override.get("holiday") or loans.loan(override)):
+            return None
+        if override is None and state.rule.get(CONF_RULE) != RULE_MANUAL:
+            return None
+        today = dt_util.as_local(now).date().toordinal()
+        key = today, override is None
+        if (known := self._habits.get(state.device_id)) is None or known[0] != key:
+            found = seasons.habit(seasons.counted(self.daily.days(state.device_id)), today, back=override is None)
+            zone = dt_util.get_default_time_zone()
+            known = key, found and seasons.with_chart(found, now.timestamp(), zone)
+            self._habits[state.device_id] = known
+        found = known[1]
+        return found and {**found, "rule": seasons.with_dates(state.rule, found["start"], found["end"])}
+
+    @property
+    def season_ignored(self) -> int:
+        """How many devices would be offered a rule with dates, had somebody not ignored that."""
+        now = dt_util.utcnow()
+        return sum(1 for s in self.devices.values() if self._season(s, now, ignored=True))
+
+    def ignore_season(self, device_id: str) -> None:
+        """Do not offer a rule with dates for this device again."""
+        state = self.devices.get(device_id)
+        if state and self._season(state, dt_util.utcnow()):
+            self.scanner.ignored_seasons.add(device_id)
+            self._suggestions_changed()
 
     def _boot(self, state: DeviceState) -> dict[str, Any] | None:
         """What the last starts of a device say about its boot delay. See boot.py.

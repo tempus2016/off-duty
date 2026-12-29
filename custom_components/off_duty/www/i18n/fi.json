@@ -2381,5 +2381,12 @@
   "That address has a user name or a password in it. Off Duty does not send those.": "Osoitteessa on käyttäjänimi tai salasana. Off Duty ei lähetä niitä.",
   "An address can have 500 characters at most.": "Osoitteessa voi olla enintään 500 merkkiä.",
   "There is no address to call.": "Kutsuttavaa osoitetta ei ole.",
-  "Calling…": "Kutsutaan…"
+  "Calling…": "Kutsutaan…",
+  "No values from about {start} to {end}, and none again since about {since}": "Ei arvoja noin {start} – {end}, eikä taas noin {since} alkaen",
+  "Off duty from about {start} to {end}, and again since about {since}": "Levossa noin {start} – {end}, ja taas noin {since} alkaen",
+  "Off duty until about {last}, and from about {start} to {end} a year later": "Levossa noin {last} asti, ja vuotta myöhemmin noin {start} – {end}",
+  "a rule with dates?": "sääntö päivämäärillä?",
+  "These are the days on which Home Assistant got no value from its sensors. A fault looks the same, so check the dates": "Näinä päivinä Home Assistant ei saanut arvoja laitteen antureilta. Vika näyttää samalta, joten tarkista päivämäärät",
+  "The rule below is changed: with it, the device goes off duty on those dates by itself. Nothing is saved until you press Save.": "Alla olevaa sääntöä on muutettu: sen kanssa laite siirtyy lepoon itsestään noina päivinä. Mitään ei tallenneta, ennen kuin painat Tallenna.",
+  "No values": "Ei arvoja"
 }

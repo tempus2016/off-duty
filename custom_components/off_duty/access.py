@@ -525,6 +525,7 @@ def _device(device: dict[str, Any]) -> dict[str, Any]:
         "forgotten": None,
         # When people wake it is for administrators, and so is another rule.
         "better": None,
+        "season": None,
         # What needs a look before it is back is for who can do something about it.
         "season_start": None,
         "sign_in": False,

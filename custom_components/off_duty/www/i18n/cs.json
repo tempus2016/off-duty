@@ -2624,5 +2624,12 @@
   "That address has a user name or a password in it. Off Duty does not send those.": "Adresa obsahuje uživatelské jméno nebo heslo. Off Duty je neposílá.",
   "An address can have 500 characters at most.": "Adresa může mít nejvýše 500 znaků.",
   "There is no address to call.": "Není zadána žádná adresa k volání.",
-  "Calling…": "Volá se…"
+  "Calling…": "Volá se…",
+  "No values from about {start} to {end}, and none again since about {since}": "Žádné hodnoty přibližně od {start} do {end} a znovu žádné přibližně od {since}",
+  "Off duty from about {start} to {end}, and again since about {since}": "V klidu přibližně od {start} do {end} a znovu přibližně od {since}",
+  "Off duty until about {last}, and from about {start} to {end} a year later": "V klidu přibližně do {last} a o rok později přibližně od {start} do {end}",
+  "a rule with dates?": "pravidlo s daty?",
+  "These are the days on which Home Assistant got no value from its sensors. A fault looks the same, so check the dates": "V těchto dnech Home Assistant nedostal z jeho senzorů žádnou hodnotu. Závada vypadá stejně, proto data zkontrolujte",
+  "The rule below is changed: with it, the device goes off duty on those dates by itself. Nothing is saved until you press Save.": "Pravidlo níže je změněné: s ním zařízení v těchto dnech přejde do klidu samo. Nic se neuloží, dokud nestisknete Uložit.",
+  "No values": "Žádné hodnoty"
 }

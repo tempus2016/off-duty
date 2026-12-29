@@ -318,7 +318,7 @@ async def test_a_big_house_fits(hass: HomeAssistant, clock: FrozenDateTimeFactor
     """200 devices that go off duty every night, for as long as is kept."""
     numbers = [number for at in range(KEEP_DAYS) for number in (DAY, 28800 + at, 0)]
     counted = await _with(hass, **{f"{at:032x}": Totals(FIRST, numbers) for at in range(200)})
-    assert len(str(counted._data())) < 1_100_000
+    assert len(str(counted._data())) < 1_200_000
 
 
 # ---------------------------------------------------------------- with Off Duty
