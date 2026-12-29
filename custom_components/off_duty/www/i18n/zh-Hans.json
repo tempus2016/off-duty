@@ -1980,5 +1980,12 @@
   "No update is waiting": "没有可用更新",
   "Its integration did not start": "其集成未启动",
   "The device did not say whether there is an update": "设备没有说明是否有更新",
-  "The days for its login": "保持登录的天数"
+  "The days for its login": "保持登录的天数",
+  "Holds another card, and dims or hides it while its device is off duty.": "包含另一张卡片，并在其设备休息时将其变暗或隐藏。",
+  "Dim or hide a card": "变暗或隐藏卡片",
+  "While it is off duty": "休息期间",
+  "Dim the card and say why": "将卡片变暗并说明原因",
+  "Hide the card": "隐藏卡片",
+  "Only say why": "仅说明原因",
+  "Leave it empty for the device of the card's entity.": "留空则使用卡片实体所属的设备。"
 }

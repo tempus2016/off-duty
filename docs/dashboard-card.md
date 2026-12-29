@@ -1,10 +1,11 @@
 # Dashboard cards
 
-Three cards for any dashboard:
+Four cards for any dashboard:
 
 - **Off Duty**: the devices that are off duty, a button to wake each one, and the holiday switch. Most of this page is about this one.
 - **[Off Duty (must stay on)](#must-stay-on)**: the devices that must stay on, with their uptime, battery and outages.
 - **[Off Duty (Timeline)](#timeline)**: when each device was off duty, as the bars of the panel's Timeline.
+- **[Off Duty (Dim or hide a card)](#wrap)**: holds any other card, and dims or hides it while its device is off duty.
 
 ![The Off Duty card: two devices off on purpose, each with a Wake button, a freezer that must stay on and is off, a fan that is waking up, and the holiday switch](images/card.png)
 
@@ -151,9 +152,54 @@ In the form, *What the colours mean* shows as off here too when it was never set
 
 **How fresh it is.** A dashboard can stay open all day, so the card asks for new bars every half hour, which is a pixel or two of a week. When a device goes off duty or comes back, it asks sooner, at most once a minute. It does not ask while nobody can see it: on another tab, or further down the page. Several of these cards on one page share one answer.
 
+## Dim or hide any other card { #wrap }
+
+While a device is off duty, its own cards say *Unavailable*. This card holds one of them, and dims or hides it for that time. Search for **Off Duty (Dim or hide a card)** in the card picker and choose the card that goes in it, or put it around a card you have in YAML:
+
+```yaml
+type: custom:off-duty-wrap
+when_off: dim
+card:
+  type: media-control
+  entity: media_player.living_room_tv
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `card` | needed | The card in it. Any card, also a custom one or a stack |
+| `when_off` | `dim` | `dim` makes the card faint, `hide` leaves nothing of it, and `show` leaves it as it is. With `dim` and `show` a line says why the device is off duty and since when |
+| `device` | the one of the card | The `binary_sensor.off_duty_…` entity of the device, or a device id. Leave it out when the card has an `entity` of the device |
+
+Without `device` it goes by the `entity` of the card in it. A card for several entities, such as an entities card or a stack, has none, so say which device it is:
+
+```yaml
+type: custom:off-duty-wrap
+device: binary_sensor.off_duty_living_room_tv
+when_off: hide
+card:
+  type: entities
+  entities:
+    - media_player.living_room_tv
+    - sensor.living_room_tv_source
+```
+
+A dimmed card can still be used. A hidden one leaves no gap, also in a stack or in a sections view. A device that [follows the rule of another one](rules.md#include-all-devices-of-an-integration) goes by that one.
+
+**The card is shown as it is** whenever it is not certain that the device is off duty:
+
+- Off Duty is not running, or it does not watch the device. While Off Duty starts again, which it does for a moment after every change of a rule, a hidden card can be seen for that moment.
+- The device did not come back when its rule ended. That is a problem, and it should be seen.
+- The device [must stay on](must-stay-on.md). It is never off duty, so its card is never dimmed or hidden, also not while somebody works on it.
+
+While you edit the dashboard nothing is hidden: a card that would be is dimmed. A line under the card says so when Off Duty does not watch its device.
+
+In a sections view, give this card its size under **Layout**, as any other. Until you do, it has the size of the card in it, and grows a little for the line. With a number of rows you chose, the line is over the bottom of the card, and is cut off where it is too long. Conditions under **Visibility** belong on this card as well: Home Assistant does not look at those of a card in another card.
+
+It reads states only, so it works for everybody who can open the dashboard.
+
 ## Who can use it { #who-can-use-it }
 
-This is about the first two cards. [The card with the timeline](#timeline) is for administrators and for users who can look at the panel.
+This is about the first two cards. [The card with the timeline](#timeline) is for administrators and for users who can look at the panel, and [the one around another card](#wrap) is for everybody and changes nothing.
 
 The Off Duty panel is for administrators, and for the users an administrator lets [look at it](the-panel.md#who-sees-the-panel), who can change nothing there. The card is not: it works for **everybody who can open the dashboard**, also on a wall tablet that is logged in as an ordinary user. It only reads the states of Off Duty's entities, and presses the same [Wake button](entities.md#wake-button-and-switch) and [holiday switch](entities.md#the-holiday-switch) anybody could put on a dashboard.
 

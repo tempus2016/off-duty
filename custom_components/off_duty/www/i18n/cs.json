@@ -2292,5 +2292,12 @@
   "No update is waiting": "Žádná aktualizace nečeká",
   "Its integration did not start": "Jeho integrace se nespustila",
   "The device did not say whether there is an update": "Zařízení neřeklo, zda je k dispozici aktualizace",
-  "The days for its login": "Počet dní pro přihlášení"
+  "The days for its login": "Počet dní pro přihlášení",
+  "Holds another card, and dims or hides it while its device is off duty.": "Obsahuje jinou kartu a ztlumí ji nebo skryje, když je její zařízení v klidu.",
+  "Dim or hide a card": "Ztlumit nebo skrýt kartu",
+  "While it is off duty": "Když je v klidu",
+  "Dim the card and say why": "Ztlumit kartu a uvést důvod",
+  "Hide the card": "Skrýt kartu",
+  "Only say why": "Jen uvést důvod",
+  "Leave it empty for the device of the card's entity.": "Nechte prázdné, chcete-li zařízení, ke kterému patří entita karty."
 }

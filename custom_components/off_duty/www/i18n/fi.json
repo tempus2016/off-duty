@@ -2081,5 +2081,12 @@
   "No update is waiting": "Mikään päivitys ei odota",
   "Its integration did not start": "Sen integraatio ei käynnistynyt",
   "The device did not say whether there is an update": "Laite ei kertonut, onko päivitystä",
-  "The days for its login": "Kirjautumisen päivien määrä"
+  "The days for its login": "Kirjautumisen päivien määrä",
+  "Holds another card, and dims or hides it while its device is off duty.": "Sisältää toisen kortin ja himmentää tai piilottaa sen, kun sen laite on levossa.",
+  "Dim or hide a card": "Himmennä tai piilota kortti",
+  "While it is off duty": "Kun se on levossa",
+  "Dim the card and say why": "Himmennä kortti ja kerro syy",
+  "Hide the card": "Piilota kortti",
+  "Only say why": "Kerro vain syy",
+  "Leave it empty for the device of the card's entity.": "Jätä tyhjäksi, niin käytetään laitetta, johon kortin entiteetti kuuluu."
 }

@@ -1980,5 +1980,12 @@
   "No update is waiting": "アップデートはありません",
   "Its integration did not start": "統合が起動しませんでした",
   "The device did not say whether there is an update": "アップデートがあるかどうかをデバイスが知らせませんでした",
-  "The days for its login": "ログイン維持の日数"
+  "The days for its login": "ログイン維持の日数",
+  "Holds another card, and dims or hides it while its device is off duty.": "別のカードを入れて、そのデバイスが休止中の間は薄く表示するか隠します。",
+  "Dim or hide a card": "カードを薄く表示または隠す",
+  "While it is off duty": "休止中の間",
+  "Dim the card and say why": "カードを薄く表示して理由を示す",
+  "Hide the card": "カードを隠す",
+  "Only say why": "理由だけを示す",
+  "Leave it empty for the device of the card's entity.": "空欄にすると、カードのエンティティのデバイスを使います。"
 }

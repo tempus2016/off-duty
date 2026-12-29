@@ -2295,5 +2295,12 @@
   "No update is waiting": "Żadna aktualizacja nie czeka",
   "Its integration did not start": "Jego integracja nie uruchomiła się",
   "The device did not say whether there is an update": "Urządzenie nie podało, czy jest aktualizacja",
-  "The days for its login": "Liczba dni dla logowania"
+  "The days for its login": "Liczba dni dla logowania",
+  "Holds another card, and dims or hides it while its device is off duty.": "Zawiera inną kartę i przyciemnia ją lub ukrywa, gdy jej urządzenie jest w spoczynku.",
+  "Dim or hide a card": "Przyciemnij lub ukryj kartę",
+  "While it is off duty": "Gdy jest w spoczynku",
+  "Dim the card and say why": "Przyciemnij kartę i podaj powód",
+  "Hide the card": "Ukryj kartę",
+  "Only say why": "Tylko podaj powód",
+  "Leave it empty for the device of the card's entity.": "Zostaw puste, aby użyć urządzenia, do którego należy encja karty."
 }

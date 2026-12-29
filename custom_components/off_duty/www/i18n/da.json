@@ -2081,5 +2081,12 @@
   "No update is waiting": "Ingen opdatering venter",
   "Its integration did not start": "Dens integration startede ikke",
   "The device did not say whether there is an update": "Enheden sagde ikke, om der er en opdatering",
-  "The days for its login": "Antallet af dage for dens login"
+  "The days for its login": "Antallet af dage for dens login",
+  "Holds another card, and dims or hides it while its device is off duty.": "Indeholder et andet kort og dæmper eller skjuler det, mens dets enhed er i hvile.",
+  "Dim or hide a card": "Dæmp eller skjul et kort",
+  "While it is off duty": "Mens den er i hvile",
+  "Dim the card and say why": "Dæmp kortet, og vis hvorfor",
+  "Hide the card": "Skjul kortet",
+  "Only say why": "Vis kun hvorfor",
+  "Leave it empty for the device of the card's entity.": "Lad feltet stå tomt for at bruge enheden for kortets entitet."
 }

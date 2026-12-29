@@ -2295,5 +2295,12 @@
   "No update is waiting": "Оновлень немає",
   "Its integration did not start": "Його інтеграція не запустилася",
   "The device did not say whether there is an update": "Пристрій не повідомив, чи є оновлення",
-  "The days for its login": "Кількість днів для входу"
+  "The days for its login": "Кількість днів для входу",
+  "Holds another card, and dims or hides it while its device is off duty.": "Містить іншу картку та приглушує або приховує її, поки її пристрій у спокої.",
+  "Dim or hide a card": "Приглушити або приховати картку",
+  "While it is off duty": "Поки він у спокої",
+  "Dim the card and say why": "Приглушити картку та вказати причину",
+  "Hide the card": "Приховати картку",
+  "Only say why": "Лише вказати причину",
+  "Leave it empty for the device of the card's entity.": "Залиште порожнім, щоб узяти пристрій сутності картки."
 }

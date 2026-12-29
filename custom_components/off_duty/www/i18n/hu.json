@@ -2079,5 +2079,12 @@
   "No update is waiting": "Nem vár frissítés",
   "Its integration did not start": "Az integrációja nem indult el",
   "The device did not say whether there is an update": "Az eszköz nem mondta meg, van-e frissítés",
-  "The days for its login": "A bejelentkezés napjainak száma"
+  "The days for its login": "A bejelentkezés napjainak száma",
+  "Holds another card, and dims or hides it while its device is off duty.": "Egy másik kártyát tartalmaz, és elhalványítja vagy elrejti, amíg az eszköze pihenőben van.",
+  "Dim or hide a card": "Kártya elhalványítása vagy elrejtése",
+  "While it is off duty": "Amíg pihenőben van",
+  "Dim the card and say why": "A kártya elhalványítása és az ok megjelenítése",
+  "Hide the card": "A kártya elrejtése",
+  "Only say why": "Csak az ok megjelenítése",
+  "Leave it empty for the device of the card's entity.": "Hagyja üresen, ha a kártya entitásához tartozó eszközt szeretné."
 }

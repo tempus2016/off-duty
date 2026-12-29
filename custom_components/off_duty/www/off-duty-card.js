@@ -1,10 +1,11 @@
 /*
  * Off Duty dashboard cards. off-duty-card: the devices that are off duty, a button to wake each one, and the holiday
  * switch. off-duty-must-stay-on-card: the devices that must stay on, with their uptime, battery and outages.
- * off-duty-timeline-card: the bars of the panel's timeline.
+ * off-duty-timeline-card: the bars of the panel's timeline. off-duty-wrap: holds any other card, and dims or hides it
+ * while its device is off duty.
  * Plain web component, no build step. Home Assistant loads it on every page while Off Duty is set up.
  *
- * The first two read entity states only and call ordinary actions (button.press, switch.turn_on, switch.turn_off),
+ * All but the timeline read entity states only and call ordinary actions (button.press, switch.turn_on, switch.turn_off),
  * so they work for everybody who can see the dashboard, not only for administrators. The timeline is not in any
  * state: that card asks for it as the panel does, with a command for administrators and the users who may look,
  * and says so to everybody else. What draws it (off-duty-bars.js) is only loaded when there is such a card.
@@ -81,6 +82,13 @@ const PICKED = [
     preview: true,
     documentationURL: "https://tempus2016.github.io/off-duty/dashboard-card/#timeline",
   },
+  {
+    type: "off-duty-wrap",
+    name: "Off Duty (Dim or hide a card)",
+    description: N("Holds another card, and dims or hides it while its device is off duty."),
+    preview: true,
+    documentationURL: "https://tempus2016.github.io/off-duty/dashboard-card/#wrap",
+  },
 ];
 const DESCRIPTIONS = PICKED.map((card) => card.description);
 
@@ -109,6 +117,7 @@ const useLanguage = async (code) => {
   PICKED.forEach((card, index) => (card.description = t(DESCRIPTIONS[index])));
   PICKED[1].name = t("{name} (must stay on)", { name: "Off Duty" });
   PICKED[2].name = `Off Duty (${t("Timeline")})`;
+  PICKED[3].name = `Off Duty (${t("Dim or hide a card")})`;
   for (const card of cards) card._draw(true);
 };
 
@@ -207,11 +216,16 @@ const LABELS = {
   show_battery: N("Battery level"),
   span: N("How far back"),
   show_legend: N("What the colours mean"),
+  device: N("Device"),
+  when_off: N("While it is off duty"),
 };
 const SWITCHES = ["show_off_duty", "show_problems", "show_waking", "show_wake", "show_holiday"];
 // The same of the card for devices that must stay on.
 const FIGURES = ["show_uptime", "show_outages", "show_battery"];
 const GONE = new Set(["unavailable", "unknown"]);
+/** Whether a state is of the sensor that says a device is off duty. A device that must stay on has other ones. */
+const isOffDutySensor = (hass, { entity_id: id, attributes }) =>
+  id.startsWith("binary_sensor.") && hass.entities?.[id]?.platform === "off_duty" && Boolean(attributes.device_id) && !["must_stay_on", "maintenance"].includes(attributes.rule);
 // Off Duty reloads after every change of a rule, and its entities are unavailable for a moment then.
 const RELOAD_MS = 5000;
 
@@ -1113,11 +1127,275 @@ class TimelineCard extends OffDutyCard {
   }
 }
 
+/* What the wrapper does with its card while the device is off duty. */
+const WHEN_OFF = { dim: N("Dim the card and say why"), hide: N("Hide the card"), show: N("Only say why") };
+
+// What Home Assistant's own cards are made with, once a wrapper has asked for it.
+let helpers = null;
+let helpersLoad = null;
+
+// The card itself is in the slot. The text has the background of a card: a dashboard can have a picture behind it.
+const WRAP_STYLE = `
+:host { display: flex; position: relative; flex-direction: column; height: 100%; }
+:host([hidden]) { display: none; }
+::slotted(*) { flex: 1 1 auto; min-width: 0; min-height: 0; }
+:host([dimmed]) ::slotted(*) { opacity: .5; }
+/* In a sections view with the rows of the card: as high as it was, with the text under it. */
+:host([grown]) ::slotted(*) { flex: none; height: var(--off-duty-height); }
+p { flex: none; margin: 4px 0 0; padding: 4px 12px; border-radius: var(--ha-card-border-radius, 12px); background-color: var(--primary-background-color); background-image: linear-gradient(var(--ha-card-background, var(--card-background-color)), var(--ha-card-background, var(--card-background-color))); color: var(--primary-text-color); font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
+p[hidden] { display: none; }
+/* With a number of rows somebody chose there is no room under it. */
+:host([over]) p { position: absolute; inset-inline: 0; inset-block-end: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+`;
+
+/**
+ * Holds any other card, and dims or hides it while its device is off duty.
+ *
+ * It does for that card what Home Assistant's own hui-card does for this one: it makes it, gives it all it is given
+ * itself, makes it again when the card asks for that, and is hidden when the card hides itself. Whenever it is not
+ * known that the device is off duty, the card is shown as it is.
+ */
+class WrapCard extends OffDutyCard {
+  constructor() {
+    super();
+    this._given = {}; // what Home Assistant set on this card, for the one in it
+    this.shadowRoot.innerHTML = `<style>${WRAP_STYLE}</style><slot></slot><p hidden></p>`;
+  }
+
+  /** A tile for a device that is watched, or else for any entity. */
+  static getStubConfig(hass, unused = [], used = []) {
+    const watched = Object.values(hass?.states || {}).filter((state) => isOffDutySensor(hass, state)).map((state) => state.attributes.device_id);
+    const own = Object.values(hass?.entities || {}).find((entry) => watched.includes(entry.device_id) && !entry.hidden && !entry.entity_category);
+    const entity = own?.entity_id || unused[0] || used[0];
+    return { when_off: "dim", card: entity ? { type: "tile", entity } : {} };
+  }
+
+  /** The editor of its own, with Home Assistant's editor for the card in it. Without that one: the form below. */
+  static async getConfigElement() {
+    const from = new URL(import.meta.url);
+    const { createEditor } = await import(new URL(`off-duty-wrap-editor.js${from.search}`, from));
+    return createEditor({ t, form: WrapCard.getConfigForm(), isOffDutySensor });
+  }
+
+  static getConfigForm() {
+    return {
+      schema: [
+        { name: "device", selector: { entity: { filter: { integration: "off_duty", domain: "binary_sensor" } } } },
+        { name: "when_off", selector: { select: { mode: "dropdown", options: Object.entries(WHEN_OFF).map(([value, label]) => ({ value, label: t(label) })) } } },
+        { name: "card", required: true, selector: { object: {} } },
+      ],
+      // Nothing for the card: Home Assistant has a word for that.
+      computeLabel: (schema) => (LABELS[schema.name] ? t(LABELS[schema.name]) : undefined),
+      computeHelper: (schema) => (schema.name === "device" ? t("Leave it empty for the device of the card's entity.") : undefined),
+    };
+  }
+
+  setConfig(config) {
+    const { card, device, when_off: when } = config || {};
+    if (!card || typeof card !== "object" || Array.isArray(card)) throw new Error("No card configured");
+    if (device !== undefined && typeof device !== "string") throw new Error('"device" must be a text');
+    if (when !== undefined && !Object.hasOwn(WHEN_OFF, when)) throw new Error('"when_off" must be dim, hide or show');
+    const same = this._config.card && JSON.stringify(this._config.card) === JSON.stringify(card);
+    this._config = { ...config };
+    if (!same) this._make();
+    this._draw(true);
+  }
+
+  set hass(hass) {
+    super.hass = hass;
+    this._pass();
+  }
+
+  get hass() {
+    return this._hass;
+  }
+
+  /** A card that has to stay on the page while it is hidden says so to who holds it. */
+  get connectedWhileHidden() {
+    return this._inner?.connectedWhileHidden === true;
+  }
+
+  /* ------------------------------------------------------------------ the card in it */
+
+  _make() {
+    const { card } = this._config;
+    if (helpers) return this._put(helpers.createCardElement(card));
+    helpersLoad ??= window.loadCardHelpers();
+    this._making = helpersLoad.then((found) => {
+      helpers = found;
+      if (card !== this._config.card) return;
+      this._put(helpers.createCardElement(card));
+      // Its size is known only now.
+      this._tell("card-updated");
+    });
+  }
+
+  _put(inner) {
+    this._inner?.remove();
+    this._inner = inner;
+    const on = (name, done, options) =>
+      inner.addEventListener(name, (ev) => {
+        ev.stopPropagation();
+        if (this._inner === inner) done();
+      }, options);
+    on("card-visibility-changed", () => this._draw(true));
+    on("ll-upgrade", () => {
+      this._pass();
+      this._tell("card-updated");
+    }, { once: true });
+    on("ll-rebuild", () => {
+      this._make();
+      this._tell("card-updated");
+    }, { once: true });
+    this._pass();
+    // It may have failed at what it was given, and then there is another one.
+    if (this._inner !== inner) return;
+    this.append(inner);
+    this._draw(true);
+  }
+
+  /** Give the card what this one was given. One that fails at it is replaced with Home Assistant's error card. */
+  _pass(names = ["hass", ...Object.keys(this._given)]) {
+    const inner = this._inner;
+    if (!inner) return;
+    try {
+      for (const name of names) {
+        const value = name === "hass" ? this._hass : this._given[name];
+        if (value !== undefined) inner[name] = value;
+      }
+    } catch (err) {
+      console.error(this._config.card.type, err);
+      if (inner.localName !== "hui-error-card") this._put(helpers.createCardElement({ type: "error", message: err?.message }));
+    }
+  }
+
+  _tell(name) {
+    this.dispatchEvent(new Event(name, { bubbles: true, composed: true }));
+  }
+
+  async getCardSize() {
+    await this._making;
+    if (this._inner && !this._inner.getCardSize) await customElements.whenDefined(this._inner.localName);
+    return (await this._inner?.getCardSize?.()) ?? 1;
+  }
+
+  /** The size of the card in it, and what its own settings say about that. */
+  _grid() {
+    const inner = this._inner;
+    let options = inner?.getGridOptions?.();
+    if (!options && inner?.getLayoutOptions) {
+      // The older way, with 4 columns where there are 12 now.
+      options = {};
+      for (const [name, value] of Object.entries(inner.getLayoutOptions() || {})) {
+        if (value !== undefined) options[name.replace("grid_", "")] = name.endsWith("columns") && typeof value === "number" ? value * 3 : value;
+      }
+    }
+    return { ...options, ...this._config.card?.grid_options };
+  }
+
+  getGridOptions() {
+    return this._grown ? { ...this._grid(), rows: "auto" } : this._grid();
+  }
+
+  /* ------------------------------------------------------------------ whether its device is off duty */
+
+  /** Hidden ones too: they are not in a list here, somebody chose this one. */
+  _mine() {
+    if (this._mineFrom !== this._hass.entities) {
+      this._mineFrom = this._hass.entities;
+      this._ids = Object.values(this._mineFrom || {}).filter((entry) => entry.platform === "off_duty" && entry.entity_id.startsWith("binary_sensor.")).map((entry) => entry.entity_id);
+    }
+    return this._ids;
+  }
+
+  /** The state of the device's Off Duty sensor. Null when no sensor is about it, undefined when nobody can tell now. */
+  _sensor() {
+    const { device, card } = this._config;
+    // The entity of the card, or of the card in that one. A card for several has no `entity`, and no device by itself.
+    let held = card;
+    while (!device && held && typeof held.entity !== "string") held = held.card;
+    const asked = device || held?.entity;
+    const wanted = new Set([asked, !device && this._hass.entities?.[asked]?.device_id].filter(Boolean));
+    let follows = null;
+    let gone = true;
+    for (const id of this._mine()) {
+      const state = this._hass.states[id];
+      const { device_id: about, included_devices: with_it } = state?.attributes || {};
+      if (!about || GONE.has(state.state)) continue;
+      gone = false;
+      if (wanted.has(id) || wanted.has(about)) {
+        // One that must stay on is never off duty: when it is gone, that has to be seen.
+        if (isOffDutySensor(this._hass, state)) return state;
+        return undefined;
+      }
+      if (with_it?.some((other) => wanted.has(other))) follows = state;
+    }
+    return follows || (gone ? undefined : null);
+  }
+
+  _draw(always = false) {
+    if (!this._hass) return;
+    const state = this._sensor();
+    if (!always && state === this._was) return;
+    this._was = state;
+    const { when_off: when = "dim", grid_options: grid, layout_options: older } = this._config;
+    const editing = Boolean(this._given.preview || this._given.editMode);
+    const off = state?.state === "on" && !state.attributes.not_back;
+    // Not while the dashboard is edited: a card nobody sees cannot be changed.
+    const hide = Boolean(this._inner?.hidden) || (off && when === "hide" && !editing);
+    let text = "";
+    if (off && !hide) {
+      const { reason, since } = state.attributes;
+      const from = since && this._when(since);
+      text = [this._reason(reason) || t("Off duty"), from && t("since {when}", { when: from })].filter(Boolean).join(" · ");
+    } else if (state === null && editing) text = t("Off Duty does not watch this device.");
+
+    // Room for the text, in a sections view: a card with a number of rows gives them up for the height they have.
+    const { rows, min_rows: least = 0 } = this._grid();
+    const chosen = grid ? grid.rows : older?.grid_rows;
+    const fixed = this._given.layout === "grid" && typeof (chosen ?? rows) === "number";
+    const grown = Boolean(text) && fixed && chosen === undefined && !editing;
+    if (grown) this.style.setProperty("--off-duty-height", `calc(${Math.max(rows, least)} * (var(--ha-section-grid-row-height, 56px) + var(--ha-section-grid-row-gap, 8px)) - var(--ha-section-grid-row-gap, 8px))`);
+    this.toggleAttribute("dimmed", off && !hide && when !== "show");
+    this.toggleAttribute("grown", grown);
+    this.toggleAttribute("over", Boolean(text) && fixed && !grown);
+    const line = this.shadowRoot.querySelector("p");
+    line.textContent = text;
+    line.hidden = !text;
+
+    const other = grown !== Boolean(this._grown);
+    this._grown = grown;
+    if (hide !== this.hidden) {
+      this.hidden = hide;
+      // For the view, which gives a hidden card no room.
+      this._tell("card-visibility-changed");
+    }
+    if (other) this._tell("card-updated");
+  }
+}
+
+// What Home Assistant sets on a card besides `hass`: the card in the wrapper gets it too.
+for (const name of ["preview", "editMode", "layout", "isPanel"]) {
+  Object.defineProperty(WrapCard.prototype, name, {
+    configurable: true,
+    get() {
+      return this._given[name];
+    },
+    set(value) {
+      if (this._given[name] === value) return;
+      this._given[name] = value;
+      this._pass([name]);
+      this._draw(true);
+    },
+  });
+}
+
 // Home Assistant loads this file once. Somebody who also added it as a dashboard resource loads it twice.
 if (!customElements.get("off-duty-card")) {
   customElements.define("off-duty-card", OffDutyCard);
   customElements.define("off-duty-must-stay-on-card", MustStayOnCard);
   customElements.define("off-duty-timeline-card", TimelineCard);
+  customElements.define("off-duty-wrap", WrapCard);
   window.customCards = window.customCards || [];
   window.customCards.push(...PICKED);
 }

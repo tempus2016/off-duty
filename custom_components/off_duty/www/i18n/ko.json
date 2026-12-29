@@ -1980,5 +1980,12 @@
   "No update is waiting": "대기 중인 업데이트 없음",
   "Its integration did not start": "통합구성요소가 시작되지 않음",
   "The device did not say whether there is an update": "업데이트가 있는지 기기가 알려 주지 않음",
-  "The days for its login": "로그인 유지 일수"
+  "The days for its login": "로그인 유지 일수",
+  "Holds another card, and dims or hides it while its device is off duty.": "다른 카드를 담고, 그 기기가 휴식 중인 동안 흐리게 하거나 숨깁니다.",
+  "Dim or hide a card": "카드를 흐리게 하거나 숨기기",
+  "While it is off duty": "휴식 중인 동안",
+  "Dim the card and say why": "카드를 흐리게 하고 이유 표시",
+  "Hide the card": "카드 숨기기",
+  "Only say why": "이유만 표시",
+  "Leave it empty for the device of the card's entity.": "비워 두면 카드 엔티티의 기기를 사용합니다."
 }
