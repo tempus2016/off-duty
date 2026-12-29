@@ -97,6 +97,8 @@ from .const import (
     CONF_READERS,
     CONF_ROOM,
     CONF_RULE,
+    CONF_SAVED,
+    CONF_SAVED_CONDITIONS,
     CONF_SEASON_CHECK,
     CONF_SECOND,
     CONF_SHOW_REASON,
@@ -156,6 +158,7 @@ from .escalation import Step
 from .loans import loan
 from .manager import DeviceState, OffDutyManager, unloaded_entries
 from .modes import saved as saved_modes
+from .saved_conditions import saved as saved_conditions
 from .system_health import counts, last_error
 
 # How many lines of the log go in the download, each as a moment, a device id and a code.
@@ -343,6 +346,8 @@ def redacted_rule(rule: Any, alias: Aliases) -> Any:
             out[key] = [alias.id(item) for item in value[:MAX_START_AFTER]] if isinstance(value, list) else _plain(None)
         elif key == CONF_ATTRIBUTE:
             out[key] = alias.of("attribute", value)
+        elif key == CONF_SAVED:
+            out[key] = alias.of("saved", value)
         elif key == CONF_STATE:
             # Of an attribute not even a word every home has.
             out[key] = alias.of("state", value) if CONF_ATTRIBUTE in rule else _state(value, alias)
@@ -445,6 +450,16 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
             }
             for mode in saved_modes(options)
         ]
+    # The saved conditions: what each looks at, and never the name somebody gave it.
+    if CONF_SAVED_CONDITIONS in options:
+        out[CONF_SAVED_CONDITIONS] = [
+            {
+                "id": alias.of("saved", one["id"]),
+                "name": _text(one["name"]),
+                CONF_CONDITION: redacted_rule(one[CONF_CONDITION], alias),
+            }
+            for one in saved_conditions(options)
+        ]
     # How many users may look at the panel without being an administrator, never who.
     if CONF_READERS in options:
         chosen = options[CONF_READERS]
@@ -457,6 +472,7 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
         CONF_PUBLIC_FROM,
         CONF_INTERNET,
         CONF_MODES,
+        CONF_SAVED_CONDITIONS,
     }
     other = sorted(str(key) for key in options if key not in known and _WORD.fullmatch(str(key)))
     if other:

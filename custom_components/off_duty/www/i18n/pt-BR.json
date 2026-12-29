@@ -2253,5 +2253,46 @@
     "one": "Cerca de {gone} dos {lines} avisos e erros que a integração escreveu em {n} dias vieram enquanto ele estava em repouso ou indisponível",
     "other": "Cerca de {gone} dos {lines} avisos e erros que a integração escreveu em {n} dias vieram enquanto ele estava em repouso ou indisponível"
   },
-  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Ele fica desligado de propósito nesses momentos? Uma regra para esses horários acaba com os erros. Se deveria estar ligado, veja antes o log do Home Assistant: pode ser uma falha real."
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Ele fica desligado de propósito nesses momentos? Uma regra para esses horários acaba com os erros. Se deveria estar ligado, veja antes o log do Home Assistant: pode ser uma falha real.",
+  "A change counts for all of them, as if you changed each rule. To delete it, first choose another condition in these rules.": "Uma alteração vale para todas, como se você alterasse cada regra. Para excluí-la, escolha antes outra condição nessas regras.",
+  "A saved condition": "Uma condição salva",
+  "An empty room or an access point cannot be turned round or be an exception.": "Um cômodo vazio ou um ponto de acesso não pode ser invertido nem ser uma exceção.",
+  "Change it in Settings, for all its rules at once.": "Altere-a nas configurações, para todas as regras dela de uma vez.",
+  "Choose a saved condition.": "Escolha uma condição salva.",
+  "Comes with {n} saved conditions: {names}": {
+    "one": "Traz {n} condição salva: {names}",
+    "other": "Traz {n} condições salvas: {names}"
+  },
+  "Conditions for several rules": "Condições para várias regras",
+  "Delete": "Excluir",
+  "Give a condition a name, for example School holidays, and choose it in the editor of each rule. You then change it in one place.": "Dê um nome a uma condição, por exemplo Férias escolares, e escolha-a no editor de cada regra. Assim, você a altera em um só lugar.",
+  "It is used, so it was not deleted. Take it out of these rules first: {names}": "Ela está em uso, por isso não foi excluída. Tire-a primeiro destas regras: {names}",
+  "Its rule does not work: its saved condition is not there any more": "A regra não funciona: a condição salva não existe mais",
+  "No rule uses it yet": "Nenhuma regra a usa ainda",
+  "Right now this is not so yet.": "Neste momento, isso ainda não é verdade.",
+  "Right now this is not so.": "Neste momento, isso não é verdade.",
+  "Right now this is so.": "Neste momento, isso é verdade.",
+  "Save condition": "Salvar uma condição",
+  "Save this condition for other rules": "Salvar esta condição para outras regras",
+  "Saved as “{name}”. Save the rule as well, to use it here.": "Salva como “{name}”. Salve também a regra para usá-la aqui.",
+  "Saved conditions": "Condições salvas",
+  "Something changed in the meantime, so nothing was saved. Try again.": "Algo mudou nesse meio-tempo, por isso nada foi salvo. Tente de novo.",
+  "The saved condition of this rule is not there any more. Choose another condition.": "A condição salva desta regra não existe mais. Escolha outra condição.",
+  "The saved condition {name} is deleted": "A condição salva {name} foi excluída",
+  "There can be 20 saved conditions. Delete one first.": "Pode haver 20 condições salvas. Exclua uma primeiro.",
+  "There is a saved condition with that name already. Choose another name.": "Já existe uma condição salva com esse nome. Escolha outro nome.",
+  "There is no such condition any more.": "Essa condição não existe mais.",
+  "This rule then uses it too. You find it in Settings, to change it for all its rules at once.": "Esta regra também passa a usá-la. Você a encontra nas configurações, para alterá-la em todas as regras dela de uma vez.",
+  "To use it, choose “A saved condition” in the editor of a rule. As an exception it keeps a device on duty.": "Para usá-la, escolha “Uma condição salva” no editor de uma regra. Como exceção, ela mantém um dispositivo em serviço.",
+  "Used by {n} rules": {
+    "one": "Usada por {n} regra",
+    "other": "Usada por {n} regras"
+  },
+  "not there any more": "não existe mais",
+  "when its saved condition is met, which is not there any more": "quando a condição salva é atendida, mas ela não existe mais",
+  "{name} (here: {new})": "{name} (aqui: {new})",
+  "Used by {n} rules: {names}": {
+    "one": "Usada por {n} regra: {names}",
+    "other": "Usada por {n} regras: {names}"
+  }
 }

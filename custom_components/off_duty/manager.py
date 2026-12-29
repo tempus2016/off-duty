@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time, timedelta
 from functools import partial
@@ -50,7 +50,20 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
-from . import boot, checklist, disturb, leaving, loans, planned_off, sample, scripts, season_start, unused, wake_lan
+from . import (
+    boot,
+    checklist,
+    disturb,
+    leaving,
+    loans,
+    planned_off,
+    sample,
+    saved_conditions,
+    scripts,
+    season_start,
+    unused,
+    wake_lan,
+)
 from .access import PRIVATE, admins_control, readers
 from .alerts import (
     ASKED_CHARGED,
@@ -135,6 +148,7 @@ from .const import (
     CONF_RULE,
     CONF_RUN_AFTER,
     CONF_RUN_BEFORE,
+    CONF_SAVED_CONDITIONS,
     CONF_SEASON_CHECK,
     CONF_SHOW_REASON,
     CONF_SIGNAL_ENTITY,
@@ -197,9 +211,11 @@ from .const import (
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_ROOM,
+    RULE_SAVED,
     RULE_SUN_DOWN,
     RULE_SWITCH,
     RULE_TEMPLATE,
+    SAVED_GONE,
     SEEN_HOURS,
     SIGNAL_DECIDED,
     SIGNAL_UPDATE,
@@ -1211,6 +1227,9 @@ class OffDutyManager:
         self.summary = Summary(hass, self, self._save)
         # Holiday mode that starts and ends by itself. See holidays.py.
         self.holiday = AutoHoliday(hass, self)
+        # The rules of the options they were last opened for. See `_filled`.
+        self._filled_from: Mapping[str, Any] | None = None
+        self._filled_rules: tuple[dict[str, dict], list[dict]] = ({}, [])
         # The modes beside holiday mode, and which are on. See modes.py.
         self.modes = Modes(entry.options)
         # The ones that start and end by themselves. See auto_modes.py.
@@ -1294,13 +1313,20 @@ class OffDutyManager:
 
     @property
     def watched(self) -> dict[str, dict]:
-        """The devices with a rule of their own, as the options have them."""
-        return dict(self.entry.options.get(CONF_DEVICES, {}))
+        """The devices with a rule of their own, as the options have them, with what is saved for several rules put in."""
+        return dict(self._filled()[0])
 
     @property
     def groups(self) -> list[dict]:
-        """The rules for a label or a room, as the options have them. See groups.py."""
-        return list(self.entry.options.get(CONF_GROUPS, []))
+        """The rules for a label or a room, as the options have them, with what is saved put in. See groups.py."""
+        return list(self._filled()[1])
+
+    def _filled(self) -> tuple[dict[str, dict], list[dict]]:
+        """The rules, with each saved condition opened. See saved_conditions.py. Worked out once for these options."""
+        options = self.entry.options
+        if self._filled_from is not options:
+            self._filled_from, self._filled_rules = options, saved_conditions.filled(options)
+        return self._filled_rules
 
     @property
     def rules(self) -> dict[str, dict]:
@@ -1389,7 +1415,8 @@ class OffDutyManager:
         self.power = await async_power(self.hass, reloading, stored.get("power"))
 
         # Every way to change a rule ends in a start with other rules: what they were is kept. See versions.py.
-        await self.history.async_look(self.watched, self.groups)
+        # As the options have them: another content of a saved condition is no other rule.
+        await self.history.async_look(self.entry.options.get(CONF_DEVICES, {}), self.entry.options.get(CONF_GROUPS, []))
         await self.daily.async_load()
 
         dev_reg = dr.async_get(self.hass)
@@ -2643,6 +2670,12 @@ class OffDutyManager:
             kind, entity = condition.get(CONF_RULE), condition.get(CONF_ENTITY)
             # Until it is judged below. Whatever goes on to the next condition before that leaves the last answer.
             check.how = LAST_STANDS
+            if kind == RULE_SAVED:
+                # The saved condition is not there any more. Nobody knows what it said, so it never holds.
+                state.problem = state.problem or SAVED_GONE
+                broken(SAVED_GONE, index)
+                check.fail(now)
+                continue
             followed_off = (False, "")
             if kind == RULE_FOLLOWS:
                 target = condition.get(CONF_FOLLOWED, "")
@@ -5679,7 +5712,7 @@ class OffDutyManager:
             ]
         for member in mine:
             self.log_action(member, "trial_real", "From now on its integration is unloaded")
-        self.hass.config_entries.async_update_entry(self.entry, options=options)
+        self.hass.config_entries.async_update_entry(self.entry, options=saved_conditions.bare_options(options))
         return True
 
     async def async_asked(self, device_id: str, kind: str, action: str, place: str | None = None) -> str:
@@ -5837,6 +5870,8 @@ class OffDutyManager:
             "guide": not self.guide_seen,
             "suggestions": self.scanner.snapshot(),
             "groups": [self._group_snapshot(group) for group in self.groups],
+            # The conditions that are kept with a name for several rules. For administrators only.
+            CONF_SAVED_CONDITIONS: saved_conditions.saved(self.entry.options),
             "pause": {
                 "on": self.paused,
                 "until": _iso(self.paused_until),

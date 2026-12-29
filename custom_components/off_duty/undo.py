@@ -43,6 +43,8 @@ from homeassistant.util import dt as dt_util
 from .const import CONF_RULE, DOMAIN, RULE_SWITCH
 from .groups import target
 from .modes import saved
+from .saved_conditions import saved as saved_conditions
+from .saved_conditions import used_of
 from .versions import history, key_of
 
 if TYPE_CHECKING:
@@ -77,6 +79,9 @@ class Deleted:
     mode_since: datetime | None = None
     # And what it remembers about starting by itself. See auto_modes.py.
     mode_auto: dict[str, Any] | None = None
+    # The saved conditions those rules use, as the options had them: one can be deleted as well meanwhile. Or the one that
+    # was deleted itself, with nothing else in here. See saved_conditions.py.
+    saved: list[dict[str, Any]] = field(default_factory=list)
     # The earlier versions of those rules. See versions.py.
     versions: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
 
@@ -104,6 +109,8 @@ def _remember(hass: HomeAssistant, manager: OffDutyManager, deleted: Deleted, de
         None if deleted.options is not None else [*deleted.rules, *([key_of(deleted.group)] if deleted.group else [])]
     )
     deleted.versions = history(hass).copy(only)
+    if deleted.rules or deleted.group:
+        deleted.saved = used_of(manager.entry.options, [*deleted.rules.values(), deleted.group or {}])
     key = uuid4().hex
     _kept(hass)[key] = deleted
     return key
@@ -150,6 +157,13 @@ def remember_mode(hass: HomeAssistant, manager: OffDutyManager, mode_id: str) ->
     auto = manager.auto_modes.saved().get(mode_id)
     deleted = Deleted(dt_util.utcnow() + KEEP, mode=mode, index=index, mode_since=since, mode_auto=auto)
     return _remember(hass, manager, deleted, [])
+
+
+@callback
+def remember_saved(hass: HomeAssistant, manager: OffDutyManager, saved_id: str) -> str:
+    """Keep a saved condition that is about to be deleted. Returns the key to put it back with."""
+    mine = [one for one in saved_conditions(manager.entry.options) if one["id"] == saved_id]
+    return _remember(hass, manager, Deleted(dt_util.utcnow() + KEEP, saved=mine), [])
 
 
 @callback

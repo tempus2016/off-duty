@@ -43,6 +43,8 @@ from .const import (
     VERSION_UNKNOWN,
 )
 from .groups import name_of
+from .manager import OffDutyManager
+from .saved_conditions import bare_options, contents, fill
 from .transfer import REPLACE, Item, _acts, _Devices, _missing, save_with_undo
 from .trial import is_over
 from .websocket import (
@@ -52,6 +54,7 @@ from .websocket import (
     refusal,
     refused_group,
     refused_rules,
+    with_saved,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -70,12 +73,15 @@ def _target(msg: dict[str, Any]) -> tuple[str, str, str]:
     return "device", device_id, device_id
 
 
-def _ready(kind: str, rule: dict[str, Any]) -> dict[str, Any] | None:
-    """The rule as it would be saved now, or None when it is none this Off Duty knows."""
+def _ready(manager: OffDutyManager, kind: str, rule: dict[str, Any]) -> dict[str, Any] | None:
+    """The rule as it would be saved now, or None when it is none this Off Duty knows.
+
+    What is saved for several rules is not part of a version: it is as it is today.
+    """
     try:
         if rule.get(CONF_TRIAL_UNTIL) and is_over(rule, dt_util.utcnow()):
             rule = {k: v for k, v in rule.items() if k != CONF_TRIAL_UNTIL} | {CONF_TRIAL_DAYS: DEFAULT_TRIAL_DAYS}
-        return (RULE_SCHEMA if kind == "device" else GROUP_RULE_SCHEMA)(rule)
+        return with_saved(manager, (RULE_SCHEMA if kind == "device" else GROUP_RULE_SCHEMA)(rule))
     except vol.Invalid:
         return None
     except Exception as err:  # noqa: BLE001
@@ -100,11 +106,13 @@ async def ws_versions(hass: HomeAssistant, connection: websocket_api.ActiveConne
     if not versions:
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "There is no such rule")
         return
-    today, devices = versions[-1]["rule"], _Devices(hass)
+    kept, devices = contents(manager.entry.options), _Devices(hass)
+    today = fill(versions[-1]["rule"], kept)
     answer = []
     for one in reversed(versions):
-        line = {"id": one["id"], "at": one["at"], "rule": one["rule"], "same": one["rule"] == today}
-        rule = _ready(kind, one["rule"])
+        shown = fill(one["rule"], kept)
+        line = {"id": one["id"], "at": one["at"], "rule": shown, "same": shown == today}
+        rule = _ready(manager, kind, one["rule"])
         if rule is None:
             answer.append({**line, "known": False, "acts": [], "stay_on": False, "missing": []})
             continue
@@ -144,7 +152,7 @@ async def ws_back(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         refused = refusal(VERSION_GONE)
     elif versions[-1]["id"] != msg["today"]:
         refused = refusal(VERSION_CHANGED)
-    elif (rule := _ready(kind, one["rule"])) is None:
+    elif (rule := _ready(manager, kind, one["rule"])) is None:
         refused = refusal(VERSION_UNKNOWN)
     elif gone := _missing(hass, rule):
         refused = refusal(VERSION_MISSING, {"entity": gone[0]})
@@ -171,7 +179,7 @@ async def ws_back(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     if dict(manager.entry.options) != before:
         connection.send_error(msg["id"], *refusal(VERSION_CHANGED))
         return
-    undo = None if after == before else save_with_undo(hass, manager, after, changed)
+    undo = None if bare_options(after) == before else save_with_undo(hass, manager, after, changed)
     connection.send_result(msg["id"], {"undo": undo})
 
 

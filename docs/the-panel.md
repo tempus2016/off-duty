@@ -393,6 +393,7 @@ Did a rule work better before you changed it? The editor of a rule has the fold 
 - **Every change counts**, wherever it was made: here, for several devices at once, by an import, from a suggestion or under *Configure*. A restart, an update of Off Duty, or an entity that [got another ID](rules.md#when-an-entity-of-a-rule-is-renamed-deleted-or-unavailable) is no change. An earlier rule follows a new entity ID as well. Saving a rule without changing it adds nothing.
 - **The whole rule comes back**, with the settings, the note and the place where the device is kept that it had then. A wait begins again. A device that was set off duty by hand is not any more when the earlier rule is of another kind. A [trial](rules.md#try-a-rule-first) that is over by now starts again, for 7 days.
 - **Something it uses is gone?** The list names the entity, script or automation that is not in Home Assistant any more, and that rule cannot be used again.
+- **A [saved condition](rules.md#saved-conditions)** is shown and comes back as it is today, not as it was then: a change of one is no new version of its rules. Was it deleted? Then the list says so, and that rule cannot be used again.
 - **A rule for a label or a room** has its own list, in its own editor. A device that gets its rule from there has none.
 - **When you stop watching** the device, its earlier rules go too. *Undo* brings them back.
 - **What was there before.** The first version kept is the rule you had when this came to Off Duty, and it says *From before earlier rules were kept*.
@@ -401,7 +402,7 @@ Only administrators see them. They are kept in Home Assistant's own storage and 
 
 ### Undo after deleting a rule
 
-After **Stop watching**, **Delete rule**, **Remove** or **Delete mode**, a bar at the bottom says what was deleted, with an **Undo** button. It stays for 10 seconds and then goes away by itself. While the pointer or the keyboard focus is on it, it waits a little longer. With the keyboard, the button is the first stop after the tabs.
+After **Stop watching**, **Delete rule**, **Remove** or **Delete mode**, and after deleting a [saved condition](rules.md#saved-conditions), a bar at the bottom says what was deleted, with an **Undo** button. It stays for 10 seconds and then goes away by itself. While the pointer or the keyboard focus is on it, it waits a little longer. With the keyboard, the button is the first stop after the tabs.
 
 **Undo** puts back:
 
@@ -560,6 +561,7 @@ The list of sections beside the page stays in view and marks where you are. Choo
 | Look ahead before a device comes back | 7 days | 0 (off) to 30 days |
 | Do not disturb | Off. 22:30 to 07:00 when you turn it on | On or off, and two times of day |
 | Modes | None | Up to 8 [modes](modes.md) of your own: here you make the first one |
+| Saved conditions | None | Up to 20 [conditions with a name](rules.md#saved-conditions), for several rules |
 | Public holidays: where they come from | Not set | A calendar or a Workday sensor |
 | Weekly summary | Off | On or off, a day of the week and a time |
 | Suggest devices | On | On or off |
@@ -678,6 +680,7 @@ At the bottom of the Settings tab: **Export** and **Import**. For a backup befor
 | Of each device: its name, the integration it is of, its manufacturer and model, and its ID in this Home Assistant | Anything of an integration's own configuration: passwords, tokens, keys |
 | The rules for labels and rooms, with the name of the label or room | Where alerts are sent (your phones), [who sees the panel](#who-sees-the-panel), [where public holidays come from](#where-public-holidays-come-from) and the [sensor for the internet](alerts-and-notifications.md#the-internet-is-down) |
 | Your [modes](modes.md): name, picture, what each does, and its devices | Which of them are on, and the persons, the zone, the calendar and the hours with which one [starts by itself](modes.md#start-by-itself) |
+| Your [saved conditions](rules.md#saved-conditions), with their names | |
 | The settings: boot delay, alert times, the weekly summary, suggestions, and the rest of this tab | The log, and what Off Duty knows about each device (since when, tries, uptime, outages and your notes on them), and [earlier rules](#earlier-rules) |
 | The version of Off Duty and the date | Holiday mode, a pause, what you set by hand |
 
@@ -706,6 +709,7 @@ At the bottom of the Settings tab: **Export** and **Import**. For a backup befor
 - **Rules that contain a template** are not ticked. Home Assistant runs a template, so read it (the rules are shown under the ticks) and only import one when you know what it does. A template is not worked out before you import it.
 - **Rules for devices not found**, **rules that cannot work here** and rules that are **the same already** cannot be ticked. They are left out.
 - **Modes** are ticked, on one line that says what each of them does here. A mode with a name you have already is replaced, and one that is on stays on. Devices that are not found here, have no rule here or must stay on are left out of it, and so is a mode with no devices left or one that would be the ninth. A mode that starts by itself where the file is from has only its switch here, until you choose the persons or the calendar: the line then says *when it starts by itself is not in the file*. A mode that is replaced keeps how it starts by itself here.
+- **Saved conditions** come with the rules that use them, and the dialog names the ones that are new here. Is the same one here already, or one with the same name that looks at the same? Then the rule uses that one. One with the same name that looks at something else is never replaced: the one of the file gets a number behind its name, such as *School holidays 2*. A saved condition that no rule of the import uses is left out.
 - **The settings too** is not ticked. Under it is each setting the file would change, as it is now and as the file has it, for example *Must-stay-on devices: Alert after: 5 min → 1,440 min*. Settings that are the same already are not listed. Where alerts are sent is never changed by an import, and neither is [holiday mode by itself](holiday-mode.md#start-by-itself): a file never turns it on, and never carries its calendar or persons.
 
 A rule can be under one tick only, and the tick that asks the most of you wins. So a rule under *do more* also says when it contains a template or reads something that is not here.

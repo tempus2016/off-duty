@@ -43,6 +43,7 @@ from .const import (
     CONF_PUBLIC_HOLIDAYS,
     CONF_ROOM,
     CONF_RULE,
+    CONF_SAVED,
     CONF_SECOND,
     CONF_START_AFTER,
     CONF_START_EARLY,
@@ -107,6 +108,7 @@ from .const import (
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_ROOM,
+    RULE_SAVED,
     RULE_SCRIPTS,
     RULE_SUN_DOWN,
     RULE_SWITCH,
@@ -115,6 +117,7 @@ from .const import (
     RULE_TIMES,
     RULE_UNLESS,
     RULE_WEEKS,
+    SAVABLE,
     STATE_HOME,
     TRY_WAIT_SECONDS,
     TURNABLE,
@@ -606,25 +609,30 @@ def parts(rule: dict) -> tuple[str, list[Group]]:
     A condition that is turned round is kept as one of the kind "not", with the condition itself in it. Here
     it is that condition, with "negate": it has the kind and the settings of what it looks at. One that looks at an
     attribute is kept as one of the kind "attribute", and is an entity or a number condition here. Times that are not
-    the same every week are kept as one of the kind "weeks", and are a times condition here.
+    the same every week are kept as one of the kind "weeks", and are a times condition here. One that several rules use
+    is kept as one of the kind "saved", and is here what is saved, so that nothing after this knows the difference.
 
     The exceptions of a rule are not in here, because they do the opposite: see `exceptions` and `everything`.
     """
+    return _parts(rule, _opened)
+
+
+def _parts(rule: dict, opened: Callable[[dict], dict]) -> tuple[str, list[Group]]:
     if rule.get(CONF_RULE) == RULE_UNLESS:
-        return parts(without_exceptions(rule))
+        return _parts(without_exceptions(rule), opened)
     if rule.get(CONF_RULE) == RULE_COMBINED:
         groups: list[Group] = []
         for item in rule.get(CONF_CONDITIONS) or []:
             if CONF_CONDITIONS in item:
                 if members := list(item[CONF_CONDITIONS] or []):
                     join = JOIN_OR if item.get(CONF_JOIN) == JOIN_OR else JOIN_AND
-                    groups.append((join, [_opened(member) for member in members]))
+                    groups.append((join, [opened(member) for member in members]))
             else:
-                groups.append((JOIN_AND, [_opened(item)]))
+                groups.append((JOIN_AND, [opened(item)]))
         return _join_of(rule), groups
-    first = _opened({key: value for key, value in rule.items() if key not in _NOT_OF_A_CONDITION})
+    first = opened({key: value for key, value in rule.items() if key not in _NOT_OF_A_CONDITION})
     second = rule.get(CONF_SECOND)
-    return _join_of(rule), [(JOIN_AND, [first]), (JOIN_AND, [_opened(second)])] if second else [(JOIN_AND, [first])]
+    return _join_of(rule), [(JOIN_AND, [first]), (JOIN_AND, [opened(second)])] if second else [(JOIN_AND, [first])]
 
 
 def _opened(condition: dict) -> dict:
@@ -642,14 +650,67 @@ def _opened(condition: dict) -> dict:
             broken = True
         # Never as times of every week: those would unload the device in the wrong one.
         return {CONF_RULE: RULE_WEEKS} if broken else {**condition, CONF_RULE: RULE_TIMES}
+    if condition.get(CONF_RULE) == RULE_SAVED:
+        return _saved(condition)
     if condition.get(CONF_RULE) != RULE_NOT:
         return condition
     inner = condition.get(CONF_CONDITION)
+    if isinstance(inner, dict) and inner.get(CONF_RULE) == RULE_SAVED:
+        return _turned(_saved(inner))
     if isinstance(inner, dict) and inner.get(CONF_RULE) == RULE_ATTRIBUTE:
         inner = _opened(inner)
     if not isinstance(inner, dict) or inner.get(CONF_RULE) not in TURNABLE:
         return {CONF_RULE: RULE_NOT}
     return {**inner, CONF_NEGATE: True}
+
+
+def _saved(condition: dict) -> dict:
+    """The condition that is saved, as if it was written in the rule. One that is not there never holds."""
+    inner = condition.get(CONF_CONDITION)
+    if not isinstance(inner, dict) or is_saved(inner):
+        return {CONF_RULE: RULE_SAVED}
+    found = _opened(inner)
+    return found if found.get(CONF_RULE) in SAVABLE else {CONF_RULE: RULE_SAVED}
+
+
+def is_saved(condition: dict) -> bool:
+    """Whether a condition, as it is kept, stands for a saved one, turned round or not."""
+    if condition.get(CONF_RULE) == RULE_NOT:
+        condition = condition.get(CONF_CONDITION)
+    return isinstance(condition, dict) and condition.get(CONF_RULE) == RULE_SAVED
+
+
+def _as_kept(condition: dict) -> dict:
+    """A condition of a rule in the shape it is kept in. One that is saved stays what it is: never its own copy."""
+    return condition if is_saved(condition) else closed(_opened(condition))
+
+
+def each_saved(rule: dict, change: Callable[[dict], dict]) -> dict:
+    """The rule with every condition in it that stands for a saved one changed. The same object when it has none."""
+    kind = rule.get(CONF_RULE)
+    out = change(rule) if kind == RULE_SAVED else rule
+    for key in (CONF_SECOND, *(() if kind == RULE_SAVED else (CONF_CONDITION,))):
+        if isinstance(inner := rule.get(key), dict) and (new := each_saved(inner, change)) is not inner:
+            out = {**out, key: new}
+    for key in (CONF_CONDITIONS, CONF_UNLESS):
+        if isinstance(inner := rule.get(key), list):
+            new = [each_saved(one, change) if isinstance(one, dict) else one for one in inner]
+            if any(one is not old for one, old in zip(new, inner, strict=True)):
+                out = {**out, key: new}
+    return out
+
+
+def saved_in(rule: dict) -> list[str]:
+    """The ids of the saved conditions the rule uses, each once."""
+    found: list[str] = []
+
+    def note(condition: dict) -> dict:
+        if isinstance(saved := condition.get(CONF_SAVED), str) and saved not in found:
+            found.append(saved)
+        return condition
+
+    each_saved(rule, note)
+    return found
 
 
 def closed(condition: dict) -> dict:
@@ -700,8 +761,12 @@ def conditions(rule: dict) -> list[dict]:
 
 def exceptions(rule: dict) -> list[dict]:
     """The exceptions of the rule, as they are written: while one of them holds, the device is on duty."""
+    return [_opened(item) for item in _exceptions(rule)]
+
+
+def _exceptions(rule: dict) -> list[dict]:
     found = rule.get(CONF_UNLESS) if rule.get(CONF_RULE) == RULE_UNLESS else None
-    return [_opened(item) for item in found if isinstance(item, dict)] if isinstance(found, list) else []
+    return [item for item in found if isinstance(item, dict)] if isinstance(found, list) else []
 
 
 def with_exception(rule: dict, exception: dict) -> dict:
@@ -726,6 +791,8 @@ def everything(rule: dict) -> list[dict]:
 
 def _turned(condition: dict) -> dict:
     """The condition that holds while this one does not. One that cannot be turned round never holds."""
+    if condition.get(CONF_RULE) == RULE_SAVED:
+        return condition
     if condition.get(CONF_RULE) not in EXCEPTIONS:
         return {CONF_RULE: RULE_NOT}
     # Outside the times instead of between them: those have a key of their own for that.
@@ -763,13 +830,12 @@ def stored(rule: dict) -> dict:
         return {
             CONF_RULE: RULE_UNLESS,
             CONF_CONDITION: stored(without_exceptions(rule)),
-            CONF_UNLESS: [closed(exception) for exception in exceptions(rule)],
+            CONF_UNLESS: [_as_kept(exception) for exception in _exceptions(rule)],
             **{key: rule[key] for key in _OF_THE_RULE if key in rule},
         }
     if rule.get(CONF_RULE) != RULE_COMBINED:
         return rule
-    join, groups = parts(rule)
-    groups = [(group_join, [closed(member) for member in members]) for group_join, members in groups]
+    join, groups = _parts(rule, _as_kept)
     if len(groups) == 1:
         join, groups = groups[0][0], [(JOIN_AND, [member]) for member in groups[0][1]]
     own = {key: rule[key] for key in _OF_THE_RULE if key in rule}

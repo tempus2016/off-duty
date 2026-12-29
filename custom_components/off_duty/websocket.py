@@ -119,6 +119,8 @@ from .const import (
     CONF_READERS,
     CONF_ROOM,
     CONF_RULE,
+    CONF_SAVED,
+    CONF_SAVED_CONDITIONS,
     CONF_SEASON_CHECK,
     CONF_SECOND,
     CONF_SHOW_REASON,
@@ -204,6 +206,7 @@ from .const import (
     MAX_READERS,
     MAX_ROOM_LENGTH,
     MAX_ROOM_MINUTES,
+    MAX_SAVED,
     MAX_STAGGER,
     MAX_START_AFTER,
     MAX_START_EARLY,
@@ -260,6 +263,7 @@ from .const import (
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     RULE_ROOM,
+    RULE_SAVED,
     RULE_SCRIPTS,
     RULE_SUN_DOWN,
     RULE_SWITCH,
@@ -268,6 +272,13 @@ from .const import (
     RULE_TIMES,
     RULE_UNLESS,
     RULE_WEEKS,
+    SAVABLE,
+    SAVED_CHANGED,
+    SAVED_GONE,
+    SAVED_NAME,
+    SAVED_NOT_HERE,
+    SAVED_TOO_MANY,
+    SAVED_USED,
     SCRIPT_DOMAIN,
     SEVERAL_GROUP_RULE,
     SEVERAL_NO_BOOT_DELAY,
@@ -306,7 +317,7 @@ from .const import (
 from .daily import SPANS
 from .devices import device_name, plug_entry, refused_away, refused_calendar, refused_entity
 from .diary import MAX_NOTE, beside_log
-from .groups import choices, members, name_of, with_group
+from .groups import choices, members, name_of, rule_of, with_group
 from .groups import target as target_of
 from .health import battery, quiet_problem
 from .holidays import HOLIDAY_CALENDAR_GONE, HOLIDAY_CALENDAR_OWN, HOLIDAY_PERSON_GONE, refused_holiday
@@ -348,18 +359,32 @@ from .rules import (
     parse_clock,
     parse_cycle,
     parse_month_day,
+    saved_in,
     states_of,
     stored,
     too_much,
     with_waits,
     without_power,
 )
+from .saved_conditions import NAME as SAVED_NAMES
+from .saved_conditions import bare_options, broken_in, can_turn, contents, fill, put_back
+from .saved_conditions import refused as refused_saved
+from .saved_conditions import saved as saved_conditions
 from .signal_watch import refused_signal
 from .spare import SPARE_OWN, SPARE_PLUG, SPARE_SAME, SPARE_UNLOADS, refused_spare
 from .start_order import first_of, refused_order
 from .sun import sun_events
 from .templates import Answer, async_check, preview, refused_template
-from .undo import by_hand, forget, kept, remember_device, remember_devices, remember_group, remember_mode
+from .undo import (
+    by_hand,
+    forget,
+    kept,
+    remember_device,
+    remember_devices,
+    remember_group,
+    remember_mode,
+    remember_saved,
+)
 from .versions import history
 from .weak_spots import weak_spots
 from .why_not import WhyNot
@@ -455,6 +480,12 @@ _REFUSED = {
     MODE_NAME: "There is a mode with that name already. Choose another name.",
     MODE_NO_DEVICES: "Choose at least one device.",
     MODE_TOO_MANY: f"There can be {MAX_MODES} modes. Delete one first.",
+    SAVED_GONE: "The saved condition of this rule is not there any more. Choose another condition.",
+    SAVED_NOT_HERE: "An empty room or an access point cannot be turned round or be an exception.",
+    SAVED_NAME: "There is a saved condition with that name already. Choose another name.",
+    SAVED_TOO_MANY: f"There can be {MAX_SAVED} saved conditions. Delete one first.",
+    SAVED_USED: "It is used, so it was not deleted. Take it out of these rules first: {names}",
+    SAVED_CHANGED: "Something changed in the meantime, so nothing was saved. Try again.",
     UNDO_OTHER_RULE: "There is another rule in its place now, so nothing was changed.",
     UNDO_DEVICE_GONE: "That device is not in Home Assistant any more, so nothing was changed.",
     VERSION_GONE: "This earlier rule is not kept any more.",
@@ -668,12 +699,18 @@ _CONDITIONS[RULE_ATTRIBUTE] = {
     vol.Required(CONF_ENTITY): cv.entity_id,
     vol.Required(CONF_ATTRIBUTE): vol.All(cv.string, vol.Strip, vol.Length(min=1, max=MAX_ATTRIBUTE_LENGTH)),
 }
+# One that is kept with a name for several rules: only which one. What it looks at can come with it, because the panel gets
+# the rules that way, and is left out: that is in the options. See saved_conditions.py.
+_CONDITIONS[RULE_SAVED] = {
+    vol.Required(CONF_SAVED): vol.All(str, vol.Length(min=1, max=64)),
+    vol.Remove(CONF_CONDITION): object,
+}
 # One of those turned round: it has the condition itself in it. That is never one of the kind "not" again.
 _CONDITIONS[RULE_NOT] = {
     vol.Required(CONF_CONDITION): _of_its_kind(
         {
             kind: vol.Schema({vol.Required(CONF_RULE): kind, **_CONDITIONS[kind]})
-            for kind in sorted({*TURNABLE, RULE_ATTRIBUTE})
+            for kind in sorted({*TURNABLE, RULE_ATTRIBUTE, RULE_SAVED})
         }
     )
 }
@@ -724,7 +761,7 @@ _UNLESS = {
             _of_its_kind(
                 {
                     kind: vol.Schema({vol.Required(CONF_RULE): kind, **_CONDITIONS[kind]})
-                    for kind in sorted({*EXCEPTIONS, RULE_ATTRIBUTE, RULE_NOT, RULE_WEEKS})
+                    for kind in sorted({*EXCEPTIONS, RULE_ATTRIBUTE, RULE_NOT, RULE_SAVED, RULE_WEEKS})
                 }
             )
         ],
@@ -970,16 +1007,24 @@ def _hours_that_fit(rule: dict[str, Any]) -> dict[str, Any]:
         raise vol.Invalid(str(err)) from err
 
 
+def _still_to_open(found: list[dict[str, Any]]) -> bool:
+    """Whether one of these stands for a saved condition that is not put in yet: nobody can say yet what it looks at."""
+    return any(condition[CONF_RULE] == RULE_SAVED for condition in found)
+
+
 def _early_when_known(rule: dict[str, Any]) -> dict[str, Any]:
     """Nobody knows ahead when a plug goes on or somebody comes home: such a rule has no early start."""
-    if CONF_START_EARLY in rule and not any(known_ahead(condition) for condition in everything(rule)):
+    if CONF_START_EARLY not in rule or _still_to_open(everything(rule)):
+        return rule
+    if not any(known_ahead(condition) for condition in everything(rule)):
         return {k: v for k, v in rule.items() if k != CONF_START_EARLY}
     return rule
 
 
 def _switch_for_an_event(rule: dict[str, Any]) -> dict[str, Any]:
     """Without a switch there is nothing to turn on, and without an exception for events there is no moment for it."""
-    if CONF_EVENT_SWITCH in rule and not (rule.get(CONF_WAKE_SWITCH) and events_of(rule)):
+    events = events_of(rule) or _still_to_open(exceptions(rule))
+    if CONF_EVENT_SWITCH in rule and not (rule.get(CONF_WAKE_SWITCH) and events):
         return {k: v for k, v in rule.items() if k != CONF_EVENT_SWITCH}
     return rule
 
@@ -1180,6 +1225,33 @@ GROUP_RULE_SCHEMA = vol.All(
     _text_of_a_reminder,
     stored,
 )
+# What can be saved for several rules: one condition, turned round or not. Never another saved one.
+SAVED_SCHEMA = vol.All(
+    _of_its_kind(
+        {
+            kind: vol.Schema({vol.Required(CONF_RULE): kind, **_CONDITIONS[kind]})
+            for kind in sorted({*SAVABLE, RULE_ATTRIBUTE, RULE_WEEKS})
+        }
+        | {
+            RULE_NOT: vol.Schema(
+                {
+                    vol.Required(CONF_RULE): RULE_NOT,
+                    vol.Required(CONF_CONDITION): _of_its_kind(
+                        {
+                            kind: vol.Schema({vol.Required(CONF_RULE): kind, **_CONDITIONS[kind]})
+                            for kind in sorted({*TURNABLE, RULE_ATTRIBUTE})
+                        }
+                    ),
+                }
+            )
+        }
+    ),
+    _one_way_for_the_sun,
+    _one_limit,
+    _one_or_several_states,
+    _one_kind_of_attribute,
+    _one_pattern,
+)
 _GROUP_TARGET = {
     vol.Exclusive(CONF_LABEL, "target"): vol.All(cv.string, vol.Length(min=1)),
     vol.Exclusive(CONF_AREA, "target"): vol.All(cv.string, vol.Length(min=1)),
@@ -1229,6 +1301,8 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_mode_save,
         ws_mode_remove,
         ws_mode_turn,
+        ws_saved_save,
+        ws_saved_remove,
         ws_settings,
         ws_users,
         ws_notify_test,
@@ -1525,11 +1599,11 @@ def ws_preview(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
     Worked out here and not in the panel: the server has the time zone, the sunsets and the one set of
     checks the manager uses. None for a rule nothing is known ahead of.
     """
-    rule = msg["rule"]
+    manager = _manager(hass)
+    rule = with_saved(manager, msg["rule"]) if manager else msg["rule"]
     now = dt_util.utcnow()
     sunny = any(condition[CONF_RULE] == RULE_SUN_DOWN for condition in everything(rule))
     events = sun_events(hass, now, ahead_days(rule) + 2) if sunny else ([], [])
-    manager = _manager(hass)
     state = manager.devices.get(msg.get(ATTR_DEVICE_ID, "")) if manager else None
     members = everything(rule)
     known = state.idles if state else []
@@ -1564,7 +1638,7 @@ async def ws_test(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     """
     if (manager := _require_manager(hass, connection, msg)) is None:
         return
-    device_id, rule = msg[ATTR_DEVICE_ID], msg["rule"]
+    device_id, rule = msg[ATTR_DEVICE_ID], with_saved(manager, msg["rule"])
     if dr.async_get(hass).async_get(device_id) is None:
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Device not found")
         return
@@ -1613,6 +1687,18 @@ def ws_why(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg:
     send()
 
 
+def with_saved(manager: OffDutyManager, rule: dict[str, Any]) -> dict[str, Any]:
+    """A rule that passed its schema, with what is saved put in: so it is checked, and shown, as it will work.
+
+    Then the settings that hang on what it looks at are gone through again: the schema could not see that.
+    """
+    return settled(fill(rule, contents(manager.entry.options)))
+
+
+def settled(rule: dict[str, Any]) -> dict[str, Any]:
+    return _updates_with_power(_switch_for_an_event(_early_when_known(rule)))
+
+
 async def _checked(hass: HomeAssistant, rule: dict[str, Any]) -> dict[str, tuple[Answer, str]]:
     """Each template of a rule, worked out once. What it read is then held against every device that gets the rule."""
     return {
@@ -1631,6 +1717,8 @@ def _refused(
         if (watched := rule.get(key)) and (refused := refused_entity(hass, target, watched, unloads=False)):
             return refused, {}
     if (signal := rule.get(CONF_SIGNAL_ENTITY)) and (refused := refused_signal(hass, target, signal)):
+        return refused, {}
+    if refused := broken_in(rule):
         return refused, {}
     for condition in everything(rule):
         refused = None
@@ -1801,7 +1889,7 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
     """Watch devices, or change the rule of ones that are watched. All of them are saved, or none."""
     if (manager := _require_manager(hass, connection, msg)) is None:
         return
-    device_id, rule = msg[ATTR_DEVICE_ID], msg["rule"]
+    device_id, rule = msg[ATTR_DEVICE_ID], with_saved(manager, msg["rule"])
     unloads = rule[CONF_RULE] != RULE_MUST_STAY_ON
     if msg["also"] and not unloads:
         connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, "A must-stay-on rule is for one device")
@@ -2222,7 +2310,7 @@ async def ws_group_set(hass: HomeAssistant, connection: websocket_api.ActiveConn
     if not group_id or name_of(hass, kind, group_id) is None:
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Label or room not found")
         return
-    rule = msg["rule"]
+    rule = with_saved(manager, msg["rule"])
     refused, groups, mine = await refused_group(hass, manager, kind, group_id, rule)
     if refused:
         connection.send_error(msg["id"], *refused)
@@ -2247,7 +2335,7 @@ def ws_group_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnect
         # Without one left, the options are as they were before the first one.
         options = {key: value for key, value in manager.entry.options.items() if key != CONF_GROUPS}
         hass.config_entries.async_update_entry(
-            manager.entry, options=options | ({CONF_GROUPS: groups} if groups else {})
+            manager.entry, options=bare_options(options | ({CONF_GROUPS: groups} if groups else {}))
         )
         connection.send_result(msg["id"], {"undo": undo})
 
@@ -2301,6 +2389,8 @@ async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         forget(hass, msg["undo"])
         connection.send_result(msg["id"])
         return
+    # The saved conditions its rules use, or the one that was deleted itself.
+    again = {CONF_SAVED_CONDITIONS: put_back(manager.entry.options, deleted.saved)}
     # A device of a label or a room that got a rule of its own meanwhile keeps that, and what is known about it.
     back = [k for k in deleted.states if deleted.group is None or k not in manager.watched]
     history(hass).put_back(deleted.versions)
@@ -2315,9 +2405,9 @@ async def ws_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     elif deleted.group is not None:
         groups = manager.groups
         groups.insert(deleted.index, deleted.group)
-        _update_options(hass, manager, {CONF_GROUPS: groups})
+        _update_options(hass, manager, {CONF_GROUPS: groups, **again})
     else:
-        _update_options(hass, manager, {CONF_DEVICES: {**manager.watched, **deleted.rules}})
+        _update_options(hass, manager, {CONF_DEVICES: {**manager.watched, **deleted.rules}, **again})
     forget(hass, msg["undo"])
     connection.send_result(msg["id"])
 
@@ -2392,6 +2482,132 @@ async def ws_mode_turn(hass: HomeAssistant, connection: websocket_api.ActiveConn
         return
     await manager.async_turn_mode(msg["mode"], msg["on"])
     connection.send_result(msg["id"])
+
+
+# How many rules are named when a saved condition cannot be deleted.
+MAX_USED = 5
+
+
+def _uses(
+    hass: HomeAssistant, own: dict[str, dict[str, Any]], groups: list[dict[str, Any]], saved_id: str
+) -> list[tuple[str, dict[str, Any], list[str]]]:
+    """The rules that use a saved condition: whose each is, by name, the rule, and the devices that have it."""
+    dev_reg = dr.async_get(hass)
+    found = [
+        (device_name(device) if (device := dev_reg.async_get(device_id)) else device_id, rule, [device_id])
+        for device_id, rule in own.items()
+        if saved_id in saved_in(rule)
+    ]
+    resolved = members(hass, own, groups)
+    for group in groups:
+        if saved_id in saved_in(group):
+            kind, group_id = target_of(group)
+            mine = [k for k, (_, source) in resolved.items() if (source.kind, source.id) == (kind, group_id)]
+            found.append((name_of(hass, kind, group_id) or group_id, rule_of(group), mine))
+    return found
+
+
+async def _refused_saved(
+    hass: HomeAssistant, manager: OffDutyManager, saved_id: str, condition: dict[str, Any]
+) -> Refusal | None:
+    """Why a saved condition cannot be this one, or None. Held against every device of every rule that uses it.
+
+    Only this condition is looked at: that something else in one of those rules cannot work is no reason to refuse it.
+    """
+    options = manager.entry.options
+    found = contents(options) | {saved_id: condition}
+    own = {device_id: fill(rule, found) for device_id, rule in manager.watched.items()}
+    groups = [fill(group, found) for group in manager.groups]
+    every = {device_id: rule for device_id, (rule, _) in members(hass, own, groups).items()} | own
+    checked = await _checked(hass, condition)
+    others = condition[CONF_RULE] in (RULE_FOLLOWS, RULE_GONE)
+    dev_reg = dr.async_get(hass)
+    # Also when no rule uses it yet: what does not depend on the device.
+    for name, rule, targets in _uses(hass, own, groups, saved_id) or [("", condition, [])]:
+        if not can_turn(condition) and broken_in(rule) == SAVED_NOT_HERE:
+            return refusal(SAVED_NOT_HERE, {"name": name})
+        for target in targets or [""]:
+            names = {"name": device_name(device)} if (device := dev_reg.async_get(target)) else {}
+            if problem := _refused(hass, target, condition, checked):
+                return refusal(problem[0], problem[1] | names)
+            if others and (refused := refused_others(hass, every, target, rule)):
+                return refusal(refused, names)
+    return None
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/saved/save",
+        # Which one is changed. Without it: a new one.
+        vol.Optional(CONF_SAVED): vol.All(str, vol.Length(max=64)),
+        vol.Required("name"): SAVED_NAMES,
+        vol.Required(CONF_CONDITION): SAVED_SCHEMA,
+    }
+)
+@websocket_api.async_response
+async def ws_saved_save(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Save a condition with a name, or change one: then for every rule that uses it, in one save.
+
+    To its rules that is the same as when somebody changes the condition in each of them. All of them can have it, or
+    nothing is saved: the error names the device that cannot. Another name alone changes no rule.
+    """
+    if (manager := _require_manager(hass, connection, msg)) is None:
+        return
+    before = dict(manager.entry.options)
+    listed = saved_conditions(before)
+    at = next((index for index, one in enumerate(listed) if one["id"] == msg.get(CONF_SAVED)), None)
+    if CONF_SAVED in msg and at is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "There is no such condition any more.")
+        return
+    if key := refused_saved([one for index, one in enumerate(listed) if index != at], msg["name"]):
+        connection.send_error(msg["id"], *refusal(key))
+        return
+    condition = msg[CONF_CONDITION]
+    saved_id = msg.get(CONF_SAVED) or uuid4().hex[:12]
+    new = at is None or listed[at][CONF_CONDITION] != condition
+    if new:
+        if refused := await _refused_saved(hass, manager, saved_id, condition):
+            connection.send_error(msg["id"], *refused)
+            return
+        # Working a template out takes a moment: what somebody saved meanwhile must not be lost.
+        if (manager := _require_manager(hass, connection, msg)) is None:
+            return
+        if dict(manager.entry.options) != before:
+            connection.send_error(msg["id"], *refusal(SAVED_CHANGED))
+            return
+    one = {"id": saved_id, "name": msg["name"], CONF_CONDITION: condition}
+    listed[slice(at, at + 1) if at is not None else slice(len(listed), None)] = [one]
+    if new:
+        found = {other["id"]: other[CONF_CONDITION] for other in listed}
+        for device_id, old in manager.rules.items():
+            # As when a device gets another kind of rule in the editor: what was set by hand ends.
+            if saved_id in saved_in(old) and _kind(old) != _kind(fill(old, found)):
+                manager.rule_replaced(device_id, False)
+    _update_options(hass, manager, {CONF_SAVED_CONDITIONS: listed})
+    connection.send_result(msg["id"], {CONF_SAVED: saved_id})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/saved/remove", vol.Required(CONF_SAVED): str})
+@callback
+def ws_saved_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Delete a saved condition that no rule uses. The answer has the key to undo it with, for a short time."""
+    if (manager := _require_manager(hass, connection, msg)) is None:
+        return
+    listed = saved_conditions(manager.entry.options)
+    left = [one for one in listed if one["id"] != msg[CONF_SAVED]]
+    if len(left) == len(listed):
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "There is no such condition any more.")
+        return
+    if used := _uses(hass, manager.watched, manager.groups, msg[CONF_SAVED]):
+        # The panel says how many there are. A few by name are enough to find them.
+        names = ", ".join([name for name, _, _ in used[:MAX_USED]] + ["…"] * (len(used) > MAX_USED))
+        connection.send_error(msg["id"], *refusal(SAVED_USED, {"names": names}))
+        return
+    undo = remember_saved(hass, manager, msg[CONF_SAVED])
+    _update_options(hass, manager, {CONF_SAVED_CONDITIONS: left})
+    connection.send_result(msg["id"], {"undo": undo})
 
 
 # The settings, each with what it may be. A file that is imported is held against the same ones: see transfer.py.
@@ -2783,7 +2999,7 @@ async def ws_suggestions_accept(
             connection.send_error(msg["id"], NOT_SUGGESTED, _REFUSED[NOT_SUGGESTED], NOT_SUGGESTED, DOMAIN, names)
             return
         try:
-            rule = RULE_SCHEMA(offered[device_id])
+            rule = with_saved(manager, RULE_SCHEMA(offered[device_id]))
         except vol.Invalid as err:
             connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, f"{names['name']}: {err}")
             return
@@ -2814,4 +3030,4 @@ def _kind(rule: dict) -> str | None:
 @callback
 def _update_options(hass: HomeAssistant, manager: OffDutyManager, changes: dict[str, Any]) -> None:
     """Save the options. Off Duty's update listener reloads it when they really changed."""
-    hass.config_entries.async_update_entry(manager.entry, options={**manager.entry.options, **changes})
+    hass.config_entries.async_update_entry(manager.entry, options=bare_options({**manager.entry.options, **changes}))

@@ -99,6 +99,8 @@ NAMES_NOTHING = {
     ),
     *("boot_auto", "turn_on", "on_fail", "battery_below", "quiet_hours", "value_above", "value_below", "value_minutes"),
     *("stuck_hours", "can_wait"),
+    # Which saved condition: what that looks at is in the map, as if it was written in the rule.
+    "saved",
 }
 # The settings that name an entity a rule or holiday mode reads.
 SETTINGS_IN_THE_MAP = {"holiday_persons", "holiday_calendar", "public_holidays_from", "internet_entity"}
@@ -301,6 +303,8 @@ KINDS: dict[str, tuple[dict[str, Any], str | None]] = {
     "plug_power": ({"entity": "sensor.x", "watts": 5, "minutes": 5}, "sensor.x"),
     "times": ({"start": "22:00", "end": "07:00"}, None),
     "weeks": ({"start": "22:00", "end": "07:00", "weeks": "odd"}, None),
+    # On nothing by itself: what is saved is put in it when the rules are read (tests/test_saved_conditions.py).
+    "saved": ({"saved": "x"}, None),
     "dates": ({"start": "11-01", "end": "03-31"}, None),
     "sun_down": ({}, "sun.sun"),
     "entity": ({"entity": "input_boolean.x", "state": "on"}, "input_boolean.x"),

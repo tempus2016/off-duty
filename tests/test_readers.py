@@ -78,6 +78,8 @@ ADMIN = {
     "off_duty/group/remove",
     "off_duty/undo",
     "off_duty/mode/save",
+    "off_duty/saved/save",
+    "off_duty/saved/remove",
     "off_duty/mode/remove",
     "off_duty/mode/turn",
     "off_duty/settings",
@@ -841,6 +843,8 @@ ONLY_FOR_ADMINS = {
     "": {
         # Where public holidays come from, and which day the next one is.
         "public_holidays",
+        # Their names are somebody's own text.
+        "saved_conditions",
         "internet",
         "not_back_minutes",
         "notify",
@@ -928,8 +932,8 @@ def test_every_key_a_rule_can_have_was_decided() -> None:
         ws._UNLESS,
     )
     can_have = {str(key) for part in parts for key in part} | {"rule", "boot_delay", "tries"}
-    # Only sent when a rule is saved: what is kept is `trial_until`.
-    assert can_have - RULE_KEYS == {"trial_days", "cycle", "waits"}
+    # Only sent when a rule is saved: what is kept is `trial_until`. Of a saved condition a reader gets what is in it, never which one it is.
+    assert can_have - RULE_KEYS == {"trial_days", "cycle", "waits", "saved"}
     assert set(access._RULE) | set(access._RULE_EMPTIED) == RULE_KEYS
     assert set(access._RULE_EMPTIED) == {"template", "word", "host"}
 
@@ -1105,6 +1109,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
                     "tests",
                     "modes[].auto",
                     "public_holidays",
+                    "saved_conditions",
                     "internet",
                     "devices[].boot",
                     "devices[].unused",

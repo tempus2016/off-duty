@@ -95,6 +95,10 @@ MIN_HOLIDAY_NEAR: Final = 1
 MAX_HOLIDAY_NEAR: Final = 50
 # Modes beside holiday mode: a list, each with an id, a name, an icon, what it does and its devices. See modes.py.
 CONF_MODES: Final = "modes"
+# Conditions with a name that several rules use: a list, each with an id, a name and the condition itself. See
+# saved_conditions.py.
+CONF_SAVED_CONDITIONS: Final = "saved_conditions"
+MAX_SAVED: Final = 20
 # Devices that went missing within this many seconds of each other went missing together.
 CAUSE_WINDOW_SECONDS: Final = 120
 # "Everything went missing at once" needs at least this many devices, from at least two integrations.
@@ -229,6 +233,8 @@ CONF_CONDITIONS: Final = "conditions"
 CONF_CONDITION: Final = "condition"
 # The exceptions of a rule: a list of conditions. See RULE_UNLESS.
 CONF_UNLESS: Final = "unless"
+# In a condition of the kind "saved": the id of the saved condition it stands for.
+CONF_SAVED: Final = "saved"
 MAX_EXCEPTIONS: Final = 3
 CONF_NEGATE: Final = "negate"
 MAX_STATES: Final = 10  # that one entity condition waits for
@@ -445,6 +451,10 @@ RULE_WEEKS: Final = "weeks"
 # during an exception. The rule itself is under "condition", in one of the shapes above, and under "unless" are one to
 # three conditions. While one of those holds, the device is on duty whatever the rule says.
 RULE_UNLESS: Final = "unless"
+# The "rule" of a condition that is kept once, with a name, for several rules. 1.0.1 does not know it, so it leaves the
+# device on duty. In the options it has only an id; the condition itself is put in it when the rules are read
+# (`OffDutyManager.watched`), and `conditions` gives that one, as if it was written in the rule.
+RULE_SAVED: Final = "saved"
 
 RULES: Final = [
     RULE_PLUG_OFF,
@@ -488,6 +498,18 @@ TURNABLE: Final = frozenset(
 # What an exception can look at: what can be turned round, and the times of day. Not a plug, its power or a ping, for
 # the same reason.
 EXCEPTIONS: Final = TURNABLE | {RULE_TIMES}
+
+# What can be saved with a name for several rules: what an exception can look at, an empty room, and an access point.
+# Not what is about one device: its plug, the power it uses, its address, or an entity of it that nobody uses.
+SAVABLE: Final = EXCEPTIONS | {RULE_ROOM, RULE_GONE}
+
+# Why a saved condition, or a rule with one, is refused. See saved_conditions.py.
+SAVED_GONE: Final = "saved_gone"
+SAVED_NOT_HERE: Final = "saved_not_here"
+SAVED_NAME: Final = "saved_name"
+SAVED_TOO_MANY: Final = "saved_too_many"
+SAVED_USED: Final = "saved_used"
+SAVED_CHANGED: Final = "saved_changed"
 
 # Why a deleted rule cannot be put back. See undo.py.
 UNDO_GONE: Final = "undo_gone"

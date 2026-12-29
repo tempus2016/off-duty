@@ -2253,5 +2253,46 @@
     "one": "Noin {gone} niistä {lines} varoituksesta ja virheestä, jotka sen integraatio kirjoitti {n} päivässä, tuli, kun se oli levossa tai ei saatavilla",
     "other": "Noin {gone} niistä {lines} varoituksesta ja virheestä, jotka sen integraatio kirjoitti {n} päivässä, tuli, kun se oli levossa tai ei saatavilla"
   },
-  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Onko se silloin tarkoituksella pois päältä? Sääntö niille ajoille lopettaa virheet. Jos sen pitäisi olla päällä, katso ensin Home Assistantin lokia: kyseessä voi olla todellinen vika."
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Onko se silloin tarkoituksella pois päältä? Sääntö niille ajoille lopettaa virheet. Jos sen pitäisi olla päällä, katso ensin Home Assistantin lokia: kyseessä voi olla todellinen vika.",
+  "A change counts for all of them, as if you changed each rule. To delete it, first choose another condition in these rules.": "Muutos koskee niitä kaikkia, aivan kuin muuttaisit jokaista sääntöä. Jos haluat poistaa sen, valitse ensin näihin sääntöihin toinen ehto.",
+  "A saved condition": "Tallennettu ehto",
+  "An empty room or an access point cannot be turned round or be an exception.": "Tyhjää huonetta tai tukiasemaa ei voi kääntää päinvastaiseksi, eikä se voi olla poikkeus.",
+  "Change it in Settings, for all its rules at once.": "Muuta sitä asetuksissa, kaikille sen säännöille kerralla.",
+  "Choose a saved condition.": "Valitse tallennettu ehto.",
+  "Comes with {n} saved conditions: {names}": {
+    "one": "Mukana tulee {n} tallennettu ehto: {names}",
+    "other": "Mukana tulee {n} tallennettua ehtoa: {names}"
+  },
+  "Conditions for several rules": "Ehdot useille säännöille",
+  "Delete": "Poista",
+  "Give a condition a name, for example School holidays, and choose it in the editor of each rule. You then change it in one place.": "Anna ehdolle nimi, esimerkiksi Koululomat, ja valitse se kunkin säännön muokkauksessa. Silloin muutat sitä yhdessä paikassa.",
+  "It is used, so it was not deleted. Take it out of these rules first: {names}": "Se on käytössä, joten sitä ei poistettu. Poista se ensin näistä säännöistä: {names}",
+  "Its rule does not work: its saved condition is not there any more": "Sen sääntö ei toimi: sen tallennettua ehtoa ei enää ole",
+  "No rule uses it yet": "Mikään sääntö ei vielä käytä sitä",
+  "Right now this is not so yet.": "Juuri nyt tämä ei vielä pidä paikkaansa.",
+  "Right now this is not so.": "Juuri nyt tämä ei pidä paikkaansa.",
+  "Right now this is so.": "Juuri nyt tämä pitää paikkansa.",
+  "Save condition": "Tallenna ehto",
+  "Save this condition for other rules": "Tallenna tämä ehto muille säännöille",
+  "Saved as “{name}”. Save the rule as well, to use it here.": "Tallennettu nimellä ”{name}”. Tallenna myös sääntö, jotta sitä käytetään täällä.",
+  "Saved conditions": "Tallennetut ehdot",
+  "Something changed in the meantime, so nothing was saved. Try again.": "Jokin muuttui sillä välin, joten mitään ei tallennettu. Yritä uudelleen.",
+  "The saved condition of this rule is not there any more. Choose another condition.": "Tämän säännön tallennettua ehtoa ei enää ole. Valitse toinen ehto.",
+  "The saved condition {name} is deleted": "Tallennettu ehto {name} on poistettu",
+  "There can be 20 saved conditions. Delete one first.": "Tallennettuja ehtoja voi olla 20. Poista ensin yksi.",
+  "There is a saved condition with that name already. Choose another name.": "Samanniminen tallennettu ehto on jo olemassa. Valitse toinen nimi.",
+  "There is no such condition any more.": "Tätä ehtoa ei enää ole.",
+  "This rule then uses it too. You find it in Settings, to change it for all its rules at once.": "Myös tämä sääntö käyttää sitä silloin. Löydät sen asetuksista, joissa muutat sitä kaikille sen säännöille kerralla.",
+  "To use it, choose “A saved condition” in the editor of a rule. As an exception it keeps a device on duty.": "Käytä sitä valitsemalla ”Tallennettu ehto” säännön muokkauksessa. Poikkeuksena se pitää laitteen käytössä.",
+  "Used by {n} rules": {
+    "one": "Käytössä {n} säännössä",
+    "other": "Käytössä {n} säännössä"
+  },
+  "not there any more": "ei enää olemassa",
+  "when its saved condition is met, which is not there any more": "kun sen tallennettu ehto täyttyy, mutta sitä ei enää ole",
+  "{name} (here: {new})": "{name} (täällä: {new})",
+  "Used by {n} rules: {names}": {
+    "one": "Käytössä {n} säännössä: {names}",
+    "other": "Käytössä {n} säännössä: {names}"
+  }
 }

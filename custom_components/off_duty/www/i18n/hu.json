@@ -2251,5 +2251,46 @@
     "one": "Az integrációja által {n} nap alatt írt {lines} figyelmeztetésből és hibából körülbelül {gone} akkor érkezett, amikor pihenőben volt vagy nem volt elérhető",
     "other": "Az integrációja által {n} nap alatt írt {lines} figyelmeztetésből és hibából körülbelül {gone} akkor érkezett, amikor pihenőben volt vagy nem volt elérhető"
   },
-  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Olyankor szándékosan van kikapcsolva? Egy szabály ezekre az időkre megszünteti a hibákat. Ha bekapcsolva kellene lennie, előbb nézze meg a Home Assistant naplóját: valódi hiba is lehet."
+  "Is it off then, on purpose? A rule for those times ends the errors. If it should be on, look at the log of Home Assistant first: it can be a real fault.": "Olyankor szándékosan van kikapcsolva? Egy szabály ezekre az időkre megszünteti a hibákat. Ha bekapcsolva kellene lennie, előbb nézze meg a Home Assistant naplóját: valódi hiba is lehet.",
+  "A change counts for all of them, as if you changed each rule. To delete it, first choose another condition in these rules.": "A módosítás mindegyikre érvényes, mintha minden szabályt módosítana. A törléséhez előbb válasszon másik feltételt ezekben a szabályokban.",
+  "A saved condition": "Mentett feltétel",
+  "An empty room or an access point cannot be turned round or be an exception.": "Üres helyiség vagy hozzáférési pont nem fordítható meg, és nem lehet kivétel.",
+  "Change it in Settings, for all its rules at once.": "A Beállításokban módosíthatja, egyszerre az összes szabályához.",
+  "Choose a saved condition.": "Válasszon egy mentett feltételt.",
+  "Comes with {n} saved conditions: {names}": {
+    "one": "{n} mentett feltételt hoz magával: {names}",
+    "other": "{n} mentett feltételt hoz magával: {names}"
+  },
+  "Conditions for several rules": "Feltételek több szabályhoz",
+  "Delete": "Törlés",
+  "Give a condition a name, for example School holidays, and choose it in the editor of each rule. You then change it in one place.": "Adjon nevet egy feltételnek, például Iskolai szünet, és válassza ki az egyes szabályok szerkesztőjében. Így egyetlen helyen módosíthatja.",
+  "It is used, so it was not deleted. Take it out of these rules first: {names}": "Használatban van, ezért nem lett törölve. Előbb vegye ki ezekből a szabályokból: {names}",
+  "Its rule does not work: its saved condition is not there any more": "A szabálya nem működik: a mentett feltétele már nem létezik",
+  "No rule uses it yet": "Még egyetlen szabály sem használja",
+  "Right now this is not so yet.": "Jelenleg ez még nem teljesül.",
+  "Right now this is not so.": "Jelenleg ez nem teljesül.",
+  "Right now this is so.": "Jelenleg ez teljesül.",
+  "Save condition": "Feltétel mentése",
+  "Save this condition for other rules": "A feltétel mentése más szabályokhoz",
+  "Saved as “{name}”. Save the rule as well, to use it here.": "Mentve „{name}” néven. Mentse a szabályt is, hogy itt használja.",
+  "Saved conditions": "Mentett feltételek",
+  "Something changed in the meantime, so nothing was saved. Try again.": "Közben valami megváltozott, ezért semmi sem lett mentve. Próbálja újra.",
+  "The saved condition of this rule is not there any more. Choose another condition.": "A szabály mentett feltétele már nem létezik. Válasszon másik feltételt.",
+  "The saved condition {name} is deleted": "A(z) {name} mentett feltétel törölve",
+  "There can be 20 saved conditions. Delete one first.": "Legfeljebb 20 mentett feltétel lehet. Előbb töröljön egyet.",
+  "There is a saved condition with that name already. Choose another name.": "Már van ilyen nevű mentett feltétel. Válasszon másik nevet.",
+  "There is no such condition any more.": "Ez a feltétel már nem létezik.",
+  "This rule then uses it too. You find it in Settings, to change it for all its rules at once.": "Ezután ez a szabály is ezt használja. A Beállításokban találja, ahol egyszerre módosíthatja az összes szabályához.",
+  "To use it, choose “A saved condition” in the editor of a rule. As an exception it keeps a device on duty.": "A használatához válassza a „Mentett feltétel” lehetőséget egy szabály szerkesztőjében. Kivételként üzemben tartja az eszközt.",
+  "Used by {n} rules": {
+    "one": "{n} szabály használja",
+    "other": "{n} szabály használja"
+  },
+  "not there any more": "már nem létezik",
+  "when its saved condition is met, which is not there any more": "amikor a mentett feltétele teljesül, de az már nem létezik",
+  "{name} (here: {new})": "{name} (itt: {new})",
+  "Used by {n} rules: {names}": {
+    "one": "{n} szabály használja: {names}",
+    "other": "{n} szabály használja: {names}"
+  }
 }

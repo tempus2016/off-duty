@@ -39,11 +39,14 @@ from .const import (
     CONF_INTERNET,
     CONF_MODES,
     CONF_PUBLIC_FROM,
+    CONF_SAVED_CONDITIONS,
     DOMAIN,
     SIGNAL_UPDATE,
 )
 from .modes import renamed as renamed_modes
 from .rule_health import renamed
+from .saved_conditions import bare_options, filled
+from .saved_conditions import renamed as renamed_saved
 from .versions import history
 
 _LOGGER = logging.getLogger(__name__)
@@ -136,8 +139,8 @@ class Renames:
 
         True when the options changed: Off Duty starts again for that by itself. Also when Off Duty is not loaded (it failed to start): the rules are right when it next starts.
         """
-        devices: dict[str, dict] = dict(entry.options.get(CONF_DEVICES, {}))
-        groups: list[dict] = list(entry.options.get(CONF_GROUPS, []))
+        # With what is saved put in them, so that the log names every rule it is about.
+        devices, groups = filled(entry.options)
         manager = entry.runtime_data if entry.state is ConfigEntryState.LOADED else None
         changed = False
         # The calendar and the persons of holiday mode by itself follow as well (holidays.py), and so do what
@@ -154,6 +157,10 @@ class Renames:
             modes = holiday.get(CONF_MODES, entry.options.get(CONF_MODES))
             if (now_modes := renamed_modes(modes, old, new)) is not modes:
                 holiday[CONF_MODES] = now_modes
+            # A condition that is saved for several rules, also when none of them uses it yet.
+            kept = holiday.get(CONF_SAVED_CONDITIONS, entry.options.get(CONF_SAVED_CONDITIONS))
+            if (now_kept := renamed_saved(kept, old, new)) is not kept:
+                holiday[CONF_SAVED_CONDITIONS] = now_kept
         changed = bool(holiday)
         for old, new in pairs:
             if manager is not None:
@@ -179,4 +186,4 @@ class Renames:
         options = {**entry.options, **holiday, CONF_DEVICES: devices}
         if groups:
             options[CONF_GROUPS] = groups
-        return self.hass.config_entries.async_update_entry(entry, options=options)
+        return self.hass.config_entries.async_update_entry(entry, options=bare_options(options))

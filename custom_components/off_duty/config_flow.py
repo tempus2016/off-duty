@@ -46,7 +46,6 @@ from .const import (
     CONF_EXERCISE_TEXT,
     CONF_FOLLOWED,
     CONF_GROUP_ALERTS,
-    CONF_GROUPS,
     CONF_HOLIDAY_REPORT,
     CONF_HOST,
     CONF_HOURS,
@@ -221,6 +220,7 @@ from .rules import (
     with_waits,
     without_power,
 )
+from .saved_conditions import filled
 from .signal_watch import signal_sensors
 from .spare import refused_spare
 from .start_order import can_be_first, first_of, refused_order
@@ -343,14 +343,14 @@ class OffDutyOptionsFlow(OptionsFlow):
     def _can_follow(self) -> list[str]:
         """The watched devices this one can be off duty with: not itself, not one that must stay on, no loop."""
         assert self._device_id
-        rules = self.config_entry.options.get(CONF_DEVICES, {})
+        rules = filled(self.config_entry.options)[0]
         return [other for other in rules if not refused_follow(self.hass, rules, self._device_id, other)]
 
     def _every_rule(self) -> dict[str, dict[str, Any]]:
         """The rule of every watched device, its own or the one of its label or room."""
-        options = self.config_entry.options
-        found = members(self.hass, options.get(CONF_DEVICES, {}), options.get(CONF_GROUPS, []))
-        return {**options.get(CONF_DEVICES, {}), **{device_id: rule for device_id, (rule, _) in found.items()}}
+        own, groups = filled(self.config_entry.options)
+        found = members(self.hass, own, groups)
+        return {**own, **{device_id: rule for device_id, (rule, _) in found.items()}}
 
     def _waited_for(self) -> list[str]:
         """The devices this one's rule waits for now. One of them may be gone meanwhile: that is no reason to refuse."""
@@ -487,13 +487,13 @@ class OffDutyOptionsFlow(OptionsFlow):
             if self._rule == RULE_FOLLOWS:
                 rule[CONF_FOLLOWED] = user_input[CONF_FOLLOWED]
                 if refused := refused_follow(
-                    self.hass, self.config_entry.options.get(CONF_DEVICES, {}), self._device_id, rule[CONF_FOLLOWED]
+                    self.hass, filled(self.config_entry.options)[0], self._device_id, rule[CONF_FOLLOWED]
                 ):
                     errors[CONF_FOLLOWED] = refused
             if self._rule == RULE_GONE:
                 rule[CONF_FOLLOWED] = user_input[_REACHED]
                 rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
-                rules = self.config_entry.options.get(CONF_DEVICES, {})
+                rules = filled(self.config_entry.options)[0]
                 if refused := refused_gone(self.hass, rules, self._device_id, rule[CONF_FOLLOWED]):
                     errors[_REACHED] = refused
             if self._rule == RULE_AWAY:
