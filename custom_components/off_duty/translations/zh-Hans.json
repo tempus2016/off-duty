@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "该时间没有任何计划。"
+    },
+    "ask_to_wake": {
+      "message": "这里只有管理员可以唤醒设备。您可以在仪表板卡片或 Off Duty 面板中请求。"
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names} 正在休息。",
     "voice_many": "有 {count} 个设备在休息：{names}。",
     "voice_many_more": "有 {count} 个设备在休息：{names}，还有 {more} 个。",
-    "voice_not_running": "Off Duty 未运行。"
+    "voice_not_running": "Off Duty 未运行。",
+    "ask_title": "{who} 请求：唤醒 {name}",
+    "ask_somebody": "有人",
+    "ask": "它正在休息。您可以在一小时内答复。",
+    "ask_answered_title": "已答复：唤醒 {name}",
+    "answered_ask_while": "{who} 同意唤醒 30 分钟。",
+    "answered_ask_rule": "{who} 同意唤醒，直到规则变化。",
+    "answered_ask_no": "{who} 拒绝了。",
+    "button_ask_while": "30 分钟",
+    "button_ask_rule": "直到规则变化",
+    "button_ask_no": "否",
+    "voice_wake_ask": "只有管理员可以唤醒 {name}。您可以在仪表板或 Off Duty 面板中请求。"
   },
   "system_health": {
     "info": {

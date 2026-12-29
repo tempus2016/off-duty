@@ -14,7 +14,8 @@ kept here, in memory:
 - It ends with its alert: when the device is back, when somebody says they work on it, when the alert is sent
   again (the new notification has new tickets). The manager also looks whether the alert is still open before
   it does anything, so a ticket that was missed here is worth nothing either.
-- It ends after `KEEP` at the latest (`KEEP_REMINDER` for a reminder to charge a battery or to run a device).
+- It ends after `KEEP` at the latest (`KEEP_REMINDER` for a reminder to charge a battery or to run a device, `KEEP_ASK`
+  for a request to wake one).
 - A text that is not a ticket of Off Duty, or one nobody knows, does nothing at all: no answer, no log line
   in the panel. A guess would have to hit one of a handful of numbers out of 2^128.
 
@@ -26,7 +27,8 @@ forgets them all: the buttons of a notification from before it do nothing, until
 ends with `_` and a number, another one on each phone: the place in the list of those the alert went to.
 
 What a button does is in `OffDutyManager.async_asked`. It only ever does what the panel can do too, through
-the same code and with the same limits.
+the same code and with the same limits. The buttons under a request to wake a device are the exception: they do
+something for somebody else, so who pressed counts there, and asking.py looks at all of it.
 """
 
 from __future__ import annotations
@@ -58,12 +60,16 @@ SEEN = "seen"
 ARRIVED = "arrived"
 # Under a reminder to charge a battery or to run a device only: that was done. See charge.py.
 CHARGED = "charged"
+# Under a request to wake a device only, which goes to administrators: see asking.py, which decides about a press.
+ASK_WHILE = "ask_while"
+ASK_RULE = "ask_rule"
+ASK_NO = "ask_no"
 # The order of the buttons, the most useful first. Android shows three at most, so a fourth is left out: that is
 # "working on it", which the panel and the Repairs issue have as well.
 ACTIONS = (TURN_ON, SEEN, ON_PURPOSE, WORKING)
 MOST = 3
 # These stop the alerts about a device, or their repeats: only with the phone unlocked.
-UNLOCKED = frozenset({SEEN, ON_PURPOSE, WORKING, CHARGED})
+UNLOCKED = frozenset({SEEN, ON_PURPOSE, WORKING, CHARGED, ASK_WHILE, ASK_RULE, ASK_NO})
 # The kind of an alert that several devices share. Its tickets have the key of the cause for a device.
 CAUSE = "cause"
 # The kind of a test alert. Its tickets have the place it went to for a device.
@@ -71,6 +77,9 @@ TEST = "test"
 # The button of a reminder (its kind is one of REMINDERS) works longer: charging is for the weekend, and all a press
 # does is to start a count again.
 KEEP_REMINDER = timedelta(days=14)
+# The kind of a request to wake a device, and how long it is open: its buttons work no longer.
+ASK = "ask"
+KEEP_ASK = timedelta(hours=1)
 
 _DATA = f"{DOMAIN}_buttons"
 
@@ -114,9 +123,8 @@ class Buttons:
         made: dict[str, str] = {}
         for action in actions:
             text = secrets.token_hex(16)
-            self._tickets[text] = Ticket(
-                device_id, kind, action, now + (KEEP_REMINDER if kind in REMINDERS else KEEP), places
-            )
+            keep = KEEP_ASK if kind == ASK else KEEP_REMINDER if kind in REMINDERS else KEEP
+            self._tickets[text] = Ticket(device_id, kind, action, now + keep, places)
             made[action] = f"{PREFIX}{text}"
         return made
 
@@ -178,6 +186,15 @@ class Buttons:
         if ticket is None:
             # Made up, or from before a restart. Not answered: there is nobody it is known to be for.
             _LOGGER.debug("A button was pressed that Off Duty does not know")
+            return
+        if ticket.kind == ASK:
+            # Not spent here: a press of somebody it was not sent to must not end it for the others.
+            from .asking import asking  # noqa: PLC0415 - that one imports this module
+
+            place = dict(enumerate(ticket.places)).get(int(number)) if number.isdecimal() and len(number) < 4 else None
+            self.hass.async_create_task(
+                asking(self.hass).async_pressed(ticket, place, event.context.user_id), "off_duty button"
+            )
             return
         # Not imported at the top: the manager imports the alerts, and those import this.
         from .trigger import running  # noqa: PLC0415

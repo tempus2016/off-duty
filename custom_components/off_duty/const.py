@@ -69,6 +69,8 @@ MAX_ENERGY_PRICE: Final = 1000
 CONF_READERS: Final = "readers"
 # Whether the actions and switches are for administrators only. See access.py.
 CONF_ADMINS_CONTROL: Final = "admins_control"
+# With that one: other users cannot wake a device either, and ask an administrator for it. See asking.py.
+CONF_ASK_TO_WAKE: Final = "ask_to_wake"
 MAX_READERS: Final = 100
 CONF_HOLIDAY_PERSONS: Final = "holiday_persons"
 DEFAULT_HOLIDAY_HOURS: Final = 24

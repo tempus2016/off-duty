@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "Inget är planerat till dess."
+    },
+    "ask_to_wake": {
+      "message": "Bara en administratör kan väcka en enhet här. Du kan be om det på instrumentpanelens kort eller i Off Duty-panelen."
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names} är i vila.",
     "voice_many": "{count} enheter är i vila: {names}.",
     "voice_many_more": "{count} enheter är i vila: {names} och {more} till.",
-    "voice_not_running": "Off Duty körs inte."
+    "voice_not_running": "Off Duty körs inte.",
+    "ask_title": "{who} frågar: väck {name}",
+    "ask_somebody": "Någon",
+    "ask": "Den är i vila. Du kan svara i en timme.",
+    "ask_answered_title": "Besvarat: väck {name}",
+    "answered_ask_while": "{who} sa ja, i 30 minuter.",
+    "answered_ask_rule": "{who} sa ja, tills regeln ändras.",
+    "answered_ask_no": "{who} sa nej.",
+    "button_ask_while": "30 minuter",
+    "button_ask_rule": "Tills regeln ändras",
+    "button_ask_no": "Nej",
+    "voice_wake_ask": "Bara en administratör kan väcka {name}. Du kan be om det på instrumentpanelen eller i Off Duty-panelen."
   },
   "system_health": {
     "info": {

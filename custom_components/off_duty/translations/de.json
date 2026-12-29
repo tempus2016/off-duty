@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "Für diese Zeit ist nichts geplant."
+    },
+    "ask_to_wake": {
+      "message": "Hier kann nur ein Administrator ein Gerät wecken. Du kannst auf der Dashboard-Karte oder im Off-Duty-Panel darum bitten."
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names} ist außer Dienst.",
     "voice_many": "{count} Geräte sind außer Dienst: {names}.",
     "voice_many_more": "{count} Geräte sind außer Dienst: {names} und {more} weitere.",
-    "voice_not_running": "Off Duty läuft nicht."
+    "voice_not_running": "Off Duty läuft nicht.",
+    "ask_title": "{who} fragt: {name} wecken",
+    "ask_somebody": "Jemand",
+    "ask": "Es ist außer Dienst. Du kannst eine Stunde lang antworten.",
+    "ask_answered_title": "Beantwortet: {name} wecken",
+    "answered_ask_while": "{who} hat ja gesagt, für 30 Minuten.",
+    "answered_ask_rule": "{who} hat ja gesagt, bis sich die Regel ändert.",
+    "answered_ask_no": "{who} hat nein gesagt.",
+    "button_ask_while": "30 Minuten",
+    "button_ask_rule": "Bis sich die Regel ändert",
+    "button_ask_no": "Nein",
+    "voice_wake_ask": "{name} kann nur ein Administrator wecken. Du kannst auf dem Dashboard oder im Off-Duty-Panel darum bitten."
   },
   "system_health": {
     "info": {

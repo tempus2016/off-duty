@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "Na tę chwilę nic nie zaplanowano."
+    },
+    "ask_to_wake": {
+      "message": "Tylko administrator może tu wybudzić urządzenie. Możesz o to poprosić na karcie pulpitu lub w panelu Off Duty."
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names} jest w spoczynku.",
     "voice_many": "Urządzenia w spoczynku: {count}. {names}.",
     "voice_many_more": "Urządzenia w spoczynku: {count}. {names} i jeszcze {more}.",
-    "voice_not_running": "Off Duty nie działa."
+    "voice_not_running": "Off Duty nie działa.",
+    "ask_title": "{who} prosi: wybudź {name}",
+    "ask_somebody": "Ktoś",
+    "ask": "Jest w spoczynku. Możesz odpowiedzieć przez godzinę.",
+    "ask_answered_title": "Odpowiedziano: wybudź {name}",
+    "answered_ask_while": "{who}: tak, na 30 minut.",
+    "answered_ask_rule": "{who}: tak, do zmiany reguły.",
+    "answered_ask_no": "{who}: nie.",
+    "button_ask_while": "30 minut",
+    "button_ask_rule": "Do zmiany reguły",
+    "button_ask_no": "Nie",
+    "voice_wake_ask": "Tylko administrator może wybudzić {name}. Możesz o to poprosić na pulpicie lub w panelu Off Duty."
   },
   "system_health": {
     "info": {

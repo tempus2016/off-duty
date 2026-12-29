@@ -757,7 +757,7 @@ Home Assistant itself checks this, not the page: every panel command that change
 
 **A user who changes.** Somebody who is made an administrator sees everything, and is taken off the list: if they are an ordinary user again later, they see nothing until you choose *Can look* for them again. A user who is deleted or made inactive is taken off the list too.
 
-**Waking a device** is not part of this. Somebody who should be able to wake a device, and nothing more, gets the [dashboard card](dashboard-card.md) or a [Wake button](entities.md#wake-button-and-switch) on a dashboard.
+**Waking a device** is not part of this. Somebody who should be able to wake a device, and nothing more, gets the [dashboard card](dashboard-card.md) or a [Wake button](entities.md#wake-button-and-switch) on a dashboard. When others have to [ask for a wake](#ask-for-a-wake), a user who can look has the button **Ask** on each device that is off duty.
 
 Who may look is kept in this Home Assistant only. It is never written to a file of rules, and the diagnostics download only says how many users were chosen.
 
@@ -769,9 +769,9 @@ Only administrators can change rules and settings. The [actions](actions-and-eve
 | --- | --- | --- |
 | Pause and resume, start and end a holiday, start and end work on a must-stay-on device, say that somebody is on an alert, set a device off duty by hand, plan that ahead, and clear or take that back | Every user | Administrators |
 | All switches of Off Duty: paused, holiday, by hand, and the one of the rule [A switch says so](rules.md) | Every user | Administrators |
-| Wake a device, with the action, the Wake button, the [dashboard card](dashboard-card.md) or [voice](voice.md) | Every user | Every user |
-| Turn on the switch a rule names for that, by waking the device | Every user | Every user |
-| Start the script a rule names for when the device is back, by waking it | Every user | Every user |
+| Wake a device, with the action, the Wake button, the [dashboard card](dashboard-card.md) or [voice](voice.md) | Every user | Every user, or administrators when the others [have to ask](#ask-for-a-wake) |
+| Turn on the switch a rule names for that, by waking the device | Every user | Whoever may wake it |
+| Start the script a rule names for when the device is back, by waking it | Every user | Whoever may wake it |
 | Start the script a rule names for before it goes off duty, by setting it off duty | Every user | Administrators |
 | Have the [checklist](rules.md#a-season-checklist) of a rule put on its to-do list, by setting the device off duty until a date | Every user | Administrators |
 
@@ -785,7 +785,31 @@ Somebody who is refused reads that only an administrator can do this, and nothin
 
 The [buttons on phone alerts](alerts-and-notifications.md) are not part of this: whoever gets the alert can use them. You choose which phones get alerts, and can turn the buttons off.
 
-This setting is never written to a file of rules, so importing a file cannot change it.
+This setting is never written to a file of rules, so importing a file cannot change it. Neither is the next one.
+
+### Ask for a wake { #ask-for-a-wake }
+
+The games console is off duty until the evening, and somebody wants it now. Turn on **Others ask before a device is woken**, which is there once you chose *Administrators only*. It is off until you do. From then on only administrators can wake a device, and everybody else asks:
+
+1. On the [dashboard card](dashboard-card.md), and in the panel of a user who [can look](#who-sees-the-panel), each device that is off duty has **Ask** in the place of **Wake**.
+2. The administrators get a message on their phones, *Sam asks: wake Games console*, with three buttons: **30 minutes**, **Until its rule changes** and **No**. In the panel the request is at the top of **Needs attention**, with **Answer** and the same three choices.
+3. The first answer counts. The other administrators see who gave it, in the place of the request. Whoever asked sees *waiting for an answer*, and then that the device wakes up, that the answer was no, or that nobody answered.
+
+A yes is the same as **Wake** in the panel, with the [switch](rules.md#wake-turns-a-plug-on) and the [scripts](rules.md#scripts-before-and-after) of its rule.
+
+**Who can ask for what.** A user who can look at the panel, for every device in it. Any other user, for the devices whose off duty sensor they may read in Home Assistant, which are the ones their card shows. An administrator does not ask, and neither does an automation.
+
+**Which phones get it.** Only phones with the Home Assistant app that are in the first list under **Where alerts go**, and only when the user who is logged in to that app is an administrator. Any other place in the list gets nothing: a notify group, a mail, or the phone of somebody who is no administrator. When no such phone is found, the request is only in the panel. The same goes when **Buttons on phone alerts** is off, and during [Do not disturb](alerts-and-notifications.md#do-not-disturb): it is not sent afterwards either.
+
+**Limits.** One open request for each device. A user can ask 5 times an hour, and all users together 15 times. A request ends after an hour, and when the device comes back on duty for another reason.
+
+What you should know:
+
+- Everything is looked at again when a button is pressed: the request must still be open, the press must come from the user whose phone it was sent to, that user must still be an administrator, and the device must still be off duty. If not, nothing happens. The app asks to unlock the phone first.
+- The **action** `off_duty.wake`, the **Wake button** and a wake by **voice** are refused for other users as well. Automations keep working. So does anything that has no user, such as a voice satellite, or a phone button in an automation of your own.
+- A **wall tablet** that is logged in as an ordinary user has *Ask* too. The request then has the name of that user, not of who stands in front of it.
+- **Only administrators see who asked and who answered**, in the message, in the panel and in the log. Users who can only look have the lines *Asked to wake it*, *Wake allowed*, *Wake refused* and *Request ended* in their log, without a name.
+- Requests are in memory only. A change of a setting keeps them, a restart of Home Assistant ends them.
 
 ## First time guide
 

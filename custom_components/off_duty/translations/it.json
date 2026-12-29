@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "Non è pianificato nulla per quel momento."
+    },
+    "ask_to_wake": {
+      "message": "Qui solo un amministratore può svegliare un dispositivo. Puoi chiederlo sulla scheda della plancia o nel pannello Off Duty."
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names} è a riposo.",
     "voice_many": "{count} dispositivi sono a riposo: {names}.",
     "voice_many_more": "{count} dispositivi sono a riposo: {names} e altri {more}.",
-    "voice_not_running": "Off Duty non è in funzione."
+    "voice_not_running": "Off Duty non è in funzione.",
+    "ask_title": "{who} chiede: svegliare {name}",
+    "ask_somebody": "Qualcuno",
+    "ask": "È a riposo. Puoi rispondere per un’ora.",
+    "ask_answered_title": "Risposto: svegliare {name}",
+    "answered_ask_while": "{who} ha detto sì, per 30 minuti.",
+    "answered_ask_rule": "{who} ha detto sì, finché la sua regola non cambia.",
+    "answered_ask_no": "{who} ha detto no.",
+    "button_ask_while": "30 minuti",
+    "button_ask_rule": "Finché la sua regola non cambia",
+    "button_ask_no": "No",
+    "voice_wake_ask": "Solo un amministratore può svegliare {name}. Puoi chiederlo sulla plancia o nel pannello Off Duty."
   },
   "system_health": {
     "info": {

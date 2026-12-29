@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "Silloin alkavaksi ei ole suunniteltu mitään."
+    },
+    "ask_to_wake": {
+      "message": "Vain järjestelmänvalvoja voi herättää laitteen täällä. Voit pyytää sitä kojelaudan kortilla tai Off Duty -paneelissa."
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names} on levossa.",
     "voice_many": "{count} laitetta on levossa: {names}.",
     "voice_many_more": "{count} laitetta on levossa: {names} ja {more} muuta.",
-    "voice_not_running": "Off Duty ei ole käynnissä."
+    "voice_not_running": "Off Duty ei ole käynnissä.",
+    "ask_title": "{who} pyytää: herätä {name}",
+    "ask_somebody": "Joku",
+    "ask": "Se on levossa. Voit vastata tunnin ajan.",
+    "ask_answered_title": "Vastattu: herätä {name}",
+    "answered_ask_while": "{who} vastasi kyllä, 30 minuutiksi.",
+    "answered_ask_rule": "{who} vastasi kyllä, kunnes sen sääntö muuttuu.",
+    "answered_ask_no": "{who} vastasi ei.",
+    "button_ask_while": "30 minuuttia",
+    "button_ask_rule": "Kunnes sen sääntö muuttuu",
+    "button_ask_no": "Ei",
+    "voice_wake_ask": "Vain järjestelmänvalvoja voi herättää laitteen {name}. Voit pyytää sitä kojelaudalla tai Off Duty -paneelissa."
   },
   "system_health": {
     "info": {

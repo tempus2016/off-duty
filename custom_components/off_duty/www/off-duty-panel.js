@@ -182,9 +182,9 @@ let drawingTries = 0;
 /* How far back the bars of the timeline go. The first one comes from the recorder (timeline.py), the others from what Off Duty counts itself (daily.py). */
 const REACHES = { week: N("The last 7 days"), month: N("The last 30 days"), year: N("The last 12 months") };
 const TABS = { overview: N("Overview"), timeline: N("Timeline"), log: N("Log"), settings: N("Settings") };
-// What somebody who may only look can press: nothing here changes anything. Every other control is taken off
+// What somebody who may only look can press: nothing here changes anything ("ask" asks an administrator). Every other control is taken off
 // the page for them, and the server refuses what it would have sent anyway.
-const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "reach", "find-state", "find-clear", "filter", "log-csv", "cause-show", "all-energy", "layout-mode", "layout-move", "layout-reset", "pin-menu", "pin", "unpin", "pin-move", "close", "device", "log-all", "log-retry", "what-if", "what-if-second", "months-text", "yaml-copy"]);
+const LOOKS = new Set(["menu", "tab", "retry", "timeline-retry", "reach", "find-state", "find-clear", "filter", "log-csv", "cause-show", "all-energy", "layout-mode", "layout-move", "layout-reset", "pin-menu", "pin", "unpin", "pin-move", "close", "device", "log-all", "log-retry", "what-if", "what-if-second", "months-text", "yaml-copy", "ask"]);
 
 /**
  * The sections of the overview somebody can move, by the number of columns there is room for. Needs attention
@@ -673,6 +673,11 @@ const ACTIONS = {
   login_expired: N("Login expired"),
   updates_read: N("Looked for updates"),
   visit_failed: N("Short start failed"),
+  // A user asked an administrator to wake a device, and what was said. See asking.py.
+  wake_asked: N("Asked to wake it"),
+  wake_allowed: N("Wake allowed"),
+  wake_refused: N("Wake refused"),
+  wake_unanswered: N("Request ended"),
   // Of a device that is lent out, on the day it should be back.
   lent_due: N("Due back"),
   // Of a device that must stay on and is there: two warnings, and their ends.
@@ -804,6 +809,9 @@ const REASONS = [
   N("Not repeated for {hours} h"),
   N("Not solved after {hours} h"),
   N("Nobody reacted for {minutes} min"),
+  N("Asked by {who}"),
+  N("Answered by {who}"),
+  N("Nobody answered"),
   N("Another device went missing with it"),
   N("Do not disturb until {time}"),
   N("Battery {level}% (under {below}%)"),
@@ -924,6 +932,7 @@ const VALUES = {
   old: "[a-z_]+\\.[a-z0-9_]+",
   new: "[a-z_]+\\.[a-z0-9_]+",
   versions: ".+",
+  who: ".+",
 };
 const REASON_PATTERNS = REASONS.map((text) => {
   const pattern = text.replace(/[\\^$.*+?()[\]|]/g, "\\$&").replace(/\{(\w+)\}/g, (_, key) => `(?<${key}>${VALUES[key]})`);
@@ -935,6 +944,12 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("Off Duty is not loaded"),
   N("Choose where to send alerts first."),
   N("Wait 10 seconds between two tests."),
+  N("You do not need to ask."),
+  N("Off Duty does not watch this device."),
+  N("This device is not off duty."),
+  N("Somebody asked already."),
+  N("That was asked too often. Try again in an hour."),
+  N("That request is over."),
   N("Home Assistant's own notifications"),
   N("That entity belongs to the integration Off Duty would unload, so it could never bring the device back."),
   N("That entity is Off Duty's own, so the rule could end up waiting for itself."),
@@ -2097,6 +2112,8 @@ class OffDutyPanel extends HTMLElement {
     this._closeMenu(false);
     this._layoutUnsub?.then((unsub) => unsub()).catch(() => {});
     this._layoutUnsub = null;
+    this._asksUnsub?.then((unsub) => unsub()).catch(() => {});
+    this._asksUnsub = null;
     clearInterval(this._timer);
     this._whyFollow();
     this._unsub?.then((unsub) => unsub()).catch(() => {});
@@ -2222,6 +2239,17 @@ class OffDutyPanel extends HTMLElement {
       this._layoutUnsub.catch(() => {
         this._layoutUnsub = null;
         this._layoutCame(null);
+      });
+    }
+    // Whether this user asks for a wake, and their requests. An Off Duty from before it does not know the command.
+    if (!this._asksUnsub && this._hass.user?.is_admin === false) {
+      this._asksUnsub = this._hass.connection.subscribeMessage((data) => {
+        this._asks = data;
+        if (this._data && !this._denied) this._render();
+        if (this._data && this._page) this._pageDraw();
+      }, { type: "off_duty/ask/subscribe" });
+      this._asksUnsub.catch(() => {
+        this._asksUnsub = null;
       });
     }
     this._unsub = this._hass.connection.subscribeMessage((data) => this._received(data), { type: "off_duty/subscribe" });
@@ -3455,7 +3483,7 @@ class OffDutyPanel extends HTMLElement {
     // device is doing. Red only when that holds the device off duty.
     const held = (d) => this._ills(d).some((p) => p.stuck);
     // So is a battery that is to be charged, a device that is to be run, and a loan that is over: a device can have all of them, each in a row of its own.
-    const sick = devices.filter((d) => this._ills(d).length || d.charge?.due || d.exercise?.due || d.lent?.due || d.sign_in || d.season_start).sort((a, b) => held(b) - held(a));
+    const sick = devices.filter((d) => this._ills(d).length || d.charge?.due || d.exercise?.due || d.lent?.due || d.sign_in || d.season_start || d.asked).sort((a, b) => held(b) - held(a));
     // The ones that are worked on come first: they are not watched, which nobody should forget.
     const must = devices.filter((d) => isMust(d) && !isWrong(d)).sort((a, b) => !a.maintenance - !b.maintenance);
     const rest = devices.filter((d) => !isMust(d) && !isWrong(d));
@@ -3506,7 +3534,7 @@ class OffDutyPanel extends HTMLElement {
     }
     // A cause says how many devices it has in all, also when the search shows only some of them.
     const whole = new Map(this._byCause(all.wrong).filter((item) => item.cause).map((item) => [item.cause.key, item.members.length]));
-    const attention = [...this._byCause(wrong).map((item) => (item.cause ? { ...item, total: whole.get(item.cause.key) } : item)), ...sick.flatMap((d) => [this._ills(d).length && { sick: d }, d.lent?.due && { lent: d }, d.charge?.due && { charge: d }, d.exercise?.due && { exercise: d }, d.sign_in && { sign: d }, d.season_start && { season: d }].filter(Boolean))];
+    const attention = [...this._byCause(wrong).map((item) => (item.cause ? { ...item, total: whole.get(item.cause.key) } : item)), ...sick.filter((d) => d.asked).map((d) => ({ asked: d })), ...sick.flatMap((d) => [this._ills(d).length && { sick: d }, d.lent?.due && { lent: d }, d.charge?.due && { charge: d }, d.exercise?.due && { exercise: d }, d.sign_in && { sign: d }, d.season_start && { season: d }].filter(Boolean))];
     const isMust = (d) => d.rule.rule === "must_stay_on";
     const holiday = this._data.holiday.devices.length > 0;
     const paused = this._data.pause?.on;
@@ -3544,7 +3572,7 @@ class OffDutyPanel extends HTMLElement {
     this._broad = n === 3;
     // With only rules for labels and rooms there is nothing to search, so no search field for the button to be beside.
     return `${this._pauseLine()}${this._holidayLine()}${devices.length || this._onlyLooks() ? "" : `<div class="end">${this._addButton()}</div>`}
-      ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.sick ? this._sickRow(item.sick) : item.charge ? this._chargeRow(item.charge) : item.exercise ? this._exerciseRow(item.exercise) : item.lent ? this._lentRow(item.lent) : item.sign ? this._signInRow(item.sign) : item.season ? this._seasonRow(item.season) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off || d.value_wrong || d.stuck) || sick.some(held) ? MARKS.bad : MARKS.warn)}
+      ${this._section("wrong", t("Needs attention"), attention, (item) => (item.cause ? this._causeRow(item) : item.asked ? this._askedRow(item.asked) : item.sick ? this._sickRow(item.sick) : item.charge ? this._chargeRow(item.charge) : item.exercise ? this._exerciseRow(item.exercise) : item.lent ? this._lentRow(item.lent) : item.sign ? this._signInRow(item.sign) : item.season ? this._seasonRow(item.season) : this._wrongRow(item)), "", wrong.length + sick.length, wrong.some((d) => d.not_back || d.missing || d.switched_off || d.value_wrong || d.stuck) || sick.some(held) ? MARKS.bad : MARKS.warn)}
       <div class="cols" style="--n:${n}">${columns.map((html) => `<div class="col">${html}</div>`).join("")}</div>`;
   }
 
@@ -3584,7 +3612,7 @@ class OffDutyPanel extends HTMLElement {
       const shared = this._byCause(lists.wrong).some((item) => item.cause && item.members.some((one) => one.id === id));
       return shared ? `<div data-shared>${this._wrongRow(d, true)}</div>` : this._wrongRow(d);
     }
-    if (list === "sick") return this._ills(d).length ? this._sickRow(d) : d.lent?.due ? this._lentRow(d) : d.charge?.due ? this._chargeRow(d) : d.exercise?.due ? this._exerciseRow(d) : d.sign_in ? this._signInRow(d) : this._seasonRow(d);
+    if (list === "sick") return d.asked ? this._askedRow(d) : this._ills(d).length ? this._sickRow(d) : d.lent?.due ? this._lentRow(d) : d.charge?.due ? this._chargeRow(d) : d.exercise?.due ? this._exerciseRow(d) : d.sign_in ? this._signInRow(d) : this._seasonRow(d);
     return { must: () => this._mustRow(d), off: () => this._offRow(d), waking: () => this._wakingRow(d), trial: () => this._trialRow(d), on: () => this._onRow(d) }[list]();
   }
 
@@ -3851,7 +3879,7 @@ class OffDutyPanel extends HTMLElement {
   /** Needs attention that was closed opens by itself for a problem that was not there then. */
   _wrongAgain(all) {
     const what = (d) => [d.id, ...["missing", "not_back", "switched_off", "battery_low", "quiet", "value_wrong", "stuck"].filter((key) => d[key]), d.off_since || d.unavailable_since || d.expected_since || ""].join("|");
-    this._wrongNow = [...all.wrong.map(what), ...all.sick.flatMap((d) => this._ills(d).map((p) => ["rule", d.id, p.key, p.entity || ""].join("|"))), ...all.sick.filter((d) => d.charge?.due).map((d) => `charge|${d.id}`), ...all.sick.filter((d) => d.exercise?.due).map((d) => `exercise|${d.id}`), ...all.sick.filter((d) => d.lent?.due).map((d) => `lent|${d.id}|${d.lent.back}`), ...all.sick.filter((d) => d.sign_in).map((d) => `sign|${d.id}`), ...all.sick.flatMap((d) => (d.season_start?.look || []).map((one) => `season|${d.id}|${one.key}|${one.entity || ""}`))];
+    this._wrongNow = [...all.wrong.map(what), ...all.sick.flatMap((d) => this._ills(d).map((p) => ["rule", d.id, p.key, p.entity || ""].join("|"))), ...all.sick.filter((d) => d.charge?.due).map((d) => `charge|${d.id}`), ...all.sick.filter((d) => d.exercise?.due).map((d) => `exercise|${d.id}`), ...all.sick.filter((d) => d.lent?.due).map((d) => `lent|${d.id}|${d.lent.back}`), ...all.sick.filter((d) => d.sign_in).map((d) => `sign|${d.id}`), ...all.sick.filter((d) => d.asked).map((d) => `asked|${d.id}|${d.asked.at}`), ...all.sick.flatMap((d) => (d.season_start?.look || []).map((one) => `season|${d.id}|${one.key}|${one.entity || ""}`))];
     if (this._folds.wrong !== false) return;
     const now = this._wrongNow;
     if (now.some((one) => !this._wrongSeen.includes(one))) {
@@ -4627,7 +4655,7 @@ class OffDutyPanel extends HTMLElement {
     if (d.lent) return this._row(d, [this._lentSaid(d.lent), note, autos, this._from(d)].filter(Boolean).join(" · "), this._button("lent-back", d, t("It is back")), "", kept);
     // What waited for it at the last look. The versions are texts of its integration.
     const update = d.updates?.length ? lower(t("Update waiting: {versions}", { versions: `\u2068${d.updates.join(", ")}\u2069` })) : "";
-    return this._row(d, [this._reason(d.reason), since, note, update, autos, this._from(d)].filter(Boolean).join(" · "), this._button("wake", d, t("Wake"), t("Wake now")), "", kept);
+    return this._row(d, [this._reason(d.reason), since, note, update, autos, this._from(d), this._askSaid(d)].filter(Boolean).join(" · "), this._onlyLooks() ? this._askButton(d) : this._button("wake", d, t("Wake"), t("Wake now")), "", kept);
   }
 
   _wakingRow(d) {
@@ -4781,6 +4809,34 @@ class OffDutyPanel extends HTMLElement {
     // Kept apart from the rest, whichever way it is written.
     const todo = d.rule.exercise_text ? `\u2068${d.rule.exercise_text}\u2069` : "";
     return this._row(d, [t("Time to run it"), t("off duty for {time}", { time }), todo].filter(Boolean).join(" · "), this._onlyLooks() ? "" : this._button("exercised", d, t("Done"), t("It has run")));
+  }
+
+  /** For a user who may only look, and has to ask for a wake: the server says so, and refuses whom it did not offer it. */
+  _askButton(d) {
+    if (!this._asks?.ask || this._asks.devices[d.id]?.state === "waiting") return "";
+    return this._button("ask", d, t("Ask"), t("Ask to wake it"));
+  }
+
+  /** What became of the request of this user. */
+  _askSaid(d) {
+    const mine = this._onlyLooks() && this._asks?.ask && this._asks.devices[d.id];
+    if (!mine) return "";
+    return mine.state === "waiting" ? t("asked at {when}, waiting for an answer", { when: this._when(mine.at) }) : mine.state === "no" ? t("asked, and the answer was no") : t("asked, and nobody answered");
+  }
+
+  /** Who asked for a wake, for an administrator. See asking.py. */
+  _askedRow(d) {
+    const who = `\u2068${d.asked.name || t("Somebody")}\u2069`;
+    return this._row(d, [t("{who} asks to wake it", { who }), t("since {when}", { when: this._when(d.asked.at) })].join(" · "), this._button("ask-answer", d, t("Answer")));
+  }
+
+  /** The same three answers as the buttons on a phone. */
+  _askAnswer(d) {
+    const who = `<bdi>${esc(d.asked.name || t("Somebody"))}</bdi>`;
+    const act = (answer, label, kind = "") => `<button class="btn ${kind}" type="button" data-do="ask-say" data-id="${esc(d.id)}" data-answer="${answer}">${label}</button>`;
+    this._open(`<h2 id="title" tabindex="-1">${t("Wake {name}?", { name: esc(this._name(d.id, d.name)) })}</h2>
+      <div class="body"><p>${t("{who} asks to wake it", { who })}.</p></div>
+      <div class="acts says">${act("ask_no", t("No"))}<span class="gap"></span>${act("ask_rule", t("Until its rule changes"))}${act("ask_while", t("30 minutes"), "fill")}</div>`);
   }
 
   /** "It asks to sign in again: wake it to sign in". Its integration ran for a minute at night, and could not sign in: see visits.py. */
@@ -5587,7 +5643,8 @@ class OffDutyPanel extends HTMLElement {
         <input id="suggest" name="suggestions" type="checkbox" role="switch" ${suggestions.enabled ? "checked" : ""}></label>${this._history()}`)}
       ${this._data.role ? card("s-who", t("Who sees the panel"), this._who()) : ""}
       ${this._data.admins_control === undefined ? "" : card("s-control", t("Who may control it"), `<div class="set"><div><b>${t("Actions and switches")}</b><small>${t("Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.")} ${t("Waking also turns on the switch a rule names for it.")}</small></div>
-        <select class="field" name="admins_control" aria-label="${t("Who may control it")}"><option value="" ${this._data.admins_control ? "" : "selected"}>${t("Everybody")}</option><option value="admins" ${this._data.admins_control ? "selected" : ""}>${t("Administrators only")}</option></select></div>`)}
+        <select class="field" name="admins_control" aria-label="${t("Who may control it")}"><option value="" ${this._data.admins_control ? "" : "selected"}>${t("Everybody")}</option><option value="admins" ${this._data.admins_control ? "selected" : ""}>${t("Administrators only")}</option></select></div>${this._data.ask_to_wake === undefined ? "" : `<label class="set" for="ask-to-wake" data-asks ${this._data.admins_control ? "" : "hidden"}><span><b>${t("Others ask before a device is woken")}</b><small>${t("Everybody else gets “Ask” instead of “Wake”. The administrators among the phones alerts go to get a message with buttons, and all administrators see it here.")}</small></span>
+        <input id="ask-to-wake" name="ask_to_wake" type="checkbox" role="switch" ${this._data.ask_to_wake ? "checked" : ""}></label>`}`)}
       ${card("s-check", t("Check the rules"), this._checkRows())}
       ${card("s-map", t("What your rules need"), this._mapRows())}
       ${card("s-file", t("Rules as a file"), this._fileRows())}
@@ -6280,6 +6337,7 @@ class OffDutyPanel extends HTMLElement {
       ...(form.internet_entity ? { internet_entity: form.internet_entity.value } : {}),
       ...(form.public_holidays_from ? { public_holidays_from: form.public_holidays_from.value } : {}),
       ...(form.admins_control ? { admins_control: form.admins_control.value === "admins" } : {}),
+      ...(form.ask_to_wake ? { ask_to_wake: form.ask_to_wake.checked } : {}),
       summary: form.summary.checked,
       summary_day: form.summary_day.value,
       summary_time: form.summary_time.value,
@@ -6294,6 +6352,8 @@ class OffDutyPanel extends HTMLElement {
   _countChanges() {
     const saved = { group_alerts: true, summary: false, summary_day: "sun", summary_time: "18:00", energy_price: this._data.energy?.price ?? 0, public_holidays_from: this._publicFrom(), internet_entity: this._data.internet?.entity || "", ...this._data, suggestions: this._data.suggestions.enabled, readers: this._readersSaved() };
     const same = (a, b) => (Array.isArray(a) ? [...a].sort().join() === [...b].sort().join() : a === b);
+    const asks = this._main.querySelector("[data-asks]");
+    if (asks) asks.hidden = this._main.querySelector("form").admins_control.value !== "admins";
     const { do_not_disturb: disturb, do_not_disturb_from: from, do_not_disturb_to: to } = this._main.querySelector("form");
     to?.setCustomValidity(disturb.checked && from.value === to.value ? t("Choose two different times.") : "");
     this._unsaved = Object.entries(this._readSettings()).filter(([key, value]) => !same(value, saved[key])).length;
@@ -8580,6 +8640,7 @@ class OffDutyPanel extends HTMLElement {
     const { all } = this._listsOf(this._data.devices);
     const rows = Object.keys(all).filter((list) => list !== "sick" && all[list].some((one) => one.id === d.id)).map((list) => [t(LISTS[list]), () => this._rowIn(d.id, list, all)]);
     // What there is besides: each is a row of its own in the overview too.
+    if (d.asked) rows.push([t(LISTS.wrong), () => this._askedRow(d)]);
     if (this._ills(d).length) rows.push([t(LISTS.wrong), () => this._sickRow(d)]);
     if (d.lent?.due) rows.push([t(LISTS.wrong), () => this._lentRow(d)]);
     if (d.charge?.due) rows.push([t(LISTS.wrong), () => this._chargeRow(d)]);
@@ -10212,6 +10273,15 @@ class OffDutyPanel extends HTMLElement {
             throw new Error(name ? `${name}: ${text}` : text);
           }
         });
+        return;
+      case "ask":
+        await this._run(el, () => send("ask", { device_id: id }));
+        return;
+      case "ask-answer":
+        if (device?.asked) this._askAnswer(device);
+        return;
+      case "ask-say":
+        await this._run(el, () => send("ask/answer", { device_id: id, answer: el.dataset.answer }));
         return;
       case "wake":
         this._confirmWake(device);

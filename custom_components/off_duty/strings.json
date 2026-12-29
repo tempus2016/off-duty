@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "Nothing is planned for then."
+    },
+    "ask_to_wake": {
+      "message": "Only an administrator can wake a device here. You can ask for it on the dashboard card or in the Off Duty panel."
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names} is off duty.",
     "voice_many": "{count} devices are off duty: {names}.",
     "voice_many_more": "{count} devices are off duty: {names}, and {more} more.",
-    "voice_not_running": "Off Duty is not running."
+    "voice_not_running": "Off Duty is not running.",
+    "ask_title": "{who} asks: wake {name}",
+    "ask_somebody": "Somebody",
+    "ask": "It is off duty. You can answer for an hour.",
+    "ask_answered_title": "Answered: wake {name}",
+    "answered_ask_while": "{who} said yes, for 30 minutes.",
+    "answered_ask_rule": "{who} said yes, until its rule changes.",
+    "answered_ask_no": "{who} said no.",
+    "button_ask_while": "30 minutes",
+    "button_ask_rule": "Until its rule changes",
+    "button_ask_no": "No",
+    "voice_wake_ask": "Only an administrator can wake {name}. You can ask for it on the dashboard or in the Off Duty panel."
   },
   "system_health": {
     "info": {

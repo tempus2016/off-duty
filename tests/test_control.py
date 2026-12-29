@@ -91,7 +91,7 @@ class House:
         try:
             await self.hass.services.async_call(domain, service, data, blocking=True, context=context)
         except ServiceValidationError as err:
-            assert err.translation_key == "admins_only"
+            assert err.translation_key == ("ask_to_wake" if domain == DOMAIN and service == "wake" else "admins_only")
             return False
         finally:
             await self.hass.async_block_till_done()
@@ -150,8 +150,21 @@ async def test_a_user_can_still_wake_a_device(hass: HomeAssistant) -> None:
         assert not house.manager.devices[house.tv].off_duty
 
 
-async def test_administrators_and_automations_are_never_refused(hass: HomeAssistant) -> None:
-    house = await House().build(hass, admins_control=True)
+async def test_with_ask_to_wake_nothing_is_open_to_a_user(hass: HomeAssistant) -> None:
+    """The option on top of it: then `OPEN` is empty. What they do instead is in test_asking.py."""
+    house = await House().build(hass, admins_control=True, ask_to_wake=True)
+    user = await _user(hass)
+    assert await house.call("set", {"device_id": [house.tv]}, None)
+    for service, data in house.calls().items():
+        assert not await house.call(service, data, user), service
+    assert house.manager.devices[house.tv].off_duty
+    # Somebody who was deleted, or whose account is turned off, does not get further.
+    assert not await house.call("wake", house.calls()["wake"], Context(user_id="gone"))
+
+
+@pytest.mark.parametrize("ask", [False, True])
+async def test_administrators_and_automations_are_never_refused(hass: HomeAssistant, ask: bool) -> None:
+    house = await House().build(hass, admins_control=True, ask_to_wake=ask)
     for context in (await _user(hass, GROUP_ID_ADMIN), Context(), None):
         for service, data in house.calls().items():
             assert await house.call(service, data, context), service

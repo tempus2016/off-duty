@@ -97,7 +97,11 @@ ADMIN = {
     "off_duty/yaml",
     "off_duty/tidy/accept",
     "off_duty/tidy/ignore",
+    "off_duty/ask/answer",
 }
+# For every user who is logged in: the dashboard card is for all of them. They answer about the user who calls, and
+# asking.py decides who may ask for what. See test_asking.py.
+ANYBODY = {"off_duty/ask", "off_duty/ask/subscribe"}
 # What a user who may look gets of the snapshot, and nothing else.
 FOR_READERS = {
     "devices",
@@ -129,6 +133,10 @@ NO_REASON = {
     "script_failed",
     "lent_due",
     "updates_read",
+    "wake_asked",
+    "wake_allowed",
+    "wake_refused",
+    "wake_unanswered",
 } | {
     "checklist_added",
     "checklist_failed",
@@ -214,12 +222,12 @@ async def _house(hass: HomeAssistant, **options: Any) -> tuple[Any, str]:
 
 
 async def test_every_command_is_for_looking_or_for_administrators(hass: HomeAssistant) -> None:
-    """A new command must be put in one of the two lists here, or this fails."""
+    """A new command must be put in one of the lists here, or this fails."""
     await add_off_duty(hass, {})
     registered = set(_registered(hass))
-    assert not READ & ADMIN
-    assert registered - READ - ADMIN == set(), "a command that is in neither list"
-    assert (READ | ADMIN) - registered == set(), "a command that is gone"
+    assert not READ & ADMIN and not ANYBODY & (READ | ADMIN)
+    assert registered - READ - ADMIN - ANYBODY == set(), "a command that is in no list"
+    assert (READ | ADMIN | ANYBODY) - registered == set(), "a command that is gone"
 
 
 async def test_a_chosen_user_can_only_look(hass: HomeAssistant, hass_ws_client: Any) -> None:
@@ -227,7 +235,7 @@ async def test_a_chosen_user_can_only_look(hass: HomeAssistant, hass_ws_client: 
     await _house(hass, readers=[reader.id])
     assert role(hass, reader) == "reader"
     for command in _registered(hass):
-        assert _refused(hass, reader, command) is (command not in READ), command
+        assert _refused(hass, reader, command) is (command in ADMIN), command
 
     client = await _connect(hass, hass_ws_client, reader)
     assert (await _call(client, "log"))["success"]
@@ -276,7 +284,7 @@ async def test_a_user_who_was_not_chosen_gets_nothing(
     reader, other = await _user(hass, "Sim Reader"), await _user(hass, "Sim Other")
     await _house(hass, readers=[reader.id])
     assert role(hass, other) is None
-    for command in _registered(hass):
+    for command in READ | ADMIN:
         assert _refused(hass, other, command), command
         assert _refused(hass, None, command), command
     client = await _connect(hass, hass_ws_client, other)
@@ -301,7 +309,7 @@ async def test_nobody_is_chosen_at_first(hass: HomeAssistant, hass_read_only_use
     user = await _user(hass, "Sim Reader")
     for somebody in (user, hass_read_only_user):
         assert role(hass, somebody) is None
-        assert all(_refused(hass, somebody, command) for command in _registered(hass))
+        assert all(_refused(hass, somebody, command) for command in READ | ADMIN)
 
 
 async def test_an_administrator_is_never_turned_away(hass: HomeAssistant) -> None:
@@ -727,7 +735,7 @@ DEVICE_KEYS = {
     "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "waits_answer", "waits_for", "tries", "tries_of", "try_at", "note",
     "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
     "not_back", "expected_since", "maintenance", "boot", "boot_auto", "trial", "paused_off", "paused_reason", "automations_off",
-    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge", "exercise", "forgotten", "lent", "season_start", "sign_in", "updates", "diary", "planned", "earlier",
+    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "seen", "uptime", "unused", "charge", "exercise", "forgotten", "lent", "asked", "season_start", "sign_in", "updates", "diary", "planned", "earlier",
 }  # fmt: skip
 RULE_KEYS = {
     "rule", "entity", "attribute", "state", "states", "watts", "minutes", "hours", "start", "end", "days", "on_duty", "weeks", "public_holidays", "start_offset", "end_offset",
@@ -831,6 +839,7 @@ ONLY_FOR_ADMINS = {
         "never_unload",
         "readers",
         "admins_control",
+        "ask_to_wake",
         "power_report",
         "battery_forecast",
         "season_check",
@@ -1100,7 +1109,7 @@ async def test_a_reader_who_became_an_administrator_must_be_chosen_again(
     await hass.async_block_till_done()
     assert od.options[CONF_READERS] == [other.id]
     assert role(hass, reader) is None
-    assert all(_refused(hass, reader, command) for command in _registered(hass))
+    assert all(_refused(hass, reader, command) for command in set(_registered(hass)) - ANYBODY)
     assert _admin_only(hass) is False and role(hass, other) == "reader"
 
 

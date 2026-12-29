@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "Akkorra semmi sincs tervezve."
+    },
+    "ask_to_wake": {
+      "message": "Itt csak adminisztrátor ébreszthet eszközt. Kérheti az irányítópult kártyáján vagy az Off Duty panelen."
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names} pihenőben van.",
     "voice_many": "{count} eszköz van pihenőben: {names}.",
     "voice_many_more": "{count} eszköz van pihenőben: {names} és még {more}.",
-    "voice_not_running": "Az Off Duty nem fut."
+    "voice_not_running": "Az Off Duty nem fut.",
+    "ask_title": "{who} kéri: {name} ébresztése",
+    "ask_somebody": "Valaki",
+    "ask": "Pihenőben van. Egy óráig válaszolhat.",
+    "ask_answered_title": "Megválaszolva: {name} ébresztése",
+    "answered_ask_while": "{who} igent mondott, 30 percre.",
+    "answered_ask_rule": "{who} igent mondott, a szabálya változásáig.",
+    "answered_ask_no": "{who} nemet mondott.",
+    "button_ask_while": "30 perc",
+    "button_ask_rule": "A szabálya változásáig",
+    "button_ask_no": "Nem",
+    "voice_wake_ask": "{name} eszközt csak adminisztrátor ébresztheti. Kérheti az irányítópulton vagy az Off Duty panelen."
   },
   "system_health": {
     "info": {

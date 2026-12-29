@@ -11,6 +11,9 @@ chose otherwise (the option `admins_control`). Then `async_check_control` turns 
 them but waking a device: a wall tablet with the dashboard card keeps that. Waking also turns on the switch an
 administrator chose in the rule of that device, and starts the script chosen there for when it is back. Whoever
 wakes cannot say which ones. The same goes for the script for when it goes off duty, for whoever may do that.
+
+With one more option (`ask_to_wake`, off by default, only together with `admins_control`) waking is for administrators
+as well: the action, the button entity and Assist. Other users ask for it instead, see asking.py.
 """
 
 from __future__ import annotations
@@ -29,6 +32,7 @@ from .charge import REMINDERS
 from .const import (
     CONF_ABOVE,
     CONF_ADMINS_CONTROL,
+    CONF_ASK_TO_WAKE,
     CONF_ATTRIBUTE,
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
@@ -248,7 +252,8 @@ _RULE_EMPTIED = (CONF_TEMPLATE, CONF_WORD, CONF_HOST)
 # the scripts of a rule, because their reason names one: `script_started`, `script_failed`. For the same reason the two
 # about its to-do list, `checklist_added` and `checklist_failed`, and
 # the three about a spare: `spare_on`, `spare_was_on`, `spare_failed`. And `updates_read`: a version is a text of another
-# integration. A new kind of line is not here, so
+# integration. And the four about a request to wake a device, which name users: `wake_asked`, `wake_allowed`,
+# `wake_refused`, `wake_unanswered`. A new kind of line is not here, so
 # its reason is not shown until somebody decides.
 LOG_REASONS = frozenset(
     {
@@ -362,6 +367,23 @@ async def async_check_control(hass: HomeAssistant, context: Context | None) -> N
 
 
 @callback
+def asks_to_wake(hass: HomeAssistant) -> bool:
+    """Whether a user who is no administrator asks for a wake instead of waking. Nobody does, until one chose that."""
+    entries = hass.config_entries.async_entries(DOMAIN)
+    return admins_control(hass) and any(entry.options.get(CONF_ASK_TO_WAKE, False) for entry in entries)
+
+
+async def async_check_wake(hass: HomeAssistant, context: Context | None) -> None:
+    """Refuse a wake to a user who has to ask for it. By the same rules as `async_check_control`."""
+    if not asks_to_wake(hass):
+        return
+    try:
+        await async_check_control(hass, context)
+    except ServiceValidationError as err:
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="ask_to_wake") from err
+
+
+@callback
 def role(hass: HomeAssistant, user: User | None) -> str | None:
     """What a user is to Off Duty: an administrator, somebody who may look, or nobody (None)."""
     if user is None or not user.is_active:
@@ -470,6 +492,8 @@ def _device(device: dict[str, Any]) -> dict[str, Any]:
         "season_start": None,
         "sign_in": False,
         "updates": [],
+        # Who asked to wake it. Whoever asked gets their own requests in another way: see asking.py.
+        "asked": None,
         # To whom a device is lent and until when: they read "Set by hand".
         "lent": None,
         # What somebody wrote about its outages.

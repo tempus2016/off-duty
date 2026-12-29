@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "その時刻に予定はありません。"
+    },
+    "ask_to_wake": {
+      "message": "ここでデバイスを起こせるのは管理者だけです。ダッシュボードのカードまたは Off Duty パネルで依頼できます。"
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names} が休止中です。",
     "voice_many": "{count} 台のデバイスが休止中です: {names}。",
     "voice_many_more": "{count} 台のデバイスが休止中です: {names}、ほか {more} 台。",
-    "voice_not_running": "Off Duty は動作していません。"
+    "voice_not_running": "Off Duty は動作していません。",
+    "ask_title": "{who} の依頼: {name} を起こす",
+    "ask_somebody": "だれか",
+    "ask": "休止中です。1 時間以内に回答できます。",
+    "ask_answered_title": "回答済み: {name} を起こす",
+    "answered_ask_while": "{who} が 30 分間許可しました。",
+    "answered_ask_rule": "{who} がルールが変わるまで許可しました。",
+    "answered_ask_no": "{who} が「いいえ」と回答しました。",
+    "button_ask_while": "30 分",
+    "button_ask_rule": "ルールが変わるまで",
+    "button_ask_no": "いいえ",
+    "voice_wake_ask": "{name} を起こせるのは管理者だけです。ダッシュボードまたは Off Duty パネルで依頼できます。"
   },
   "system_health": {
     "info": {

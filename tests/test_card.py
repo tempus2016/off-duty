@@ -23,7 +23,7 @@ from custom_components.off_duty.uptime import OUTAGE_SECONDS
 
 from .conftest import add_off_duty
 from .test_holiday_auto import AWAY, House, _away_house, _everybody
-from .test_readers import READ
+from .test_readers import ANYBODY, READ
 from .test_stay_on import Freezer
 from .test_wake_button_switch import PLUG_OFF, SENSOR, _tv
 
@@ -107,9 +107,13 @@ def test_the_card_translates_only_reasons_the_panel_knows() -> None:
 
 
 def test_the_card_asks_nothing_only_an_administrator_may_ask() -> None:
-    """Dashboards are for everybody: states and ordinary actions. Only the timeline is asked for, as in the panel."""
+    """Dashboards are for everybody: states and ordinary actions. Only the timeline is asked for, as in the panel.
+
+    And the two commands every user has: whether they ask for a wake instead of waking, and the request itself.
+    """
     first, timeline = CARD.split("/* How far back the bars of a timeline go. */")
-    assert "callWS" not in first and "off_duty/" not in first and "sendMessagePromise" not in CARD
+    assert set(re.findall(r'"(off_duty/[\w/]+)"', first)) == {"off_duty/ask", "off_duty/ask/subscribe"} == ANYBODY
+    assert first.count("callWS") == 1 and first.count("subscribeMessage") == 1 and "sendMessagePromise" not in CARD
     assert set(re.findall(r'"(off_duty/[\w/]+)"', timeline)) == {"off_duty/timeline", "off_duty/timeline/long"} <= READ
     assert timeline.count("callWS") == 1 and "callWS" not in BARS and "off_duty/" not in BARS
     assert set(re.findall(r'callService\("(\w+)", "(\w+)"', CARD)) == {

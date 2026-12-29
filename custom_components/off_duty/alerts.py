@@ -16,9 +16,13 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
+from .asking import owners
 from .buttons import (
     ACTIONS,
     ARRIVED,
+    ASK_NO,
+    ASK_RULE,
+    ASK_WHILE,
     CAUSE,
     CHARGED,
     MOST,
@@ -86,6 +90,8 @@ ATTENTION = (BATTERY_LOW, QUIET, VALUE_WRONG, STUCK)
 URGENT = (VALUE_WRONG, STUCK)
 # The alerts "I am on it" can be said about, each for itself. The one that devices share has it too.
 SEEN_KINDS = (*KINDS, *ATTENTION)
+# The buttons for which it matters on which phone they are pressed.
+_BY_PLACE = (SEEN, ASK_WHILE, ASK_RULE, ASK_NO)
 # What a press of a button led to, as `OffDutyManager.async_asked` returns it. Each but the first has a text
 # `asked_<this>` and a title `asked_<this>_title` that go back to the phones.
 ASKED_ON = "on"  # the switch is on: the usual message about that says so
@@ -131,6 +137,8 @@ LENT_TAG = "off_duty_lent"
 FORECAST_TAG = "off_duty_battery_forecast"
 SEASON_TAG = "off_duty_season_start"
 SIGN_IN_TAG = "off_duty_sign_in"
+# Of a request to wake a device, with its id behind it.
+ASK_TAG = "off_duty_ask_"
 POWER_TAG = "off_duty_power"
 # Beside the message about the power cut, which may name devices that are still not back.
 POWER_BACK_TAG = "off_duty_power_back"
@@ -1083,6 +1091,42 @@ class Alerts:
         for target in self.notify:
             self.hass.async_create_task(self._take_away(target, SIGN_IN_TAG), "off_duty notify")
 
+    # ------------------------------------------------------------------ a request to wake a device
+
+    async def async_send_ask(self, place: str, state: DeviceState, name: str, ids: dict[str, str]) -> None:
+        """Ask one administrator, on the phone that is theirs. Who that is was looked up in asking.py."""
+        try:
+            who = name or await message_text(self.hass, "ask_somebody")
+            title = await message_text(self.hass, "ask_title", who=who, name=state.name)
+            actions = await self._actions(ids, place)
+            await async_notify(
+                self.hass, place, title, await message_text(self.hass, "ask"), ASK_TAG + state.device_id, actions
+            )
+        except Exception as err:  # noqa: BLE001 - whatever a notifier raises must not stop Off Duty
+            _LOGGER.warning("Could not send a notification to %s: %s", place, err)
+            self.manager.log_summary("notify_failed", f"{place}: {err}")
+
+    async def async_send_asked(self, places: list[str], state: DeviceState, answer: str, admin: str) -> None:
+        """What an administrator said, in the place of the request. A phone that is no administrator's by now only
+        loses the request."""
+        still = await owners(self.hass, places)
+        for place in places:
+            if place not in still:
+                await self._take_away(place, ASK_TAG + state.device_id)
+                continue
+            try:
+                title = await message_text(self.hass, "ask_answered_title", name=state.name)
+                said = await message_text(self.hass, f"answered_{answer}", who=admin)
+                await async_notify(self.hass, place, title, said, ASK_TAG + state.device_id)
+            except Exception as err:  # noqa: BLE001 - whatever a notifier raises must not stop Off Duty
+                _LOGGER.warning("Could not send a notification to %s: %s", place, err)
+
+    @callback
+    def ask_over(self, places: list[str], device_id: str) -> None:
+        """Nobody has to answer any more: take the request away."""
+        for place in places:
+            self.hass.async_create_task(self._take_away(place, ASK_TAG + device_id), "off_duty notify")
+
     # ------------------------------------------------------------------ a power cut
 
     def knows_missing(self, state: DeviceState) -> bool:
@@ -1462,7 +1506,7 @@ class Alerts:
         """The buttons as the apps want them. `ids`: the text each one sends back, by what it does."""
         return [
             {
-                "action": self.buttons.at(text, target) if action == SEEN else text,
+                "action": self.buttons.at(text, target) if action in _BY_PLACE else text,
                 "title": await message_text(self.hass, f"button_{action}"),
                 # Not from a locked phone that lies on the table.
                 **({"authenticationRequired": True} if action in UNLOCKED else {}),

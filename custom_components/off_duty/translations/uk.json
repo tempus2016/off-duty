@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "На цей час нічого не заплановано."
+    },
+    "ask_to_wake": {
+      "message": "Розбудити пристрій тут може лише адміністратор. Попросити можна на картці інформаційної панелі або на панелі Off Duty."
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names} у спокої.",
     "voice_many": "Пристроїв у спокої: {count}. Це {names}.",
     "voice_many_more": "Пристроїв у спокої: {count}. Це {names} і ще {more}.",
-    "voice_not_running": "Off Duty не працює."
+    "voice_not_running": "Off Duty не працює.",
+    "ask_title": "{who} просить: розбудити {name}",
+    "ask_somebody": "Хтось",
+    "ask": "Пристрій у спокої. Відповісти можна протягом години.",
+    "ask_answered_title": "Є відповідь: розбудити {name}",
+    "answered_ask_while": "{who}: так, на 30 хвилин.",
+    "answered_ask_rule": "{who}: так, до зміни його правила.",
+    "answered_ask_no": "{who}: ні.",
+    "button_ask_while": "30 хвилин",
+    "button_ask_rule": "До зміни його правила",
+    "button_ask_no": "Ні",
+    "voice_wake_ask": "Розбудити {name} може лише адміністратор. Попросити можна на інформаційній панелі або на панелі Off Duty."
   },
   "system_health": {
     "info": {

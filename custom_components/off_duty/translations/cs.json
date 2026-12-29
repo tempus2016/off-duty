@@ -586,6 +586,9 @@
     },
     "plan_none": {
       "message": "Na tu dobu není nic naplánováno."
+    },
+    "ask_to_wake": {
+      "message": "Zařízení tu může probudit jen správce. Požádat můžete na kartě ovládacího panelu nebo v panelu Off Duty."
     }
   },
   "services": {
@@ -979,7 +982,18 @@
     "voice_one": "{names} je v klidu.",
     "voice_many": "V klidu je {count} zařízení: {names}.",
     "voice_many_more": "V klidu je {count} zařízení: {names} a {more} dalších.",
-    "voice_not_running": "Off Duty neběží."
+    "voice_not_running": "Off Duty neběží.",
+    "ask_title": "{who} žádá: probudit {name}",
+    "ask_somebody": "Někdo",
+    "ask": "Je v klidu. Odpovědět můžete do hodiny.",
+    "ask_answered_title": "Zodpovězeno: probudit {name}",
+    "answered_ask_while": "{who}: ano, na 30 minut.",
+    "answered_ask_rule": "{who}: ano, do změny pravidla.",
+    "answered_ask_no": "{who}: ne.",
+    "button_ask_while": "30 minut",
+    "button_ask_rule": "Do změny pravidla",
+    "button_ask_no": "Ne",
+    "voice_wake_ask": "{name} může probudit jen správce. Požádat můžete na ovládacím panelu nebo v panelu Off Duty."
   },
   "system_health": {
     "info": {

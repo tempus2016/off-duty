@@ -18,7 +18,8 @@ from homeassistant.helpers.storage import UnsupportedStorageVersionError
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
-from .access import async_any_reader, async_check_control, async_clean_readers
+from .access import async_any_reader, async_check_control, async_check_wake, async_clean_readers
+from .asking import forget as forget_requests
 from .buttons import buttons
 from .const import (
     ATTR_DEVICE_ID,
@@ -150,6 +151,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         return wake_end(dt_util.utcnow(), minutes, at)
 
     async def handle_wake(call: ServiceCall) -> None:
+        await async_check_wake(hass, call.context)
         mgr = manager()
         until = end(call)
         await mgr.async_wake(watched(mgr, call.data[ATTR_DEVICE_ID]), until)
@@ -200,7 +202,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         await manager().async_end_holiday()
 
     def controls(handler: Callable[[ServiceCall], Awaitable[None]]) -> Callable[[ServiceCall], Awaitable[None]]:
-        """For an action that can be for administrators only: all but waking a device. See access.py."""
+        """For an action that can be for administrators only: all but waking a device, which has a check of its own. See access.py."""
 
         async def checked(call: ServiceCall) -> None:
             await async_check_control(hass, call.context)
@@ -290,6 +292,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: OffDutyConfigEntry) -> 
     unloaded_entries(hass).clear()
     # One that runs for a visit at that moment (visits.py) goes on running.
     hass.data[DOMAIN].pop("visit", None)
+    forget_requests(hass)
     # After the integrations: the automations Off Duty switched off most likely use their entities.
     await manager.async_restore_automations()
     await manager.async_remove_store()

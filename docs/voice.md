@@ -18,6 +18,8 @@ Voice can ask and wake, nothing else. (A wake can [turn a plug on](rules.md#wake
 | *What is off duty?* · *Which devices are off duty?* · *Is anything off duty?* | The names of the devices that are off duty |
 | *Wake the printer* · *Wake up the printer* · *Put the printer back on duty* | *Waking Workshop 3D printer.* The same as [Wake](the-panel.md) in the panel: back on duty now, until its rule next changes |
 
+Where others [have to ask for a wake](the-panel.md#ask-for-a-wake), Assist does not wake a device for a user who is no administrator, and says to ask in Off Duty. A voice satellite has no user, so it goes on waking the devices you exposed: expose them only where that is fine.
+
 For a device that [must stay on](must-stay-on.md) the answer is *Freezer must stay on, and it is there*, or that it is missing and since when, that one of its values is [wrong](must-stay-on.md#a-value-that-is-wrong) or [stuck](must-stay-on.md#a-value-that-is-stuck), or that somebody is working on it. It cannot be woken: there is nothing to wake.
 
 A wake is refused while the plug in the device's rule is still off: setting the device up would only fail. Turn the plug on first, by voice if the plug is exposed to Assist (*Turn on the workshop plug*). When an administrator chose that plug under [Waking turns this on first](rules.md#wake-turns-a-plug-on), the wake turns it on instead, whether the plug is exposed or not.

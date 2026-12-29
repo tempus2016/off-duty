@@ -28,7 +28,9 @@ from .access import (
     role,
 )
 from .alerts import SEEN_KINDS
+from .asking import NOT_NEEDED, NOT_OFF, OPEN, TOO_MANY, UNKNOWN, CannotAsk, asking
 from .automations import refused_automation, wanted_of
+from .buttons import ASK_NO, ASK_RULE, ASK_WHILE
 from .charge import CHARGE, REMINDERS
 from .coming import KINDS
 from .const import (
@@ -51,6 +53,7 @@ from .const import (
     CONF_ADMINS_CONTROL,
     CONF_ALERT_BUTTONS,
     CONF_AREA,
+    CONF_ASK_TO_WAKE,
     CONF_ATTRIBUTE,
     CONF_AUTOMATIONS,
     CONF_BATTERY_BELOW,
@@ -1206,6 +1209,9 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_suggestions_watch,
         ws_suggestions_accept,
         ws_guide_seen,
+        ws_ask,
+        ws_ask_subscribe,
+        ws_ask_answer,
     ):
         websocket_api.async_register_command(hass, command)
     # Here, not at the top: the rules as a file are held against the checks of this module.
@@ -2295,6 +2301,8 @@ SETTINGS: dict[str, Any] = {
     CONF_READERS: vol.All(vol.Length(max=MAX_READERS), [vol.All(str, vol.Length(min=1, max=64))], vol.Unique()),
     # Whether only administrators may use the actions and switches, except to wake a device. See access.py.
     CONF_ADMINS_CONTROL: cv.boolean,
+    # Whether other users then ask for a wake instead of waking. See asking.py.
+    CONF_ASK_TO_WAKE: cv.boolean,
 }
 _ALWAYS_SENT = (CONF_BOOT_DELAY, CONF_MISSING_MINUTES)
 # The settings a file of rules never carries: they name things of this house. See transfer.py.
@@ -2314,7 +2322,74 @@ NOT_IN_A_FILE = (
     CONF_ENERGY_PRICE,
     CONF_READERS,
     CONF_ADMINS_CONTROL,
+    CONF_ASK_TO_WAKE,
 )
+
+
+_CANNOT_ASK = {
+    NOT_NEEDED: "You do not need to ask.",
+    UNKNOWN: "Off Duty does not watch this device.",
+    NOT_OFF: "This device is not off duty.",
+    OPEN: "Somebody asked already.",
+    TOO_MANY: "That was asked too often. Try again in an hour.",
+}
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "off_duty/ask", vol.Required(ATTR_DEVICE_ID): vol.All(str, vol.Length(max=64))}
+)
+@callback
+def ws_ask(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Ask an administrator to wake a device. For every user who is logged in: asking.py says who may, and for what."""
+    if manager := _require_manager(hass, connection, msg):
+        try:
+            manager.asking.ask(manager, connection.user, msg[ATTR_DEVICE_ID])
+        except CannotAsk as err:
+            connection.send_error(msg["id"], err.key, _CANNOT_ASK[err.key])
+            return
+        connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): "off_duty/ask/subscribe"})
+@callback
+def ws_ask_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Send whether this user asks for a wake, with their own requests, and again each time that changes.
+
+    For every user who is logged in, because the dashboard card is for all of them. There is nothing in it about
+    anybody else.
+    """
+    last: dict[str, Any] | None = None
+
+    @callback
+    def send() -> None:
+        nonlocal last
+        now = asking(hass).shown_to(connection.user)
+        if now != last:
+            last = now
+            connection.send_event(msg["id"], now)
+
+    connection.subscriptions[msg["id"]] = async_dispatcher_connect(hass, SIGNAL_UPDATE, send)
+    connection.send_result(msg["id"])
+    send()
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/ask/answer",
+        vol.Required(ATTR_DEVICE_ID): str,
+        vol.Required("answer"): vol.In([ASK_WHILE, ASK_RULE, ASK_NO]),
+    }
+)
+@websocket_api.async_response
+async def ws_ask_answer(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """An administrator answers a request in the panel, as with the buttons on a phone."""
+    if manager := _require_manager(hass, connection, msg):
+        state = manager.devices.get(msg[ATTR_DEVICE_ID])
+        if state is None or not await manager.asking.async_answer(manager, state, msg["answer"], connection.user):
+            connection.send_error(msg["id"], "over", "That request is over.")
+            return
+        connection.send_result(msg["id"])
 
 
 @websocket_api.require_admin
