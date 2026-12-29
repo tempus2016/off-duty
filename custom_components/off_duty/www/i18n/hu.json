@@ -2302,5 +2302,18 @@
   "Kept loaded while an update is being installed": "Betöltve marad, amíg egy frissítés települ",
   "Update waiting, as of {date}: {versions}": "Frissítés vár, utoljára ellenőrizve: {date}: {versions}",
   "Updates": "Frissítések",
-  "Version {version}": "{version} verzió"
+  "Version {version}": "{version} verzió",
+  "QR label": "QR-matrica",
+  "QR labels": "QR-matricák",
+  "Size": "Méret",
+  "Small": "Kicsi",
+  "Large": "Nagy",
+  "On the label": "A matricán",
+  "Anybody who walks past can read it.": "Bárki elolvashatja, aki arra jár.",
+  "Address in the code": "Cím a kódban",
+  "The one you use now": "Amelyiket most használja",
+  "The label only works where this address works, and for somebody who can sign in there.": "A matrica csak ott működik, ahol ez a cím működik, és csak annak, aki ott be tud jelentkezni.",
+  "Print": "Nyomtatás",
+  "Save picture": "Kép mentése",
+  "No print window? Then this app cannot print. Save the picture and print that.": "Nem nyílt meg a nyomtatási ablak? Akkor ez az alkalmazás nem tud nyomtatni. Mentse el a képet, és nyomtassa ki azt."
 }

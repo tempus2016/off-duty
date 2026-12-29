@@ -190,9 +190,10 @@ The search stays as it is while you open a device, change its rule, or look at t
 
 - **Boot delay…** gives all of them the same boot delay. Leave the field empty to give them the default of the settings again. A delay that [gets longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself) begins again from there.
 - **Set off duty** puts all of them off duty by hand: until you wake them, until a date, or until they are seen again. Or [once, from one moment to another](rules.md#off-duty-once).
+- **QR labels** makes a [label to print](#a-label-with-a-qr-code) for each of them. It changes nothing.
 - **Stop watching** deletes their rules. It asks first, and says how many devices it is about.
 
-Each of these names the devices before anything changes, and saves all of them in one go. A device the change is not for is left as it is, and the question says which and why:
+Each change names the devices before anything happens, and saves all of them in one go. A device the change is not for is left as it is, and the question says which and why:
 
 | | Left as it is |
 |---|---|
@@ -251,6 +252,29 @@ A device that was off for weeks often has a firmware update waiting when it is b
 - There is no message about it, and users who [may only look](#who-sees-the-panel) do not see it.
 
 While an update is being installed, the integration of the device [stays loaded](how-it-works.md#while-an-update-is-being-installed).
+
+### A label with a QR code
+
+Which box are the Christmas lights in, and what is this plug for? **QR label** at the bottom of the page of a device makes a label to stick on it. Scan it with the camera of a phone, and the page of that device opens. For several labels at once, use **Select** in the Overview and then [**QR labels**](#several-devices-at-once).
+
+On the label are the name of the device, its rule in words, and the code. You choose the rest:
+
+- **Small** is 56 × 25 mm, for example for labels of 62 × 29 or 57 × 32 mm. **Large** is 90 × 48 mm, for example for 100 × 62 mm. With a very long address the label gets a little larger, so that a phone can still read the code. The size is under each label.
+- **Rule** is on it unless you take the tick away. A long rule ends with …, and a large label has room for more of it.
+- **Where it is kept** is only offered when you [wrote that down](rules.md#a-note-and-where-the-device-is-kept), and only on the label when you tick it: anybody who walks past can read a label. Your note is never on it.
+- **Address in the code** is the one you have the panel open with. When Home Assistant knows other ones (*Settings → System → Network*, or Home Assistant Cloud), you can choose one of those. **The label only works where that address works**: one with an address at home, such as `http://192.168.1.10:8123`, opens on your own Wi-Fi and not elsewhere. When the address changes, print new labels.
+
+**Print** opens the print window of your browser. On A4 or Letter the labels are side by side, with a line to cut along. On a label printer each label is a page of its own: choose the size of your labels as the paper size. Leave the scale at 100 %.
+
+**Save picture** under a label saves it as a PNG file, or opens the menu for sharing on a phone that has one for pages like this. Use it for the app of a label printer, or when there is no print window: **the Home Assistant app for Android and iPhone has no way to print**. You can also open Home Assistant in the browser of the phone and print there.
+
+Good to know:
+
+- Whoever scans a label signs in to Home Assistant as usual, and sees what they [may see](#who-sees-the-panel). A user who may not see Off Duty gets no page of it: Home Assistant shows its own start page, or the panel says that they have no access. There is no password or token in the code, but anybody who scans it can read the address of your Home Assistant.
+- The label shows the rule of the day you printed it. The page behind the code is always up to date.
+- For a device that was removed, or has no rule any more, the page [says so](#the-page-of-a-device). A device that you remove from Home Assistant and add again can be a new one, which needs a new label.
+- The code is made in your browser. Nothing is sent anywhere for it.
+- Only administrators can make labels.
 
 ## The editor
 

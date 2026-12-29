@@ -183,6 +183,8 @@ const WATCH = {
 let drawing = null;
 let drawingLoad = null;
 let drawingTries = 0;
+/** How often the file for labels did not load. */
+let labelTries = 0;
 
 /* How far back the bars of the timeline go. The first one comes from the recorder (timeline.py), the others from what Off Duty counts itself (daily.py). */
 const REACHES = { week: N("The last 7 days"), month: N("The last 30 days"), year: N("The last 12 months") };
@@ -2535,6 +2537,52 @@ class OffDutyPanel extends HTMLElement {
     style.textContent = drawing.STYLE;
     // Before the panel's own, which has the last word.
     this.shadowRoot.prepend(style);
+  }
+
+  /** What makes labels (off-duty-label.js). Loaded when somebody asks for one, and tried again after it failed, as the bars. */
+  async _loadLabels() {
+    const from = new URL(import.meta.url);
+    const again = labelTries ? `${from.search ? "&" : "?"}again=${labelTries}` : "";
+    let made;
+    try {
+      made = await import(new URL(`off-duty-label.js${from.search}${again}`, from));
+    } catch {
+      labelTries++;
+      throw new Error();
+    }
+    if (this.shadowRoot.querySelector("style.label")) return made;
+    const style = document.createElement("style");
+    style.className = "label";
+    style.textContent = made.STYLE;
+    this.shadowRoot.prepend(style);
+    return made;
+  }
+
+  /**
+   * Labels to print for devices. Only for an administrator: nobody else is sent where a device is kept.
+   * The code has the address the panel is open with, or another one Home Assistant is reached at. Never more of it
+   * than where it is: a login or a token has no place on a label. `page` is the device whose page asks, if one does.
+   */
+  async _askLabels(page, ids) {
+    const [made, known] = await Promise.all([this._loadLabels(), this._hass.callWS({ type: "network/url" }).catch(() => null)]);
+    const devices = this._data.devices.filter((d) => ids.includes(d.id)).sort(byName);
+    // Closed, or another one opened, while that was loading.
+    if (!devices.length || (page ? !this._pageShown() || this._page.id !== page : this._dialog.open)) return;
+    const look = getComputedStyle(this);
+    made.ask({
+      t, esc,
+      number: formatNumber,
+      font: look.fontFamily,
+      rtl: look.direction === "rtl",
+      addresses: made.addresses(window.location.origin, [known?.internal, known?.external, known?.cloud]),
+      open: (html) => {
+        this._open(html);
+        return this._dialog;
+      },
+      unchanged: () => (this._edited = false),
+      fail: (err) => this._fail(err),
+      save: (name, bytes, type) => this._saveFile(name, bytes, type),
+    }, devices.map((d) => ({ id: d.id, name: this._name(d.id, d.name), rule: this._versionSaid(d.rule), place: d.rule.stored_at })));
   }
 
   /** How the panel says what is with the bars. */
@@ -7235,7 +7283,7 @@ class OffDutyPanel extends HTMLElement {
     if (!bar.firstChild) {
       const button = (what, label, kind = "") => `<button class="btn ${kind}" type="button" data-do="several-${what}" data-several>${label}</button>`;
       bar.setAttribute("aria-label", t("Chosen devices"));
-      bar.innerHTML = `<span role="status"></span>${button("boot", t("Boot delay…"))}${button("set", t("Set off duty"))}${button("remove", t("Stop watching"), "danger")}<button class="btn" type="button" data-do="pick-mode">${t("Done")}</button>`;
+      bar.innerHTML = `<span role="status"></span>${button("boot", t("Boot delay…"))}${button("set", t("Set off duty"))}${button("label", t("QR labels"))}${button("remove", t("Stop watching"), "danger")}<button class="btn" type="button" data-do="pick-mode">${t("Done")}</button>`;
     }
     const hidden = [...picked].filter((id) => !this._seen?.ids.has(id)).length;
     const said = picked.size ? [tn(picked.size, "{n} chosen", "{n} chosen"), hidden ? tn(hidden, "{n} not shown", "{n} not shown") : ""].filter(Boolean).join(" · ") : t("Nothing chosen");
@@ -9482,7 +9530,7 @@ class OffDutyPanel extends HTMLElement {
       this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button>
           <h2 id="title" tabindex="-1">${esc(this._name(d.id, d.name))}<small>${esc(where)}</small></h2>${this._pinButton(d.id)}</div>
         <div class="body" data-page>${["state", "updates", "why", "uptime", "rule", "outages", "months", "week", "log"].map((part) => `<section data-part="${part}"></section>`).join("")}</div>
-        <div class="acts"><button class="btn" type="button" data-do="close">${t("Close")}</button><span class="gap"></span>${this._onlyLooks() ? "" : `<button class="btn fill" type="button" data-do="edit" data-id="${esc(d.id)}">${t("Change rule")}</button>`}</div>`, "full device");
+        <div class="acts"><button class="btn" type="button" data-do="close">${t("Close")}</button><span class="gap"></span>${this._onlyLooks() ? "" : `<button class="btn" type="button" data-do="label" data-id="${esc(d.id)}">${t("QR label")}</button><button class="btn fill" type="button" data-do="edit" data-id="${esc(d.id)}">${t("Change rule")}</button>`}</div>`, "full device");
     }
     const parts = this._pageParts(d);
     const focused = this.shadowRoot.activeElement;
@@ -11180,6 +11228,15 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "pick-all":
         this._pickEvery(el);
+        return;
+      case "label":
+      case "several-label":
+        try {
+          await this._askLabels(id, id ? [id] : [...this._picked]);
+        } catch (err) {
+          if (this._dialog.open) this._fail(err);
+          else this._toast(t(problem(err)));
+        }
         return;
       case "several-boot":
       case "several-set":

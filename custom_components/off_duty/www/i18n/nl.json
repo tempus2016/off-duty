@@ -2304,5 +2304,18 @@
   "Kept loaded while an update is being installed": "Blijft geladen zolang een update wordt geïnstalleerd",
   "Update waiting, as of {date}: {versions}": "Update beschikbaar, gezien op {date}: {versions}",
   "Updates": "Updates",
-  "Version {version}": "Versie {version}"
+  "Version {version}": "Versie {version}",
+  "QR label": "QR-sticker",
+  "QR labels": "QR-stickers",
+  "Size": "Formaat",
+  "Small": "Klein",
+  "Large": "Groot",
+  "On the label": "Op de sticker",
+  "Anybody who walks past can read it.": "Iedereen die langsloopt kan het lezen.",
+  "Address in the code": "Adres in de code",
+  "The one you use now": "Dat je nu gebruikt",
+  "The label only works where this address works, and for somebody who can sign in there.": "De sticker werkt alleen waar dit adres werkt, en voor iemand die daar kan inloggen.",
+  "Print": "Afdrukken",
+  "Save picture": "Afbeelding opslaan",
+  "No print window? Then this app cannot print. Save the picture and print that.": "Geen afdrukvenster? Dan kan deze app niet afdrukken. Sla de afbeelding op en druk die af."
 }

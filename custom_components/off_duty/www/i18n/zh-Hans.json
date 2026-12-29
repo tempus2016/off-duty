@@ -2190,5 +2190,18 @@
   "Kept loaded while an update is being installed": "正在安装更新，因此保持加载",
   "Update waiting, as of {date}: {versions}": "有可用更新（截至 {date}）：{versions}",
   "Updates": "更新",
-  "Version {version}": "版本 {version}"
+  "Version {version}": "版本 {version}",
+  "QR label": "二维码标签",
+  "QR labels": "二维码标签",
+  "Size": "尺寸",
+  "Small": "小",
+  "Large": "大",
+  "On the label": "标签上的内容",
+  "Anybody who walks past can read it.": "路过的人都能看到。",
+  "Address in the code": "二维码中的地址",
+  "The one you use now": "您现在使用的地址",
+  "The label only works where this address works, and for somebody who can sign in there.": "只有在能打开此地址的地方，并且能在那里登录的人，标签才有用。",
+  "Print": "打印",
+  "Save picture": "保存图片",
+  "No print window? Then this app cannot print. Save the picture and print that.": "没有出现打印窗口？那么此应用无法打印。请保存图片，然后打印图片。"
 }

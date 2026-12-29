@@ -2190,5 +2190,18 @@
   "Kept loaded while an update is being installed": "업데이트를 설치하는 동안 로드 유지",
   "Update waiting, as of {date}: {versions}": "업데이트 대기 중({date} 기준): {versions}",
   "Updates": "업데이트",
-  "Version {version}": "버전 {version}"
+  "Version {version}": "버전 {version}",
+  "QR label": "QR 라벨",
+  "QR labels": "QR 라벨",
+  "Size": "크기",
+  "Small": "작게",
+  "Large": "크게",
+  "On the label": "라벨에 넣을 내용",
+  "Anybody who walks past can read it.": "지나가는 누구나 읽을 수 있습니다.",
+  "Address in the code": "코드에 담긴 주소",
+  "The one you use now": "지금 사용 중인 주소",
+  "The label only works where this address works, and for somebody who can sign in there.": "라벨은 이 주소가 열리는 곳에서, 그곳에 로그인할 수 있는 사람에게만 작동합니다.",
+  "Print": "인쇄",
+  "Save picture": "그림 저장",
+  "No print window? Then this app cannot print. Save the picture and print that.": "인쇄 창이 열리지 않았나요? 그러면 이 앱은 인쇄할 수 없습니다. 그림을 저장해서 인쇄하세요."
 }

@@ -1199,9 +1199,9 @@ Why does this rule exist? And in which box is that thing? Under *More options* i
 - **Note** is for the reason behind a rule, or anything else worth remembering: *the timer of the fence stops the Wi-Fi at night*. At most 500 characters. The first two lines are on the device's row in the Overview, and the editor has all of it. A device that [must stay on](must-stay-on.md) can have one too, and so can the rule of [a label or a room](#a-rule-for-a-label-or-a-room), where it is shown on the row of that rule.
 - **Where it is kept** is for a device that is packed away, such as the Christmas lights: *loft, blue box*. At most 100 characters. The row says *Kept in: loft, blue box* while the device is off duty, and nothing while it is on duty. It is not for a device that must stay on, and not for a label or a room: each device has its own place.
 
-The [search](the-panel.md#search-and-filter) finds both, as far as the Overview shows them.
+The [search](the-panel.md#search-and-filter) finds both, as far as the Overview shows them. You can print the place on [a label with a QR code](the-panel.md#a-label-with-a-qr-code).
 
-**Only administrators see them**, in the panel and nowhere else. They are not in the log, a reason, the name of an integration, the calendar, a notification, an entity or the dashboard card, voice does not say them, and the [diagnostics](troubleshooting.md) only tell that a rule has them. Somebody who [can look](the-panel.md#who-sees-the-panel) does not get them.
+**Only administrators see them**, in the panel and nowhere else, unless you tick the place for a label. They are not in the log, a reason, the name of an integration, the calendar, a notification, an entity or the dashboard card, voice does not say them, and the [diagnostics](troubleshooting.md) only tell that a rule has them. Somebody who [can look](the-panel.md#who-sees-the-panel) does not get them.
 
 | When you | The note | Where it is kept |
 | --- | --- | --- |

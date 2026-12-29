@@ -2235,5 +2235,18 @@
   "Kept loaded while an update is being installed": "Bir güncelleme kurulurken yüklü kalıyor",
   "Update waiting, as of {date}: {versions}": "Bekleyen güncelleme, {date} itibarıyla: {versions}",
   "Updates": "Güncellemeler",
-  "Version {version}": "Sürüm {version}"
+  "Version {version}": "Sürüm {version}",
+  "QR label": "QR etiketi",
+  "QR labels": "QR etiketleri",
+  "Size": "Boyut",
+  "Small": "Küçük",
+  "Large": "Büyük",
+  "On the label": "Etikette",
+  "Anybody who walks past can read it.": "Yoldan geçen herkes okuyabilir.",
+  "Address in the code": "Koddaki adres",
+  "The one you use now": "Şu anda kullandığınız",
+  "The label only works where this address works, and for somebody who can sign in there.": "Etiket yalnızca bu adresin çalıştığı yerde ve orada oturum açabilen biri için çalışır.",
+  "Print": "Yazdır",
+  "Save picture": "Resmi kaydet",
+  "No print window? Then this app cannot print. Save the picture and print that.": "Yazdırma penceresi açılmadı mı? O zaman bu uygulama yazdıramıyor. Resmi kaydedin ve onu yazdırın."
 }
