@@ -369,6 +369,10 @@ in the panel. A device whose integration cannot connect right now is listed the 
   use (a year for a rule with dates) it says so: *Its rule was last used 74 days ago (Projector plug is never
   off)*. *Review* opens the editor, where you stop watching the device or press *Keep it*. Off Duty never removes
   a rule by itself.
+- **A rule you correct by hand.** Somebody wakes the TV every Friday evening while its rule has it off duty. After 3
+  of the last 4 Fridays it says so: *Fri: woken by hand around 20:00, 4 of the last 4 times*. *Review* opens the editor
+  with a changed rule filled in, such as the same hours except on Fridays. Nothing changes until you save. Only
+  administrators see it, and who it was is not kept.
 - **A device that never comes back.** Off duty for 180 days without a break, and it asks: *do you still have it?*
   Ask again in 6 months, never ask again, or stop watching it. Not for a rule with dates or a device you lent out.
 - **One rule instead of many.** When at least 4 devices in one room, or with one label, have exactly the same rule,

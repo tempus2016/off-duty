@@ -2629,13 +2629,20 @@ async def ws_suggestions_scan(
 
 @websocket_api.require_admin
 @websocket_api.websocket_command(
-    {vol.Required("type"): "off_duty/suggestions/ignore", vol.Required(ATTR_DEVICE_ID): str}
+    {
+        vol.Required("type"): "off_duty/suggestions/ignore",
+        vol.Required(ATTR_DEVICE_ID): str,
+        # Of a device with a rule: "rule" for a better one (better_rule.py), nothing for its boot delay.
+        vol.Optional("about"): "rule",
+    }
 )
 @callback
 def ws_suggestions_ignore(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """Never suggest this device again. For a device with a rule: not the boot delay that is suggested for it now."""
+    """Never suggest this device again. For a device with a rule: not the boot delay, or the better rule, that is suggested for it now."""
     if manager := _require_manager(hass, connection, msg):
-        if msg[ATTR_DEVICE_ID] in manager.devices:
+        if msg.get("about"):
+            manager.ignore_better(msg[ATTR_DEVICE_ID])
+        elif msg[ATTR_DEVICE_ID] in manager.devices:
             manager.ignore_boot(msg[ATTR_DEVICE_ID])
         else:
             manager.scanner.async_ignore(msg[ATTR_DEVICE_ID])

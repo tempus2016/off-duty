@@ -2226,5 +2226,11 @@
     "one": "{n} läge importerat",
     "other": "{n} lägen importerade"
   },
-  "none of its devices can be in a mode here": "ingen av dess enheter kan ingå i ett läge här"
+  "none of its devices can be in a mode here": "ingen av dess enheter kan ingå i ett läge här",
+  "Woken by hand around {time}, {hits} of the last {n} times": {
+    "one": "Väckt för hand omkring {time}, {hits} av de senaste {n} gångerna",
+    "other": "Väckt för hand omkring {time}, {hits} av de senaste {n} gångerna"
+  },
+  "change its rule?": "ändra dess regel?",
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Regeln nedan är ändrad: med den hade enheten varit i drift då. Inget sparas förrän du trycker på Spara."
 }

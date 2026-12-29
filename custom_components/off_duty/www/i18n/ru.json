@@ -2460,5 +2460,13 @@
     "many": "Импортировано {n} режимов",
     "other": "Импортировано {n} режимов"
   },
-  "none of its devices can be in a mode here": "ни одно из его устройств не может входить здесь в режим"
+  "none of its devices can be in a mode here": "ни одно из его устройств не может входить здесь в режим",
+  "Woken by hand around {time}, {hits} of the last {n} times": {
+    "one": "Разбужено вручную около {time}, {hits} из последних {n} раз",
+    "few": "Разбужено вручную около {time}, {hits} из последних {n} раз",
+    "many": "Разбужено вручную около {time}, {hits} из последних {n} раз",
+    "other": "Разбужено вручную около {time}, {hits} из последних {n} раз"
+  },
+  "change its rule?": "изменить его правило?",
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Правило ниже изменено: с ним устройство тогда было бы в работе. Ничего не сохраняется, пока вы не нажмёте «Сохранить»."
 }

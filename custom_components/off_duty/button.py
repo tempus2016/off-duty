@@ -11,6 +11,7 @@ from homeassistant.util import slugify
 
 from . import OffDutyConfigEntry
 from .access import async_check_wake
+from .better_rule import async_by_person
 from .entity import OffDutyEntity
 from .manager import DeviceState, OffDutyManager
 
@@ -47,4 +48,5 @@ class WakeButton(OffDutyEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         await async_check_wake(self.hass, self._context)
-        await self.manager.async_wake([self._state.device_id])
+        person = await async_by_person(self.hass, self._context)
+        await self.manager.async_wake([self._state.device_id], person=person)

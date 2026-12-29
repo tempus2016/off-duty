@@ -372,7 +372,7 @@ async def test_what_a_reader_is_sent(hass: HomeAssistant, hass_ws_client: Any) -
     # The device is there as the overview shows it, with its rule but for the text of the templates.
     (device,) = seen["devices"]
     assert device["id"] == dev and device["name"] == "Lounge Tv"
-    assert device["boot"] is None and device["unused"] is None
+    assert device["boot"] is None and device["unused"] is None and device["better"] is None
     assert device["rule"]["conditions"][0] == PLUG_OFF
     assert device["rule"]["conditions"][1]["conditions"] == [{"rule": "template", "template": ""}] * 2
     assert seen["groups"][0]["rule"] == {"rule": "template", "template": ""}
@@ -743,7 +743,7 @@ DEVICE_KEYS = {
     "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "waits_answer", "waits_for", "tries", "tries_of", "try_at", "note",
     "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
     "not_back", "expected_since", "maintenance", "boot", "boot_auto", "trial", "paused_off", "paused_reason", "automations_off",
-    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "signal_weak", "signal", "seen", "uptime", "unused", "charge", "exercise", "forgotten", "lent", "asked", "season_start", "sign_in", "updates", "diary", "planned", "earlier",
+    "battery_low", "battery", "quiet", "last_heard", "value_wrong", "value", "value_since", "stuck", "stuck_since", "signal_weak", "signal", "seen", "uptime", "unused", "charge", "exercise", "forgotten", "lent", "asked", "season_start", "sign_in", "updates", "diary", "planned", "earlier", "better",
 }  # fmt: skip
 RULE_KEYS = {
     "rule", "entity", "attribute", "state", "states", "watts", "minutes", "hours", "start", "end", "days", "on_duty", "weeks", "public_holidays", "start_offset", "end_offset",
@@ -1102,6 +1102,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
                     "internet",
                     "devices[].boot",
                     "devices[].unused",
+                    "devices[].better",
                     "devices[].diary",
                 )
             )

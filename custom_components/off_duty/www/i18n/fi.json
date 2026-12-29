@@ -2226,5 +2226,11 @@
     "one": "{n} tila tuotu",
     "other": "{n} tilaa tuotu"
   },
-  "none of its devices can be in a mode here": "mikään sen laitteista ei voi kuulua tilaan täällä"
+  "none of its devices can be in a mode here": "mikään sen laitteista ei voi kuulua tilaan täällä",
+  "Woken by hand around {time}, {hits} of the last {n} times": {
+    "one": "Herätetty käsin noin kello {time}, {hits}/{n} viime kerrasta",
+    "other": "Herätetty käsin noin kello {time}, {hits}/{n} viime kerrasta"
+  },
+  "change its rule?": "muutetaanko sen sääntöä?",
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Alla olevaa sääntöä on muutettu: sen kanssa laite olisi ollut silloin käytössä. Mitään ei tallenneta, ennen kuin painat Tallenna."
 }

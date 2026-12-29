@@ -2118,5 +2118,10 @@
   "{n} modes imported": {
     "other": "모드 {n}개를 가져왔습니다"
   },
-  "none of its devices can be in a mode here": "여기서는 어떤 기기도 모드에 넣을 수 없음"
+  "none of its devices can be in a mode here": "여기서는 어떤 기기도 모드에 넣을 수 없음",
+  "Woken by hand around {time}, {hits} of the last {n} times": {
+    "other": "{time}쯤 수동으로 깨움, 최근 {n}번 중 {hits}번"
+  },
+  "change its rule?": "규칙을 바꿀까요?",
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "아래 규칙은 변경된 것입니다. 이 규칙이라면 그때 기기가 작동 중이었을 것입니다. 저장을 누르기 전에는 아무것도 저장되지 않습니다."
 }

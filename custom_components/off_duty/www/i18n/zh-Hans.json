@@ -2118,5 +2118,10 @@
   "{n} modes imported": {
     "other": "已导入 {n} 个模式"
   },
-  "none of its devices can be in a mode here": "它的设备在这里都不能加入模式"
+  "none of its devices can be in a mode here": "它的设备在这里都不能加入模式",
+  "Woken by hand around {time}, {hits} of the last {n} times": {
+    "other": "{time} 左右手动唤醒，最近 {n} 次中有 {hits} 次"
+  },
+  "change its rule?": "要更改它的规则吗？",
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "下方的规则已更改：按此规则，设备当时会在工作。按下“保存”之前不会保存任何内容。"
 }

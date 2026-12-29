@@ -30,6 +30,7 @@ from homeassistant.util import dt as dt_util
 
 from .access import async_check_wake
 from .alerts import lasted_text, message_text
+from .better_rule import async_by_person
 from .const import (
     CONF_END_OFFSET,
     CONF_ENTITY,
@@ -420,7 +421,10 @@ class WakeHandler(_Handler):
             response.async_set_speech_slots(facts | {"plug": plugs[0]})
             response.async_set_error(refused, await say("wake_plug", name=state.name))
             return response
-        await manager.async_wake([state.device_id])
+        # Said to a satellite, or by a user. An automation can start a conversation as well, and has neither.
+        said = intent_obj.device_id or intent_obj.satellite_id
+        person = bool(said) or await async_by_person(hass, intent_obj.context)
+        await manager.async_wake([state.device_id], person=person)
         if needs_own and (plug := hass.states.get(own)) is not None and plug.state == STATE_OFF:
             # It was woken, but the plug did not come on.
             response.async_set_speech_slots(facts | {"off_duty": False, "woken": True})

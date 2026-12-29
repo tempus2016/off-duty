@@ -2226,5 +2226,11 @@
     "one": "{n} Modus importiert",
     "other": "{n} Modi importiert"
   },
-  "none of its devices can be in a mode here": "keines seiner Geräte kann hier in einem Modus sein"
+  "none of its devices can be in a mode here": "keines seiner Geräte kann hier in einem Modus sein",
+  "Woken by hand around {time}, {hits} of the last {n} times": {
+    "one": "Manuell geweckt gegen {time}, {hits} der letzten {n} Male",
+    "other": "Manuell geweckt gegen {time}, {hits} der letzten {n} Male"
+  },
+  "change its rule?": "die Regel ändern?",
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Die Regel unten ist geändert: Mit ihr wäre das Gerät dann im Dienst gewesen. Gespeichert wird erst, wenn du auf Speichern drückst."
 }

@@ -85,6 +85,8 @@ from .asking import asking
 from .automations import NOT_OFF, SWITCHED_ON, Automations, wanted_of
 from .automations import SWITCHED_OFF as AUTOMATIONS_OFF
 from .automations import choices as automation_choices
+from .better_rule import KEEP, NEEDED, Wakes
+from .better_rule import limit as limit_wakes
 from .buttons import ON_PURPOSE as BUTTON_ON_PURPOSE
 from .buttons import SEEN as BUTTON_SEEN
 from .buttons import TURN_ON as BUTTON_TURN_ON
@@ -305,7 +307,7 @@ from .signal_watch import Signal, SignalWatch, fall_of, is_back, recent_of, sign
 from .spare import Spare, Spares, key_of
 from .start_order import StartOrder, can_be_first
 from .summary import Summary
-from .sun import SunTimes
+from .sun import SunEvents, SunTimes, sun_events
 from .templates import Templates, refused_listens
 from .timeline import BAD, OFF, ON, Timeline
 from .trial import Trial, on_trial
@@ -563,6 +565,8 @@ class DeviceState:
     unused_held: bool = False
     # Off duty by its rule right now, not by hand or for a holiday. Never stored.
     by_rule: bool = False
+    # When people woke it while its rule had it off duty, for a rule that fits better. PRIVATE: see better_rule.py.
+    wakes: Wakes = field(default_factory=lambda: Wakes(dt_util.utcnow()))
     checks: list[Check] = field(init=False)  # one for each of `everything(rule)`: its conditions, then its exceptions
 
     # What waits for the end of Do not disturb, by the kind of the alert. See `Alerts.release`.
@@ -773,6 +777,7 @@ class DeviceState:
                     "unused_kept_paused": self.unused_kept_paused,
                     "unused_paused": self.unused_paused,
                     "unused_held": self.unused_held,
+                    "wakes": self.wakes.saved(),
                 }
             ),
             "rule": self.rule,
@@ -1004,6 +1009,8 @@ class DeviceState:
             # A wait that began keeps its minutes, unless somebody changed what the rule says about them.
             if all(old_rule.get(key) == self.rule.get(key) for key in (CONF_WAIT, CONF_WAITS, CONF_WAIT_ELSE)):
                 self.held_wait = _held_wait(saved.get("held_wait"))
+                # And the wakes by hand are about when this rule has the device off duty.
+                self.wakes = Wakes.restored(saved.get("wakes"))
             # What a trial has seen is about these conditions: with others it starts again.
             if self.on_trial and on_trial(saved.get("rule") or {}):
                 self.trial = Trial.restored(saved.get("trial"), reloading)
@@ -5238,7 +5245,7 @@ class OffDutyManager:
             await self.async_evaluate()
         return found
 
-    async def async_wake(self, device_ids: list[str], until: datetime | None = None) -> None:
+    async def async_wake(self, device_ids: list[str], until: datetime | None = None, person: bool = False) -> None:
         """Back on duty now, skipping the boot delay, until the device's rule next changes or until a moment.
 
         A wake without an end clears a holiday, what was set by hand and the planned time that is going on, for
@@ -5253,6 +5260,8 @@ class OffDutyManager:
         that ends by itself never does. Nothing
         turns it off again, not even the end of a wake for a while. The devices are on duty before the call
         is made, and nobody waits for a switch longer than `WAKE_SWITCH_SECONDS`.
+
+        `person`: somebody asked for it, and no automation. Only those count for a better rule (better_rule.py).
         """
         now = dt_util.utcnow()
         local = dt_util.as_local(now)
@@ -5266,6 +5275,8 @@ class OffDutyManager:
                 self.overrides.pop(device_id, None)
                 state.end_planned(now)
             again = state.woken and not state.off_duty
+            if person:
+                self._note_wake(state, now, until)
             calls = self._calls_now(state)
             if switch := self._switch_to_turn_on(state):
                 # Several devices can hang on one plug: it is turned on once.
@@ -5296,6 +5307,16 @@ class OffDutyManager:
         if switches:
             await self._wake_with_power(switches)
         await self.async_evaluate()
+
+    def _note_wake(self, state: DeviceState, now: datetime, until: datetime | None) -> None:
+        """Somebody wakes this device: remember when, if its rule is what they have to correct."""
+        last = state.wakes.at[-1][0] if state.wakes.at else None
+        # Off duty for a mode, a holiday or by hand says nothing about the rule, also when that began a moment ago.
+        if state.off_duty and state.by_rule and not state.woken and self.asked(state) is None:
+            state.wakes.add(now, until)
+            limit_wakes(one.wakes for one in self.devices.values())
+        elif state.woken and last and state.since and abs(state.since - last) < timedelta(minutes=1):
+            state.wakes.prolong(until)
 
     def _switch_to_turn_on(self, state: DeviceState) -> str | None:
         """The switch of the rule that a wake of this device has to turn on now, or None."""
@@ -5952,6 +5973,8 @@ class OffDutyManager:
             "diary": state.diary.brief() if state.must_stay_on or state.diary.outages else None,
             # Its rule was not used for a long time, and is suggested for a look. None for every other device.
             "unused": self._unused(state, dt_util.utcnow()),
+            # People wake it again and again at the same hour: a rule that fits better, and when. For administrators.
+            "better": self._better(state, dt_util.utcnow()),
             # Off duty for half a year without a break: does anybody still have it? None for every other device.
             "forgotten": self._forgotten(state, dt_util.utcnow()),
             # Comes back from a season within days, and something needs a look first: when, and what. For administrators.
@@ -6039,6 +6062,41 @@ class OffDutyManager:
     def forget_unused_kept(self) -> None:
         for state in self.devices.values():
             state.unused_kept_at, state.unused_kept_paused = None, 0.0
+
+    def _better(self, state: DeviceState, now: datetime, ignored: bool = False) -> dict[str, Any] | None:
+        """A rule that fits better than the one people wake this device from again and again. See better_rule.py.
+
+        With `ignored`: also when somebody did not want to hear of it.
+        """
+        if not self.scanner.enabled or state.must_stay_on or state.on_trial or state.health:
+            return None
+        if len(state.wakes.at) < NEEDED or (state.wakes.ignored and not ignored):
+            return None
+
+        def sun() -> SunEvents:
+            sunny = any(condition[CONF_RULE] == RULE_SUN_DOWN for condition in everything(state.rule))
+            return sun_events(self.hass, now, 3, KEEP.days + 3) if sunny else ([], [])
+
+        early = 0 if state.mark_only else self._delay(state)
+        zone = dt_util.get_default_time_zone()
+        return state.wakes.better(state.rule, now, zone, sun, self.public_holidays.days, early)
+
+    @property
+    def better_ignored(self) -> int:
+        """How many devices have a better rule that somebody ignored."""
+        now = dt_util.utcnow()
+        return sum(1 for s in self.devices.values() if s.wakes.ignored and self._better(s, now, ignored=True))
+
+    def ignore_better(self, device_id: str) -> None:
+        """Do not offer another rule for this device again, as long as it has the one it has now."""
+        state = self.devices.get(device_id)
+        if state and self._better(state, dt_util.utcnow()):
+            state.wakes.ignored = True
+            self._suggestions_changed()
+
+    def forget_better_ignored(self) -> None:
+        for state in self.devices.values():
+            state.wakes.ignored = False
 
     def _boot(self, state: DeviceState) -> dict[str, Any] | None:
         """What the last starts of a device say about its boot delay. See boot.py.

@@ -2118,5 +2118,10 @@
   "{n} modes imported": {
     "other": "{n} 個のモードをインポートしました"
   },
-  "none of its devices can be in a mode here": "ここではどのデバイスもモードに入れられません"
+  "none of its devices can be in a mode here": "ここではどのデバイスもモードに入れられません",
+  "Woken by hand around {time}, {hits} of the last {n} times": {
+    "other": "{time} ごろ手動で起こしました（直近 {n} 回中 {hits} 回）"
+  },
+  "change its rule?": "ルールを変更しますか?",
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "下のルールは変更済みです。このルールなら、その時デバイスは稼働中でした。「保存」を押すまで何も保存されません。"
 }

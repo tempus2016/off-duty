@@ -704,6 +704,15 @@ def exceptions(rule: dict) -> list[dict]:
     return [_opened(item) for item in found if isinstance(item, dict)] if isinstance(found, list) else []
 
 
+def with_exception(rule: dict, exception: dict) -> dict:
+    """The rule with one more exception, in the shape it is kept in."""
+    if rule.get(CONF_RULE) == RULE_UNLESS:
+        return {**rule, CONF_UNLESS: [*rule[CONF_UNLESS], closed(exception)]}
+    own = {key: value for key, value in rule.items() if key in _OF_THE_RULE}
+    inner = {key: value for key, value in rule.items() if key not in own}
+    return {CONF_RULE: RULE_UNLESS, CONF_CONDITION: inner, CONF_UNLESS: [closed(exception)], **own}
+
+
 def everything(rule: dict) -> list[dict]:
     """Every condition that is worked out for the rule: its own, and then its exceptions, each turned round.
 
