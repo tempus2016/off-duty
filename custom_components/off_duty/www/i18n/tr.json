@@ -2248,5 +2248,22 @@
   "The label only works where this address works, and for somebody who can sign in there.": "Etiket yalnızca bu adresin çalıştığı yerde ve orada oturum açabilen biri için çalışır.",
   "Print": "Yazdır",
   "Save picture": "Resmi kaydet",
-  "No print window? Then this app cannot print. Save the picture and print that.": "Yazdırma penceresi açılmadı mı? O zaman bu uygulama yazdıramıyor. Resmi kaydedin ve onu yazdırın."
+  "No print window? Then this app cannot print. Save the picture and print that.": "Yazdırma penceresi açılmadı mı? O zaman bu uygulama yazdıramıyor. Resmi kaydedin ve onu yazdırın.",
+  "Describe it in a sentence": "Bir cümleyle anlatın",
+  "When is it off duty?": "Ne zaman dinlenmede?",
+  "For example: off when its plug is off after 22:00": "Örneğin: 22:00’den sonra prizi kapalıyken kapalı",
+  "When you press “Fill in”, {name} gets this sentence, the name of the device, and the names and ids of {n} entities at most that may fit. No states, addresses, people or notes.": "“Doldur” düğmesine bastığınızda {name} bu cümleyi, cihazın adını ve uygun olabilecek en fazla {n} varlığın adlarını ve kimliklerini alır. Durumlar, adresler, kişiler veya notlar gönderilmez.",
+  "Fill in": "Doldur",
+  "Show what is sent": "Ne gönderildiğini göster",
+  "What is sent": "Gönderilenler",
+  "Write first when the device is off duty.": "Önce cihazın ne zaman dinlenmede olduğunu yazın.",
+  "Waiting for {name}…": "{name} bekleniyor…",
+  "Filled in below. Read it before you save: an AI can be wrong.": "Aşağıda dolduruldu. Kaydetmeden önce okuyun: yapay zekâ yanılabilir.",
+  "That AI is not there any more. Close the editor and open it again.": "Bu yapay zekâ artık yok. Düzenleyiciyi kapatıp yeniden açın.",
+  "The AI is busy with another question. Try again in a minute.": "Yapay zekâ başka bir soruyla meşgul. Bir dakika sonra yeniden deneyin.",
+  "The AI took too long. Nothing was changed.": "Yapay zekâ çok uzun sürdü. Hiçbir şey değişmedi.",
+  "The AI gave an error. Nothing was changed. Look at its integration in Home Assistant.": "Yapay zekâ hata verdi. Hiçbir şey değişmedi. Home Assistant’taki entegrasyonuna bakın.",
+  "The AI could not make a rule of this. Nothing was changed. Try other words, or choose the rule yourself.": "Yapay zekâ bundan bir kural çıkaramadı. Hiçbir şey değişmedi. Başka sözcükler deneyin veya kuralı kendiniz seçin.",
+  "The AI named an entity that was not in the list. Nothing was changed. Use the name the entity has in Home Assistant.": "Yapay zekâ listede olmayan bir varlık söyledi. Hiçbir şey değişmedi. Varlığın Home Assistant’taki adını kullanın.",
+  "The answer of the AI is not a rule Off Duty can use. Nothing was changed. Try other words.": "Yapay zekânın yanıtı Off Duty’nin kullanabileceği bir kural değil. Hiçbir şey değişmedi. Başka sözcükler deneyin."
 }

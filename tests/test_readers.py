@@ -48,6 +48,8 @@ READ = {
 ADMIN = {
     "off_duty/device",
     "off_duty/preview",
+    "off_duty/sentence",
+    "off_duty/sentence/names",
     "off_duty/test",
     "off_duty/signal",
     "off_duty/leaving",
@@ -267,6 +269,8 @@ async def test_a_chosen_user_can_only_look(hass: HomeAssistant, hass_ws_client: 
         "suggestions/none": {"device_id": [dev]},
         "device": {"device_id": dev},
         "preview": {"rule": PLUG_OFF},
+        "sentence": {"device_id": dev, "ai": "ai_task.sim", "text": "off at night"},
+        "sentence/names": {"device_id": dev, "text": "off at night"},
         "test": {"device_id": dev, "rule": PLUG_OFF},
         "why": {"device_id": dev},
         "groups": {},

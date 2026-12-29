@@ -310,6 +310,9 @@ const MAX_CHARGE_DAYS = 365;
 // What to do when it is time to run a device. As in const.py.
 const MAX_EXERCISE_TEXT = 100;
 const MAX_AUTOMATIONS = 20;
+// A rule from a sentence: its characters, and how many entities are named to the AI at most. As in from_sentence.py.
+const MAX_SENTENCE = 300;
+const MAX_NAMED = 60;
 // The lines for a to-do list: how many, how long, and the days a time off duty has to last. As in const.py and checklist.py.
 const MAX_CHECKLIST = 10;
 const MAX_CHECKLIST_LINE = 100;
@@ -1026,6 +1029,13 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("That request is over."),
   N("Home Assistant's own notifications"),
   N("That entity belongs to the integration Off Duty would unload, so it could never bring the device back."),
+  N("That AI is not there any more. Close the editor and open it again."),
+  N("The AI is busy with another question. Try again in a minute."),
+  N("The AI took too long. Nothing was changed."),
+  N("The AI gave an error. Nothing was changed. Look at its integration in Home Assistant."),
+  N("The AI could not make a rule of this. Nothing was changed. Try other words, or choose the rule yourself."),
+  N("The AI named an entity that was not in the list. Nothing was changed. Use the name the entity has in Home Assistant."),
+  N("The answer of the AI is not a rule Off Duty can use. Nothing was changed. Try other words."),
   N("That entity is Off Duty's own, so the rule could end up waiting for itself."),
   N("{name} has no rule, so nothing was changed."),
   N("{name} has the rule of a label or a room and none of its own, so nothing was changed."),
@@ -1363,7 +1373,7 @@ summary .head > :first-child { min-width: 0; overflow-wrap: anywhere; } summary 
 .spark u { position: absolute; inset-inline: -4px; border-top: 1px dashed var(--muted); }
 .btn.soft { padding: 0 20px; background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .btn.danger { color: var(--bad); }
-.btn[disabled] { opacity: .5; cursor: default; }
+.btn:is([disabled], [aria-disabled]) { opacity: .5; cursor: default; }
 small, .lead p, .big p, .body p { text-wrap: pretty; }
 .btn, .row, .entry, summary, .menu, .pick, .tab { transition: background-color 140ms cubic-bezier(.22, 1, .36, 1); }
 @media (hover: hover) and (pointer: fine) { .tl .who button:hover { color: var(--accent); } .btn:not(.fill):hover, summary:hover, .menu:hover, .pick:hover, .sections nav button:not([aria-current]):hover, .cal button:not(:disabled, [aria-pressed=true]):hover { background: color-mix(in srgb, currentColor 8%, transparent); } select.field:not(:disabled):hover { background-color: var(--ha-color-form-background-hover, color-mix(in srgb, currentColor 8%, var(--field))); } .btn.fill:hover { filter: brightness(1.08); }
@@ -1542,7 +1552,9 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .btn[data-do=group-new] { white-space: normal; padding-block: 6px; }
 /* One condition is being changed: the rest of the editor waits. */
 .sub [data-main] { display: none; }
-.options, .ways, .starts { border-top: 1px solid var(--line); } .starts .set { flex-wrap: nowrap; } .starts .set > div { flex: 1 1 0; } .starts > small { display: block; padding-bottom: 4px; color: var(--muted); } :is(.options, .ways, .starts, .whynot) summary { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
+.options, .ways, .starts, .sentence { border-top: 1px solid var(--line); } .starts .set { flex-wrap: nowrap; } .starts .set > div { flex: 1 1 0; } .starts > small { display: block; padding-bottom: 4px; color: var(--muted); } :is(.options, .ways, .starts, .sentence, .whynot) summary { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
+.sentence .field { width: 100%; } .sentence > small { display: block; margin-top: 4px; color: var(--muted); overflow-wrap: anywhere; } .sentence p { margin: 0 0 12px; overflow-wrap: anywhere; } .sentence p:empty { display: none; }
+.sentence ul { max-height: 240px; margin: 0 0 12px; padding: 0; padding-inline-start: 20px; overflow-y: auto; font-size: 13px; overflow-wrap: anywhere; } .sentence li small { color: var(--muted); }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 52px)); gap: 4px; flex: 1 1 100%; }
 .week label { position: relative; }
 .week.icons { grid-template-columns: repeat(6, minmax(0, 1fr)); padding-block: 4px 12px; } .week.icons ha-icon { --mdc-icon-size: 22px; }
@@ -8934,6 +8946,108 @@ class OffDutyPanel extends HTMLElement {
     if (choose && !entity) this._dialog.querySelector(`[name=${rule.rule}_entity]`).focus();
   }
 
+  /**
+   * The rule from a sentence (from_sentence.py), only with an AI in Home Assistant. It says what goes to which one, and
+   * nothing goes there before the button is pressed. Not for a label or a room: there is no one device to tell about.
+   */
+  _sentenceFold(ai) {
+    if (!ai) return "";
+    return `<details class="sentence" data-main data-sentence data-ai="${esc(ai.entity)}"><summary>${t("Describe it in a sentence")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+      <textarea class="field note" name="sentence" rows="2" maxlength="${MAX_SENTENCE}" dir="auto" aria-label="${t("When is it off duty?")}" aria-describedby="sentence-goes" placeholder="${t("For example: off when its plug is off after 22:00")}"></textarea>
+      <small id="sentence-goes">${t("When you press “Fill in”, {name} gets this sentence, the name of the device, and the names and ids of {n} entities at most that may fit. No states, addresses, people or notes.", { name: `<b><bdi>${esc(ai.name)}</bdi></b>`, n: formatNumber(MAX_NAMED) })}</small>
+      <div class="adds"><button class="btn soft" type="button" data-do="sentence">${t("Fill in")}</button><button class="btn" type="button" data-do="sentence-names">${t("Show what is sent")}</button><button class="btn" type="button" data-do="sentence-undo" hidden>${t("Undo")}</button></div>
+      <p role="status"></p><ul tabindex="0" aria-label="${t("What is sent")}" hidden></ul></details>`;
+  }
+
+  /** What goes to the AI for the sentence as it is now, or with `ask` the question itself. An answer that comes too late changes nothing. */
+  async _askSentence(ask) {
+    const form = this._dialog.querySelector("form");
+    const fold = form.querySelector("[data-sentence]");
+    const status = fold.querySelector("[role=status]");
+    const list = fold.querySelector("ul");
+    const field = fold.querySelector("textarea");
+    const text = field.value.trim();
+    // Pressed twice: the answer is on its way.
+    if (fold.dataset.waits) return;
+    if (!text) {
+      status.textContent = t("Write first when the device is off duty.");
+      field.focus();
+      return;
+    }
+    const button = fold.querySelector("[data-do=sentence]");
+    // Closed, or something else is in the dialog. Or it must stay on now, and the rule is not shown.
+    const late = () => !this._dialog.open || !this._dialog.contains(form) || this._kind() === "must_stay_on";
+    const message = { device_id: this._editing, text };
+    fold.dataset.waits = "1";
+    // Not disabled: the keyboard would lose its place.
+    button.setAttribute("aria-disabled", "true");
+    status.textContent = ask ? t("Waiting for {name}…", { name: fold.querySelector("small bdi").textContent }) : t("Loading…");
+    let said = "";
+    try {
+      if (ask) {
+        const { rule } = await this._hass.callWS({ type: "off_duty/sentence", ai: fold.dataset.ai, ...message });
+        if (!late()) {
+          this._fillSentence(rule);
+          said = t("Filled in below. Read it before you save: an AI can be wrong.");
+        }
+      } else {
+        const names = await this._hass.callWS({ type: "off_duty/sentence/names", ...message });
+        const device = this._device(message.device_id);
+        // Somebody may have typed on: then it is another list.
+        if (field.value.trim() === text) {
+          list.innerHTML = `<li><bdi>${esc(text)}</bdi></li><li><bdi>${esc(device?.name_by_user || device?.name || message.device_id)}</bdi></li>${names.map(({ entity, name }) => `<li><bdi>${esc(name)}</bdi> <small dir="ltr" translate="no">${esc(entity)}</small></li>`).join("")}`;
+          list.hidden = false;
+        }
+      }
+    } catch (err) {
+      said = t(problem(this._refusal(err)));
+    }
+    delete fold.dataset.waits;
+    button.removeAttribute("aria-disabled");
+    status.textContent = said;
+  }
+
+  /** Put the rule of an answer in the editor, in place of its conditions and exceptions. The rest of the rule stays, and so does what was there, for Undo. */
+  _fillSentence(rule) {
+    const find = (selector) => this._dialog.querySelector(selector);
+    const [wait, early] = [find("[name=wait]"), find(".options [name=start_early]")];
+    const nodes = document.createDocumentFragment();
+    // The fields themselves, with what was typed in them, right or wrong.
+    if (this._at) nodes.append(...find("[data-form]").childNodes);
+    const kept = ["_items", "_unless", "_join", "_at", "_fresh", "_earlyGiven", "_eventSwitch"];
+    this._beforeSentence = { state: structuredClone(Object.fromEntries(kept.map((key) => [key, this[key]]))), lists: new Map(this._lists), nodes, wait: wait.value, early: early?.value };
+    this._items = shape(rule).items;
+    this._unless = exceptionsOf(rule);
+    this._join = withoutExceptions(rule).join === "or" ? "or" : "and";
+    this._at = this._single() ? [0] : null;
+    this._fresh = false;
+    if (rule.wait) wait.value = rule.wait;
+    // It came with an event that is not in the rule any more.
+    if (this._earlyGiven && early.value === "10") early.value = "";
+    this._earlyGiven = false;
+    this._edited = true;
+    find("[data-do=sentence-undo]").hidden = false;
+    this._show();
+  }
+
+  _undoSentence() {
+    const find = (selector) => this._dialog.querySelector(selector);
+    const { state, lists, nodes, wait, early } = this._beforeSentence;
+    this._beforeSentence = null;
+    Object.assign(this, state);
+    find("[name=wait]").value = wait;
+    if (early !== undefined) find(".options [name=start_early]").value = early;
+    this._show();
+    if (this._at) {
+      find("[data-form]").replaceChildren(nodes);
+      this._lists = lists;
+      this._refresh();
+    }
+    find("[data-do=sentence-undo]").hidden = true;
+    find("[data-sentence] [role=status]").textContent = "";
+    find("[data-do=sentence]").focus();
+  }
+
   /** The choice of conditions with their fields, for the one condition the form shows. */
   _formHtml(id) {
     const [list, index] = this._place(this._at);
@@ -10621,6 +10735,7 @@ class OffDutyPanel extends HTMLElement {
             <small aria-live="polite"></small></div>
           <div class="past" data-main data-past hidden><button class="btn soft" type="button" data-do="test-past"><ha-icon aria-hidden="true" icon="mdi:history"></ha-icon> ${t("Test on the last 10 days")}</button><div role="status"></div></div>
           ${known || (group && !group.isNew) ? "" : `<details class="starts" data-main data-starts></details>`}
+          ${group ? "" : this._sentenceFold(info.ai)}
           <div data-view="form"><div class="between"><div data-between></div><span class="end" data-sub><button class="btn danger" type="button" data-do="drop-condition">${t("Remove")}</button><button class="btn soft" type="button" data-do="done-condition">${t("Done")}</button></span></div>
             <fieldset data-form></fieldset><div class="keep" data-keep hidden></div></div>
           <datalist id="all-entities"></datalist>
@@ -10712,6 +10827,9 @@ class OffDutyPanel extends HTMLElement {
       this._refresh();
       if (ev.target.name === "rule") this._showChosen();
     });
+    this._beforeSentence = null;
+    // The list is about the sentence it was asked for.
+    form.querySelector("[name=sentence]")?.addEventListener("input", (ev) => (ev.target.closest("details").querySelector("ul").hidden = true));
     this._drawHours();
     const starts = this._dialog.querySelector("[data-starts]");
     if (starts) starts.innerHTML = this._startsHtml();
@@ -11692,6 +11810,13 @@ class OffDutyPanel extends HTMLElement {
             throw this._refusal(err);
           }
         });
+        return;
+      case "sentence":
+      case "sentence-names":
+        await this._askSentence(el.dataset.do === "sentence");
+        return;
+      case "sentence-undo":
+        this._undoSentence();
         return;
       case "add-condition":
       case "way":

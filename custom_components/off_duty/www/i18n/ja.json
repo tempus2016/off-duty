@@ -2203,5 +2203,22 @@
   "The label only works where this address works, and for somebody who can sign in there.": "ラベルは、このアドレスにつながる場所で、そこにサインインできる人だけが使えます。",
   "Print": "印刷",
   "Save picture": "画像を保存",
-  "No print window? Then this app cannot print. Save the picture and print that.": "印刷画面が開きませんか？このアプリでは印刷できません。画像を保存して、それを印刷してください。"
+  "No print window? Then this app cannot print. Save the picture and print that.": "印刷画面が開きませんか？このアプリでは印刷できません。画像を保存して、それを印刷してください。",
+  "Describe it in a sentence": "文章で説明する",
+  "When is it off duty?": "いつ休止しますか？",
+  "For example: off when its plug is off after 22:00": "例：22:00以降にプラグがオフならオフ",
+  "When you press “Fill in”, {name} gets this sentence, the name of the device, and the names and ids of {n} entities at most that may fit. No states, addresses, people or notes.": "「入力する」を押すと、{name} にこの文章、デバイスの名前、当てはまりそうなエンティティ（最大 {n} 個）の名前と ID が送られます。状態、アドレス、人物、メモは送られません。",
+  "Fill in": "入力する",
+  "Show what is sent": "送信内容を表示",
+  "What is sent": "送信内容",
+  "Write first when the device is off duty.": "まず、デバイスがいつ休止するかを書いてください。",
+  "Waiting for {name}…": "{name} の応答を待っています…",
+  "Filled in below. Read it before you save: an AI can be wrong.": "下に入力しました。AI は間違えることがあるので、保存する前に確認してください。",
+  "That AI is not there any more. Close the editor and open it again.": "その AI はもうありません。エディターを閉じて開き直してください。",
+  "The AI is busy with another question. Try again in a minute.": "AI は別の質問に対応中です。1 分後にもう一度お試しください。",
+  "The AI took too long. Nothing was changed.": "AI の応答に時間がかかりすぎました。何も変更されていません。",
+  "The AI gave an error. Nothing was changed. Look at its integration in Home Assistant.": "AI がエラーを返しました。何も変更されていません。Home Assistant でその統合を確認してください。",
+  "The AI could not make a rule of this. Nothing was changed. Try other words, or choose the rule yourself.": "AI はこの文章からルールを作れませんでした。何も変更されていません。別の言葉で試すか、自分でルールを選んでください。",
+  "The AI named an entity that was not in the list. Nothing was changed. Use the name the entity has in Home Assistant.": "AI がリストにないエンティティを挙げました。何も変更されていません。Home Assistant でのエンティティの名前を使ってください。",
+  "The answer of the AI is not a rule Off Duty can use. Nothing was changed. Try other words.": "AI の回答は Off Duty で使えるルールではありません。何も変更されていません。別の言葉でお試しください。"
 }

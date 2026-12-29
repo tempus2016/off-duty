@@ -2317,5 +2317,22 @@
   "The label only works where this address works, and for somebody who can sign in there.": "Tarra toimii vain siellä, missä tämä osoite toimii, ja vain sille, joka voi kirjautua sinne.",
   "Print": "Tulosta",
   "Save picture": "Tallenna kuva",
-  "No print window? Then this app cannot print. Save the picture and print that.": "Eikö tulostusikkunaa näkynyt? Silloin tämä sovellus ei osaa tulostaa. Tallenna kuva ja tulosta se."
+  "No print window? Then this app cannot print. Save the picture and print that.": "Eikö tulostusikkunaa näkynyt? Silloin tämä sovellus ei osaa tulostaa. Tallenna kuva ja tulosta se.",
+  "Describe it in a sentence": "Kuvaile se lauseella",
+  "When is it off duty?": "Milloin se on levossa?",
+  "For example: off when its plug is off after 22:00": "Esimerkiksi: pois päältä, kun pistorasia on pois päältä klo 22:00 jälkeen",
+  "When you press “Fill in”, {name} gets this sentence, the name of the device, and the names and ids of {n} entities at most that may fit. No states, addresses, people or notes.": "Kun painat ”Täytä”, {name} saa tämän lauseen, laitteen nimen sekä enintään {n} mahdollisesti sopivan entiteetin nimet ja tunnisteet. Ei tiloja, osoitteita, henkilöitä eikä muistiinpanoja.",
+  "Fill in": "Täytä",
+  "Show what is sent": "Näytä, mitä lähetetään",
+  "What is sent": "Mitä lähetetään",
+  "Write first when the device is off duty.": "Kirjoita ensin, milloin laite on levossa.",
+  "Waiting for {name}…": "Odotetaan: {name}…",
+  "Filled in below. Read it before you save: an AI can be wrong.": "Täytetty alle. Lue se ennen tallentamista: tekoäly voi erehtyä.",
+  "That AI is not there any more. Close the editor and open it again.": "Tätä tekoälyä ei enää ole. Sulje muokkain ja avaa se uudelleen.",
+  "The AI is busy with another question. Try again in a minute.": "Tekoäly vastaa toiseen kysymykseen. Yritä uudelleen minuutin kuluttua.",
+  "The AI took too long. Nothing was changed.": "Tekoälyllä kesti liian kauan. Mitään ei muutettu.",
+  "The AI gave an error. Nothing was changed. Look at its integration in Home Assistant.": "Tekoäly antoi virheen. Mitään ei muutettu. Katso sen integraatiota Home Assistantissa.",
+  "The AI could not make a rule of this. Nothing was changed. Try other words, or choose the rule yourself.": "Tekoäly ei osannut tehdä tästä sääntöä. Mitään ei muutettu. Kokeile muita sanoja tai valitse sääntö itse.",
+  "The AI named an entity that was not in the list. Nothing was changed. Use the name the entity has in Home Assistant.": "Tekoäly mainitsi entiteetin, jota ei ollut luettelossa. Mitään ei muutettu. Käytä nimeä, joka entiteetillä on Home Assistantissa.",
+  "The answer of the AI is not a rule Off Duty can use. Nothing was changed. Try other words.": "Tekoälyn vastaus ei ole sääntö, jota Off Duty voi käyttää. Mitään ei muutettu. Kokeile muita sanoja."
 }

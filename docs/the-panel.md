@@ -294,6 +294,8 @@ It follows what you type, and nothing is saved until you press **Save**.
 
 For a new rule, **Start from an example** fills in the editor for you: a TV behind a plug, Christmas lights, an office printer in the week. See [Start from an example](rules.md#start-from-an-example).
 
+With an AI in Home Assistant, **Describe it in a sentence** fills in the editor from your own words, also for a rule you already have. See [Describe it in a sentence](rules.md#describe-it-in-a-sentence), which also says what is sent.
+
 - The times are in the time zone of Home Assistant, not of the phone or computer you look at it with. Sunset and sunrise come from Home Assistant too.
 - A [wait before unloading](rules.md#wait-before-unloading) is counted in: with a wait of 30 minutes, a window from 23:00 gives *today at 23:30 (after waiting 30 min)*. A window that is shorter than the wait never has the device off duty. With [another wait at other hours](rules.md#another-wait-at-other-hours) it is the wait of the hour the rule begins to hold.
 - The boot delay is named and not added: the rule ends at 07:00, and the integration is set up that many seconds later. With [Start early](rules.md#start-early) it says when the integration starts instead: *(set up at 06:57)*.

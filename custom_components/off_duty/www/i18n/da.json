@@ -2317,5 +2317,22 @@
   "The label only works where this address works, and for somebody who can sign in there.": "Mærkaten virker kun, hvor denne adresse virker, og kun for en, der kan logge ind der.",
   "Print": "Udskriv",
   "Save picture": "Gem billede",
-  "No print window? Then this app cannot print. Save the picture and print that.": "Intet udskriftsvindue? Så kan denne app ikke udskrive. Gem billedet, og udskriv det."
+  "No print window? Then this app cannot print. Save the picture and print that.": "Intet udskriftsvindue? Så kan denne app ikke udskrive. Gem billedet, og udskriv det.",
+  "Describe it in a sentence": "Beskriv det i en sætning",
+  "When is it off duty?": "Hvornår er den i hvile?",
+  "For example: off when its plug is off after 22:00": "For eksempel: slukket, når dens stik er slukket efter 22:00",
+  "When you press “Fill in”, {name} gets this sentence, the name of the device, and the names and ids of {n} entities at most that may fit. No states, addresses, people or notes.": "Når du trykker på “Udfyld”, får {name} denne sætning, enhedens navn samt navne og id’er på højst {n} entiteter, der kan passe. Ingen tilstande, adresser, personer eller noter.",
+  "Fill in": "Udfyld",
+  "Show what is sent": "Vis, hvad der sendes",
+  "What is sent": "Hvad der sendes",
+  "Write first when the device is off duty.": "Skriv først, hvornår enheden er i hvile.",
+  "Waiting for {name}…": "Venter på {name}…",
+  "Filled in below. Read it before you save: an AI can be wrong.": "Udfyldt nedenfor. Læs det, før du gemmer: en AI kan tage fejl.",
+  "That AI is not there any more. Close the editor and open it again.": "Den AI er der ikke længere. Luk editoren, og åbn den igen.",
+  "The AI is busy with another question. Try again in a minute.": "AI’en er optaget af et andet spørgsmål. Prøv igen om et minut.",
+  "The AI took too long. Nothing was changed.": "AI’en var for længe om det. Intet blev ændret.",
+  "The AI gave an error. Nothing was changed. Look at its integration in Home Assistant.": "AI’en gav en fejl. Intet blev ændret. Se på dens integration i Home Assistant.",
+  "The AI could not make a rule of this. Nothing was changed. Try other words, or choose the rule yourself.": "AI’en kunne ikke lave en regel ud af dette. Intet blev ændret. Prøv med andre ord, eller vælg selv reglen.",
+  "The AI named an entity that was not in the list. Nothing was changed. Use the name the entity has in Home Assistant.": "AI’en nævnte en entitet, der ikke var på listen. Intet blev ændret. Brug det navn, entiteten har i Home Assistant.",
+  "The answer of the AI is not a rule Off Duty can use. Nothing was changed. Try other words.": "AI’ens svar er ikke en regel, som Off Duty kan bruge. Intet blev ændret. Prøv med andre ord."
 }

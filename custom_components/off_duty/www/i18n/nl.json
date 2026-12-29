@@ -2317,5 +2317,22 @@
   "The label only works where this address works, and for somebody who can sign in there.": "De sticker werkt alleen waar dit adres werkt, en voor iemand die daar kan inloggen.",
   "Print": "Afdrukken",
   "Save picture": "Afbeelding opslaan",
-  "No print window? Then this app cannot print. Save the picture and print that.": "Geen afdrukvenster? Dan kan deze app niet afdrukken. Sla de afbeelding op en druk die af."
+  "No print window? Then this app cannot print. Save the picture and print that.": "Geen afdrukvenster? Dan kan deze app niet afdrukken. Sla de afbeelding op en druk die af.",
+  "Describe it in a sentence": "In een zin beschrijven",
+  "When is it off duty?": "Wanneer is het in rust?",
+  "For example: off when its plug is off after 22:00": "Bijvoorbeeld: uit als de stekker na 22:00 uit is",
+  "When you press “Fill in”, {name} gets this sentence, the name of the device, and the names and ids of {n} entities at most that may fit. No states, addresses, people or notes.": "Als je op “Invullen” drukt, krijgt {name} deze zin, de naam van het apparaat en de namen en id’s van hoogstens {n} entiteiten die kunnen passen. Geen statussen, adressen, personen of notities.",
+  "Fill in": "Invullen",
+  "Show what is sent": "Tonen wat er wordt verstuurd",
+  "What is sent": "Wat er wordt verstuurd",
+  "Write first when the device is off duty.": "Schrijf eerst wanneer het apparaat in rust is.",
+  "Waiting for {name}…": "Wachten op {name}…",
+  "Filled in below. Read it before you save: an AI can be wrong.": "Hieronder ingevuld. Lees het voordat je opslaat: een AI kan zich vergissen.",
+  "That AI is not there any more. Close the editor and open it again.": "Die AI is er niet meer. Sluit de editor en open hem opnieuw.",
+  "The AI is busy with another question. Try again in a minute.": "De AI is bezig met een andere vraag. Probeer het over een minuut opnieuw.",
+  "The AI took too long. Nothing was changed.": "De AI deed er te lang over. Er is niets gewijzigd.",
+  "The AI gave an error. Nothing was changed. Look at its integration in Home Assistant.": "De AI gaf een fout. Er is niets gewijzigd. Kijk naar de integratie ervan in Home Assistant.",
+  "The AI could not make a rule of this. Nothing was changed. Try other words, or choose the rule yourself.": "De AI kon hier geen regel van maken. Er is niets gewijzigd. Probeer andere woorden of kies de regel zelf.",
+  "The AI named an entity that was not in the list. Nothing was changed. Use the name the entity has in Home Assistant.": "De AI noemde een entiteit die niet in de lijst stond. Er is niets gewijzigd. Gebruik de naam die de entiteit in Home Assistant heeft.",
+  "The answer of the AI is not a rule Off Duty can use. Nothing was changed. Try other words.": "Het antwoord van de AI is geen regel die Off Duty kan gebruiken. Er is niets gewijzigd. Probeer andere woorden."
 }

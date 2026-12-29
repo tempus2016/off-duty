@@ -80,6 +80,9 @@ get the *did not come back* alert.
 A new rule can **start from an example**, such as *TV behind a plug* or *Christmas lights*. It fills in the
 editor, and nothing is saved until you press *Save*.
 
+With an AI in Home Assistant you can also **describe it in a sentence**, such as *off when its plug is off, but
+never on Friday evening*. The editor shows what is sent, and you check the rule before you save it.
+
 A rule can have **more conditions**, up to six, joined with *Or* (its plug is off **or** it is between
 1 Nov and 31 Mar) or with *And* (its plug is off **and** nobody is home). Groups mix the two: its plug is
 off, **or** it is night **and** nobody is home.
