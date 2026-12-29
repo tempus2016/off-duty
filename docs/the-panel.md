@@ -931,7 +931,8 @@ Blueprints, the events in Off Duty's calendar and this site are in English only.
 
 **Native speakers have not checked the translations.** They were written with care and with the words Home Assistant itself uses in each language, but a native speaker will find sentences that read stiff or wrong. Corrections are welcome, one word or a whole language:
 
-- The quick way: [open an issue](https://github.com/tempus2016/off-duty/issues/new/choose) that says the language, the text as it reads now and how it should read.
+- The quick way: [correct a text](#correct-a-text) in the panel itself.
+- Or [open an issue](https://github.com/tempus2016/off-duty/issues/new/choose) that says the language, the text as it reads now and how it should read. That is also the way for the settings, notifications and names of entities, which are not in the panel.
 - Or change the files in a pull request. A language has two, named after its code in Home Assistant (`sv`, `ja`, `pt-BR`):
     - `custom_components/off_duty/www/i18n/<language>.json`: the panel and the dashboard card. The English text is the key. A text with a number has the plural forms of the language (`one`, `few`, `many`, `other`).
     - `custom_components/off_duty/translations/<language>.json`: the settings, the names of entities, Repairs issues, actions, notifications and the answers to Assist.
@@ -939,3 +940,24 @@ Blueprints, the events in Off Duty's calendar and this site are in English only.
 - Use one phrase for *off duty* and one for *on duty* everywhere in a language, and Home Assistant's own words for integration, device, entity, automation, label and Repairs. Write them down first, as a short word list, and the rest follows from it. A change to one of these words belongs in every text that has it.
 
 [Contributing](https://github.com/tempus2016/off-duty/blob/main/CONTRIBUTING.md#texts-and-translations) has the rules for texts in the code.
+
+### Correct a text
+
+When the panel is in one of the 20 translated languages, **Settings → Translation** has *Correct a text*. English has it not, because the other languages are made from it.
+
+1. Press **Start**. A bar appears at the top of the panel. From now on a tap chooses a text and presses nothing.
+2. Tap the text that reads wrong. A dialog shows the English text and the translation. When several texts are in the same place, you choose which one.
+3. Write a better one and press **Open the issue**. GitHub opens in a new tab with everything filled in.
+4. Read it there and send it. You need a GitHub account, and everybody can read what you send.
+
+- **To go to another page or open a dialog**, press *Choose a text* in the bar. Buttons work again, and the bar stays. Press it once more when you see the text.
+- **All texts here** lists every text of the page or the dialog, with a search field. Use it with a keyboard or a screen reader, and for a text you cannot tap, such as the choices of a list.
+- **By keyboard**, Enter or Space chooses the text of the button or field that has the focus. Escape stops the choosing.
+- **Done** ends it. So does leaving the panel or loading the page again.
+- **Keep what is between braces**, such as `{name}`. Off Duty fills something in there, and the dialog does not go on without it.
+
+**What is sent.** Off Duty sends nothing: it only opens a page. That page gets the English text, the translation, your better text and the code of the language. It gets the texts as they are in Off Duty's files, with `{name}` in them. The names of your devices, rooms and entities, your notes and your addresses are never in it, unless you write them yourself.
+
+**When Off Duty cannot tell** which text it is, it says so and offers nothing. Names, numbers and dates are not its own texts, and neither is what Home Assistant writes, such as an error of an integration. The [dashboard card](dashboard-card.md) uses many of the same texts, but you can only choose them in the panel.
+
+Users who may only look have no Settings, so they do not have this.

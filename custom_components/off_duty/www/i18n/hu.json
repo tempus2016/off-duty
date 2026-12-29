@@ -2404,5 +2404,22 @@
   "That app belongs to the system, or gives something to other things, so Off Duty never stops it.": "Ez az alkalmazás a rendszerhez tartozik, vagy másoknak nyújt valamit, ezért az Off Duty soha nem állítja le.",
   "Something else needs that app too, so Off Duty cannot stop it.": "Erre az alkalmazásra másnak is szüksége van, ezért az Off Duty nem állíthatja le.",
   "Nobody can tell now what needs that app. Try again in a moment.": "Most nem lehet megmondani, minek van szüksége erre az alkalmazásra. Próbáld újra kicsit később.",
-  "Could not start {name}": "Nem sikerült elindítani: {name}"
+  "Could not start {name}": "Nem sikerült elindítani: {name}",
+  "Translation": "Fordítás",
+  "Correct a text": "Szöveg javítása",
+  "Does something read wrong? Tap it and write a better text. GitHub then opens with it filled in, and nothing is sent until you send it there.": "Valami rosszul hangzik? Koppintson rá, és írjon jobb szöveget. Ekkor megnyílik a GitHub, már kitöltve, és semmi nem kerül elküldésre, amíg ott el nem küldi.",
+  "Choose a text": "Szöveg kiválasztása",
+  "All texts here": "Az összes szöveg itt",
+  "Tap the text that reads wrong. Buttons do nothing now.": "Koppintson a rosszul hangzó szövegre. A gombok most nem csinálnak semmit.",
+  "Go to the text that reads wrong, then press “{choose}”.": "Menjen a rosszul hangzó szöveghez, majd nyomja meg ezt: „{choose}”.",
+  "Find a text": "Szöveg keresése",
+  "Which text?": "Melyik szöveg?",
+  "In English": "Angolul",
+  "Better text": "Jobb szöveg",
+  "Keep {what} as it is: Off Duty fills something in there.": "Ezt hagyja változatlanul: {what}. Az Off Duty tölt be oda valamit.",
+  "GitHub opens in a new tab with this filled in. Read it there and send it yourself. You need an account there, and everybody can read what you send.": "A GitHub új lapon nyílik meg, már kitöltve. Olvassa el ott, és küldje el saját maga. Fiók kell hozzá, és amit elküld, azt bárki elolvashatja.",
+  "Open the issue": "Issue megnyitása",
+  "Off Duty cannot tell which of its texts this is. Names, numbers, dates and texts of Home Assistant are not its own.": "Az Off Duty nem tudja megállapítani, hogy ez melyik szövege. A nevek, számok, dátumok és a Home Assistant szövegei nem a sajátjai.",
+  "Write a better text first.": "Először írjon jobb szöveget.",
+  "That is too long for the address GitHub gets. Make it shorter.": "Ez túl hosszú a GitHubnak átadott címhez. Rövidítse le."
 }

@@ -2292,5 +2292,22 @@
   "That app belongs to the system, or gives something to other things, so Off Duty never stops it.": "そのアプリはシステムの一部か、ほかのものに機能を提供しているため、Off Duty は停止しません。",
   "Something else needs that app too, so Off Duty cannot stop it.": "ほかの何かもそのアプリを必要としているため、Off Duty は停止できません。",
   "Nobody can tell now what needs that app. Try again in a moment.": "そのアプリを何が必要としているか、今はわかりません。しばらくしてからもう一度お試しください。",
-  "Could not start {name}": "{name} を開始できませんでした"
+  "Could not start {name}": "{name} を開始できませんでした",
+  "Translation": "翻訳",
+  "Correct a text": "テキストを直す",
+  "Does something read wrong? Tap it and write a better text. GitHub then opens with it filled in, and nothing is sent until you send it there.": "おかしな表現がありますか？タップして、よりよいテキストを書いてください。入力済みの GitHub が開きます。そこで送信するまで何も送信されません。",
+  "Choose a text": "テキストを選ぶ",
+  "All texts here": "ここにあるすべてのテキスト",
+  "Tap the text that reads wrong. Buttons do nothing now.": "おかしなテキストをタップしてください。今はボタンを押しても何も起こりません。",
+  "Go to the text that reads wrong, then press “{choose}”.": "おかしなテキストがある場所に移動して、「{choose}」を押してください。",
+  "Find a text": "テキストを探す",
+  "Which text?": "どのテキストですか？",
+  "In English": "英語",
+  "Better text": "よりよいテキスト",
+  "Keep {what} as it is: Off Duty fills something in there.": "{what} はそのまま残してください。Off Duty がそこに値を入れます。",
+  "GitHub opens in a new tab with this filled in. Read it there and send it yourself. You need an account there, and everybody can read what you send.": "入力済みの GitHub が新しいタブで開きます。そこで内容を読み、自分で送信してください。GitHub のアカウントが必要です。送信した内容は誰でも読めます。",
+  "Open the issue": "Issue を開く",
+  "Off Duty cannot tell which of its texts this is. Names, numbers, dates and texts of Home Assistant are not its own.": "これが Off Duty のどのテキストか判別できません。名前、数字、日付、Home Assistant のテキストは Off Duty のものではありません。",
+  "Write a better text first.": "先によりよいテキストを書いてください。",
+  "That is too long for the address GitHub gets. Make it shorter.": "GitHub に渡すアドレスには長すぎます。短くしてください。"
 }

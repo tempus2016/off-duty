@@ -2406,5 +2406,22 @@
   "That app belongs to the system, or gives something to other things, so Off Duty never stops it.": "Diese App gehört zum System oder stellt anderen etwas bereit, deshalb stoppt Off Duty sie nie.",
   "Something else needs that app too, so Off Duty cannot stop it.": "Diese App wird auch von etwas anderem gebraucht, deshalb kann Off Duty sie nicht stoppen.",
   "Nobody can tell now what needs that app. Try again in a moment.": "Im Moment lässt sich nicht sagen, was diese App braucht. Versuche es gleich noch einmal.",
-  "Could not start {name}": "{name} konnte nicht gestartet werden"
+  "Could not start {name}": "{name} konnte nicht gestartet werden",
+  "Translation": "Übersetzung",
+  "Correct a text": "Einen Text verbessern",
+  "Does something read wrong? Tap it and write a better text. GitHub then opens with it filled in, and nothing is sent until you send it there.": "Liest sich etwas falsch? Tippe darauf und schreibe einen besseren Text. GitHub öffnet sich dann damit ausgefüllt, und nichts wird gesendet, bis du es dort abschickst.",
+  "Choose a text": "Text wählen",
+  "All texts here": "Alle Texte hier",
+  "Tap the text that reads wrong. Buttons do nothing now.": "Tippe auf den Text, der falsch ist. Knöpfe tun jetzt nichts.",
+  "Go to the text that reads wrong, then press “{choose}”.": "Gehe zu dem Text, der falsch ist, und drücke dann „{choose}“.",
+  "Find a text": "Text suchen",
+  "Which text?": "Welcher Text?",
+  "In English": "Auf Englisch",
+  "Better text": "Besserer Text",
+  "Keep {what} as it is: Off Duty fills something in there.": "Lass {what} so stehen: Off Duty setzt dort etwas ein.",
+  "GitHub opens in a new tab with this filled in. Read it there and send it yourself. You need an account there, and everybody can read what you send.": "GitHub öffnet sich in einem neuen Tab, und alles ist ausgefüllt. Lies es dort und schicke es selbst ab. Du brauchst dort ein Konto, und alle können lesen, was du sendest.",
+  "Open the issue": "Issue öffnen",
+  "Off Duty cannot tell which of its texts this is. Names, numbers, dates and texts of Home Assistant are not its own.": "Off Duty kann nicht erkennen, welcher seiner Texte das ist. Namen, Zahlen, Daten und Texte von Home Assistant gehören nicht dazu.",
+  "Write a better text first.": "Schreibe zuerst einen besseren Text.",
+  "That is too long for the address GitHub gets. Make it shorter.": "Das ist zu lang für die Adresse, die GitHub bekommt. Kürze es."
 }

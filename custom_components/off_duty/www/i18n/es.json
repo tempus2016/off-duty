@@ -2406,5 +2406,22 @@
   "That app belongs to the system, or gives something to other things, so Off Duty never stops it.": "Esa aplicación es parte del sistema u ofrece algo a otros, así que Off Duty nunca la detiene.",
   "Something else needs that app too, so Off Duty cannot stop it.": "Otra cosa también necesita esa aplicación, así que Off Duty no puede detenerla.",
   "Nobody can tell now what needs that app. Try again in a moment.": "Ahora no se puede saber qué necesita esa aplicación. Inténtalo de nuevo en un momento.",
-  "Could not start {name}": "No se pudo iniciar {name}"
+  "Could not start {name}": "No se pudo iniciar {name}",
+  "Translation": "Traducción",
+  "Correct a text": "Corregir un texto",
+  "Does something read wrong? Tap it and write a better text. GitHub then opens with it filled in, and nothing is sent until you send it there.": "¿Algo suena mal? Tócalo y escribe un texto mejor. GitHub se abre entonces con todo rellenado, y no se envía nada hasta que lo envíes allí.",
+  "Choose a text": "Elegir un texto",
+  "All texts here": "Todos los textos de aquí",
+  "Tap the text that reads wrong. Buttons do nothing now.": "Toca el texto que suena mal. Los botones no hacen nada ahora.",
+  "Go to the text that reads wrong, then press “{choose}”.": "Ve al texto que suena mal y pulsa «{choose}».",
+  "Find a text": "Buscar un texto",
+  "Which text?": "¿Qué texto?",
+  "In English": "En inglés",
+  "Better text": "Texto mejor",
+  "Keep {what} as it is: Off Duty fills something in there.": "Deja {what} como está: Off Duty pone algo ahí.",
+  "GitHub opens in a new tab with this filled in. Read it there and send it yourself. You need an account there, and everybody can read what you send.": "GitHub se abre en una pestaña nueva con esto rellenado. Léelo allí y envíalo tú. Necesitas una cuenta allí, y todo el mundo puede leer lo que envías.",
+  "Open the issue": "Abrir la incidencia",
+  "Off Duty cannot tell which of its texts this is. Names, numbers, dates and texts of Home Assistant are not its own.": "Off Duty no puede saber cuál de sus textos es este. Los nombres, los números, las fechas y los textos de Home Assistant no son suyos.",
+  "Write a better text first.": "Escribe primero un texto mejor.",
+  "That is too long for the address GitHub gets. Make it shorter.": "Es demasiado largo para la dirección que recibe GitHub. Acórtalo."
 }
