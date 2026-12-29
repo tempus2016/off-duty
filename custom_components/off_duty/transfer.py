@@ -79,6 +79,7 @@ from .const import (
     CONF_BATTERY_BELOW,
     CONF_BATTERY_FORECAST,
     CONF_BOOT_DELAY,
+    CONF_CHECKLIST,
     CONF_DEVICES,
     CONF_DND,
     CONF_DND_FROM,
@@ -131,6 +132,7 @@ from .const import (
     MAX_EXCEPTIONS,
     MAX_GROUPS,
     NO_BATTERY,
+    RULE_CHECKLISTS,
     RULE_FOLLOWS,
     RULE_GONE,
     RULE_MUST_STAY_ON,
@@ -232,6 +234,8 @@ ACT_SPARE = "spare"
 # It starts a script when the device goes off duty, or when it is back: with "entity". Not when it does that today.
 ACT_RUN_BEFORE = "run_before"
 ACT_RUN_AFTER = "run_after"
+# It puts lines of its own on a to-do list: with "entity". Also when it does that today, with other lines.
+ACT_CHECKLIST = "checklist"
 # It switches automations off while the device is off duty: with "entities", the ones it does not switch today.
 ACT_AUTOMATIONS = "automations"
 # It unloads the integration for the other devices on it as well: with "count", how many those are.
@@ -650,9 +654,9 @@ def _too_long(rule: Any) -> str | None:
 
 
 def _missing(hass: HomeAssistant, rule: dict[str, Any]) -> list[str]:
-    """The entities a rule uses that are not here: what it reads, what it turns on, and its scripts."""
+    """The entities a rule uses that are not here: what it reads, what it turns on, its scripts and its to-do list."""
     used = {entity for _, entity in inputs(rule)} | set(scripts_of(rule))
-    used |= {rule[key] for key in (CONF_WAKE_SWITCH, CONF_SPARE) if rule.get(key)}
+    used |= {rule[key] for key in (CONF_WAKE_SWITCH, CONF_SPARE, CONF_CHECKLIST) if rule.get(key)}
     return sorted(entity for entity in used if is_gone(hass, entity))
 
 
@@ -675,6 +679,10 @@ def _acts(devices: _Devices, entry: Item, current: dict[str, Any] | None) -> lis
     for what, key in ((ACT_RUN_BEFORE, CONF_RUN_BEFORE), (ACT_RUN_AFTER, CONF_RUN_AFTER)):
         if (script := rule.get(key)) and script != old.get(key):
             found.append({"what": what, "entity": script})
+    if (listed := rule.get(CONF_CHECKLIST)) and any(
+        rule.get(key) != old.get(key) for key in (CONF_CHECKLIST, *RULE_CHECKLISTS)
+    ):
+        found.append({"what": ACT_CHECKLIST, "entity": listed})
     if more := [entity for entity in rule.get(CONF_AUTOMATIONS, []) if entity not in old.get(CONF_AUTOMATIONS, [])]:
         found.append({"what": ACT_AUTOMATIONS, "entities": more})
     if rule.get(CONF_WHOLE) and not old.get(CONF_WHOLE) and (count := devices.others(entry.target)):

@@ -30,6 +30,7 @@ from .const import (
     CONF_BOOT_AUTO,
     CONF_BOOT_DELAY,
     CONF_CAN_WAIT,
+    CONF_CHECKLIST,
     CONF_CYCLE,
     CONF_DAYS,
     CONF_DEVICES,
@@ -123,6 +124,8 @@ from .const import (
     MAX_AWAY_MINUTES,
     MAX_BATTERY_BELOW,
     MAX_CHARGE_DAYS,
+    MAX_CHECKLIST,
+    MAX_CHECKLIST_LINE,
     MAX_CYCLE_DAYS,
     MAX_ESCALATE_MINUTES,
     MAX_EXERCISE_TEXT_LENGTH,
@@ -160,6 +163,7 @@ from .const import (
     ROOM_SENSORS,
     RULE_AWAY,
     RULE_CALENDAR,
+    RULE_CHECKLISTS,
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
@@ -180,6 +184,7 @@ from .const import (
     RULES,
     SCRIPT_DOMAIN,
     SWITCH_DOMAINS,
+    TODO_DOMAIN,
     TURN_ON_AFTER_OUTAGE,
     TURN_ON_ALWAYS,
     TURNABLE,
@@ -197,6 +202,7 @@ from .rooms import refused_room
 from .rules import (
     UNSEEN,
     closed,
+    each_once,
     everything,
     known_ahead,
     parse_clock,
@@ -354,6 +360,18 @@ class OffDutyOptionsFlow(OptionsFlow):
         if self._rule == RULE_MUST_STAY_ON:
             return note
         return {CONF_EXERCISE_TEXT: MAX_EXERCISE_TEXT_LENGTH, **note, CONF_STORED_AT: MAX_STORED_AT_LENGTH}
+
+    def _read_checklists(self, user_input: dict[str, Any], rule: dict[str, Any], errors: dict[str, str]) -> None:
+        """What to put on a to-do list. As the panel: lines without a list say nothing, nor does a list without lines."""
+        lists = {key: found for key in RULE_CHECKLISTS if (found := each_once(user_input.get(key) or []))}
+        if not lists or not user_input.get(CONF_CHECKLIST):
+            return
+        rule.update({CONF_CHECKLIST: user_input[CONF_CHECKLIST], **lists})
+        if refused := refused_entity(self.hass, self._device_id, rule[CONF_CHECKLIST]):
+            errors[CONF_CHECKLIST] = refused
+        for key, lines in lists.items():
+            if len(lines) > MAX_CHECKLIST or any(len(line) > MAX_CHECKLIST_LINE for line in lines):
+                errors[key] = "checklist_long"
 
     async def async_step_rule(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """The rule's own settings. Rules without settings still ask for the boot delay."""
@@ -554,6 +572,7 @@ class OffDutyOptionsFlow(OptionsFlow):
                 rule[CONF_WAKE_LAN] = True
             if self._rule != RULE_MUST_STAY_ON:
                 rule.update({key: user_input[key] for key in RULE_SCRIPTS if user_input.get(key)})
+                self._read_checklists(user_input, rule, errors)
             if self._rule != RULE_MUST_STAY_ON:
                 rule.update({key: int(user_input[key]) for key in REMINDERS.values() if user_input.get(key)})
             if user_input.get(CONF_BOOT_ANSWER):
@@ -788,6 +807,13 @@ class OffDutyOptionsFlow(OptionsFlow):
                 script = {"suggested_value": (written if user_input is None else user_input).get(key)}
                 fields[vol.Optional(key, description=script)] = selector.EntitySelector(
                     selector.EntitySelectorConfig(domain=SCRIPT_DOMAIN)
+                )
+            for key in (CONF_CHECKLIST, *RULE_CHECKLISTS):
+                kept = {"suggested_value": (written if user_input is None else user_input).get(key)}
+                fields[vol.Optional(key, description=kept)] = (
+                    selector.EntitySelector(selector.EntitySelectorConfig(domain=TODO_DOMAIN))
+                    if key == CONF_CHECKLIST
+                    else selector.TextSelector(selector.TextSelectorConfig(multiple=True))
                 )
             if self._rule not in _NO_WAIT:
                 # A rule with other waits at some hours keeps those, so the one that is asked for here is shown.

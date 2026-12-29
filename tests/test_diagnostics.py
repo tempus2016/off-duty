@@ -257,6 +257,9 @@ async def _worst_case(hass: HomeAssistant) -> tuple[MockConfigEntry, dict[str, s
         "exercise_reminder": 45,
         "exercise_text": "SECRETNAME print a page",
         "run_after": "script.secretname_after",
+        "checklist": "todo.secretname_list",
+        "checklist_off": ["SECRETNAME drain it"],
+        "checklist_back": ["SECRETNAME fill it"],
         "wait": 5,
         "boot_delay": 90,
         "start_early": 3,
@@ -388,7 +391,7 @@ async def test_nothing_private_is_in_the_download(hass: HomeAssistant) -> None:
     assert [c.get("rule") for c in tv["rule"]["conditions"]] == ["plug_off", "entity", "away", None]
     assert inner[1]["minutes"] == 3
     # What somebody wrote about a device: that there is something, and no more.
-    assert tv["rule"]["left_out"] == ["exercise_text", "note", "stored_at"]
+    assert tv["rule"]["left_out"] == ["checklist_back", "checklist_off", "exercise_text", "note", "stored_at"]
     # A key this code does not know is named, and its value is left out.
     assert printer["rule"]["left_out"] == ["future_key"]
     assert data["settings"]["left_out"] == ["future_option"]

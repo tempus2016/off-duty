@@ -35,7 +35,7 @@ change of the options starts Off Duty again.
 When somebody gives an entity another id, the rules that use it are rewritten to the new id (`renamed`):
 that is what Home Assistant does for its own helpers. Only the places where a rule keeps an entity id are
 rewritten: `entity` and `person` of each condition, the list `automations`, `value_entity`, `stuck_entity`,
-`wake_switch`, `spare` and the two scripts. The text of a template is never touched.
+`wake_switch`, `spare`, the two scripts and `checklist`. The text of a template is never touched.
 """
 
 from __future__ import annotations
@@ -52,6 +52,7 @@ from .const import (
     AWAY_OWN_TRACKER,
     CONF_ATTRIBUTE,
     CONF_AUTOMATIONS,
+    CONF_CHECKLIST,
     CONF_CONDITION,
     CONF_CONDITIONS,
     CONF_ENTITY,
@@ -134,6 +135,7 @@ ENTITY_KEYS = (
     CONF_WAKE_SWITCH,
     CONF_SPARE,
     *RULE_SCRIPTS,
+    CONF_CHECKLIST,
 )
 
 # The kinds of condition that read one entity, by the key they keep its id under.

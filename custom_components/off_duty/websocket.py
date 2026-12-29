@@ -61,6 +61,7 @@ from .const import (
     CONF_BOOT_DELAY,
     CONF_CAN_WAIT,
     CONF_CHARGE,
+    CONF_CHECKLIST,
     CONF_CONDITION,
     CONF_CONDITIONS,
     CONF_CYCLE,
@@ -169,6 +170,8 @@ from .const import (
     MAX_AWAY_MINUTES,
     MAX_BATTERY_BELOW,
     MAX_CHARGE_DAYS,
+    MAX_CHECKLIST,
+    MAX_CHECKLIST_LINE,
     MAX_CONDITIONS,
     MAX_ENERGY_PRICE,
     MAX_ESCALATE_MINUTES,
@@ -225,6 +228,7 @@ from .const import (
     RULE_ATTRIBUTE,
     RULE_AWAY,
     RULE_CALENDAR,
+    RULE_CHECKLISTS,
     RULE_COMBINED,
     RULE_DATES,
     RULE_ENTITY,
@@ -261,6 +265,7 @@ from .const import (
     TEMPLATE_OWN_ENTITY,
     TEMPLATE_SLOW,
     TIDY_CHANGED,
+    TODO_DOMAIN,
     TURN_ON_AFTER_OUTAGE,
     TURN_ON_ALWAYS,
     TURNABLE,
@@ -310,6 +315,7 @@ from .rules import (
     ahead,
     ahead_days,
     conditions,
+    each_once,
     events_of,
     everything,
     exceptions,
@@ -786,6 +792,17 @@ _NOTE = {vol.Optional(CONF_NOTE): _text(MAX_NOTE_LENGTH)}
 _STORED = {vol.Optional(CONF_STORED_AT): _text(MAX_STORED_AT_LENGTH)}
 
 
+# What to do when the device goes off duty for long and when it is back, and the to-do list it is put on. For the rule of
+# one device, as its scripts. One line too many is refused; what is empty is dropped: see `_lines_for_a_list`.
+_CHECKLIST = {
+    vol.Optional(CONF_CHECKLIST): cv.entity_domain(TODO_DOMAIN),
+    **{
+        vol.Optional(key): vol.All(list, vol.Length(max=MAX_CHECKLIST), [_text(MAX_CHECKLIST_LINE)])
+        for key in RULE_CHECKLISTS
+    },
+}
+
+
 def _trial_until(value: Any) -> str:
     """The moment a trial ends, as it is kept. One that has passed is fine: that trial is over, not real."""
     found = dt_util.parse_datetime(cv.string(value))
@@ -876,6 +893,16 @@ def _text_of_a_reminder(rule: dict[str, Any]) -> dict[str, Any]:
     return rule
 
 
+def _lines_for_a_list(rule: dict[str, Any]) -> dict[str, Any]:
+    """The lines of a checklist, each once and none empty. They say nothing without a to-do list, nor that without them."""
+    keys = (CONF_CHECKLIST, *RULE_CHECKLISTS)
+    if not any(key in rule for key in keys):
+        return rule
+    lists = {key: found for key in RULE_CHECKLISTS if (found := each_once(rule.get(key) or []))}
+    rest = {k: v for k, v in rule.items() if k not in keys}
+    return rest | ({CONF_CHECKLIST: rule[CONF_CHECKLIST], **lists} if lists and rule.get(CONF_CHECKLIST) else {})
+
+
 def _answer_or_learn(rule: dict[str, Any]) -> dict[str, Any]:
     """A boot delay that ends when the device answers says nothing to learn from. Nobody can say which was meant."""
     if rule.get(CONF_BOOT_ANSWER) and rule.get(CONF_BOOT_AUTO):
@@ -932,6 +959,7 @@ RULE_SCHEMA = vol.All(
                         **_LAN,
                         **_WAKE,
                         **_SCRIPTS,
+                        **_CHECKLIST,
                         **_EARLY,
                         **_STORED,
                         **_ANSWER,
@@ -951,6 +979,7 @@ RULE_SCHEMA = vol.All(
                     **_LAN,
                     **_WAKE,
                     **_SCRIPTS,
+                    **_CHECKLIST,
                     **_EARLY,
                     **_STORED,
                     **_ANSWER,
@@ -970,6 +999,7 @@ RULE_SCHEMA = vol.All(
                     **_LAN,
                     **_WAKE,
                     **_SCRIPTS,
+                    **_CHECKLIST,
                     **_EARLY,
                     **_STORED,
                     **_ANSWER,
@@ -989,6 +1019,7 @@ RULE_SCHEMA = vol.All(
                     **_LAN,
                     **_WAKE,
                     **_SCRIPTS,
+                    **_CHECKLIST,
                     **_EARLY,
                     **_STORED,
                     **_ANSWER,
@@ -1005,6 +1036,7 @@ RULE_SCHEMA = vol.All(
                     **_LAN,
                     **_WAKE,
                     **_SCRIPTS,
+                    **_CHECKLIST,
                     **_STORED,
                     **_ANSWER,
                     **_ORDER,
@@ -1045,6 +1077,7 @@ RULE_SCHEMA = vol.All(
     _hours_that_fit,
     _marked_or_not,
     _text_of_a_reminder,
+    _lines_for_a_list,
     _answer_or_learn,
     _fails_only_when_turned_on,
     _limits_that_fit,
@@ -1551,6 +1584,15 @@ def _refused_wake(hass: HomeAssistant, device_id: str, rule: dict[str, Any]) -> 
     return refused_entity(hass, device_id, entity_id) if entity_id else None
 
 
+def _refused_checklist(hass: HomeAssistant, device_id: str, rule: dict[str, Any]) -> str | None:
+    """Why nothing can be put on this to-do list for this device, as an error key, or None.
+
+    One of the integration Off Duty unloads for it is gone at the moment it is needed.
+    """
+    entity_id = rule.get(CONF_CHECKLIST)
+    return refused_entity(hass, device_id, entity_id) if entity_id else None
+
+
 def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     """A rule for another device: when it is off duty is copied, how its integration is handled is its own.
 
@@ -1563,7 +1605,8 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     The automations a rule switches off are never copied: they are about this device, and a copy must not
     start to switch other things off. Nor is the switch a wake or an event turns on: that is the plug of this device. Nor
     whether it is woken over the network: that turns the other device on, and nobody chose it for that one. Nor are
-    its two scripts, for the same reason as the automations.
+    its two scripts, for the same reason as the automations. Nor its checklists: what to do with a pump is not what to
+    do with a mower.
     How early its integration starts is about how long this device takes, as the boot delay is. So is whether that
     delay ends when the device answers: the other one may have no address, or answer long before it is ready.
     And whether the delay follows the starts: nothing is learned for a device nobody chose it for.
@@ -1582,6 +1625,8 @@ def _copied_rule(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
         CONF_WAKE_SWITCH,
         CONF_EVENT_SWITCH,
         *RULE_SCRIPTS,
+        CONF_CHECKLIST,
+        *RULE_CHECKLISTS,
         CONF_START_EARLY,
         CONF_START_AFTER,
         CONF_CHARGE,
@@ -1609,7 +1654,8 @@ async def refused_rules(
     unloads = rule[CONF_RULE] != RULE_MUST_STAY_ON
     if found := _refused_automation(hass, rule, manager.watched.get(device_id, {})):
         return refusal(found[0], {"entity": found[1]})
-    if refused := _refused_wake(hass, device_id, rule) or refused_spare(hass, device_id, rule, manager.rules):
+    refused = _refused_wake(hass, device_id, rule) or _refused_checklist(hass, device_id, rule)
+    if refused := refused or refused_spare(hass, device_id, rule, manager.rules):
         return refusal(refused)
     checked = await _checked(hass, rule)
     for target in rules:

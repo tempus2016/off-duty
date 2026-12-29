@@ -277,8 +277,13 @@ const MAX_CHARGE_DAYS = 365;
 // What to do when it is time to run a device. As in const.py.
 const MAX_EXERCISE_TEXT = 100;
 const MAX_AUTOMATIONS = 20;
+// The lines for a to-do list: how many, how long, and the days a time off duty has to last. As in const.py and checklist.py.
+const MAX_CHECKLIST = 10;
+const MAX_CHECKLIST_LINE = 100;
+const CHECKLIST_DAYS = 10;
+const CHECKLISTS = ["checklist_off", "checklist_back"];
 const MAX_WAITS = 3;
-const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "event_switch", "whole_integration", "mark_only", "wait", "waits", "wait_else", "tries", "trial_until", "trial_days", "automations", "wake_switch", "wake_lan", "run_before", "run_after", "start_early", "start_after", "charge_reminder", "exercise_reminder", "exercise_text", "note", "stored_at"];
+const NOT_OF_A_CONDITION = ["join", "second", "conditions", "boot_delay", "boot_answer", "boot_auto", "event_switch", "whole_integration", "mark_only", "wait", "waits", "wait_else", "tries", "trial_until", "trial_days", "automations", "wake_switch", "wake_lan", "run_before", "run_after", "start_early", "start_after", "charge_reminder", "exercise_reminder", "exercise_text", "checklist", "checklist_off", "checklist_back", "note", "stored_at"];
 // How long a rule is tried out when nobody says, and the longest. As in const.py.
 const DEFAULT_TRIAL_DAYS = 7;
 const MAX_TRIAL_DAYS = 30;
@@ -302,7 +307,7 @@ const MAX_VERSIONS = 10;
 const MAX_LENT_NAME = 50;
 const MAX_LENT_DAYS = 730;
 /** The rule without them: they change nothing about when it holds, and nobody has to ask the server again. */
-const withoutTexts = ({ note, stored_at: place, exercise_text: todo, ...rule }) => rule;
+const withoutTexts = ({ note, stored_at: place, exercise_text: todo, checklist_off: off, checklist_back: back, ...rule }) => rule;
 
 /** Whether it is known ahead when a condition ends. As known_ahead in rules.py. */
 const knownAhead = (c) => ["times", "dates", "calendar"].includes(c.rule) || (c.rule === "sun_down" && c.below === undefined);
@@ -391,6 +396,9 @@ const statesOf = (rule) => rule.states || [rule.state];
 /** What a condition looks at, as reasons write it: "sensor.x", or "media_player.x (source)" for an attribute. As reads_of in rules.py. */
 const readsOf = (rule) => (rule.attribute && rule.entity ? `${rule.entity} (${rule.attribute})` : rule.entity);
 const ENTITY_ATTRIBUTE = /^([a-z_]+\.[a-z0-9_]+) \((.+)\)$/;
+
+/** A to-do list that new items can be put on: some are only to look at. As TodoListEntityFeature.CREATE_TODO_ITEM. */
+const takesItems = (s) => s.entity_id.startsWith("todo.") && ((s.attributes?.supported_features ?? 0) & 1) === 1;
 
 /** The value of an attribute as text, a list of texts, or null for one that says nothing. As attribute_says in rules.py. */
 const attributeSays = (value) => {
@@ -663,10 +671,13 @@ const ACTIONS = {
   // The scripts of its rule: one before it goes off duty, one when it is back.
   script_started: N("Script started"),
   script_failed: N("Script failed"),
+  // Its lines for a to-do list.
+  checklist_added: N("Checklist added"),
+  checklist_failed: N("Checklist failed"),
 };
 
 // What the log shows in red.
-const PROBLEMS = new Set(["power_cut", "unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "cause", "value_wrong", "stuck", "turn_on_failed", "signal_failed", "spare_failed", "notify_failed", "automation_failed", "script_failed", "maintenance_reminder"]);
+const PROBLEMS = new Set(["power_cut", "unload_failed", "set_up_failed", "missing", "not_back", "switched_off", "cause", "value_wrong", "stuck", "turn_on_failed", "signal_failed", "spare_failed", "notify_failed", "automation_failed", "script_failed", "checklist_failed", "maintenance_reminder"]);
 
 // The reasons and notes Off Duty writes, which stay English in the log. Several can be joined with "and".
 const REASONS = [
@@ -783,6 +794,10 @@ const REASONS = [
   N("Now that it is back: {entity}"),
   N("Could not start {entity}"),
   N("{entity} stopped with an error"),
+  // Of its lines for a to-do list.
+  N("Put on {entity}: {count}"),
+  N("Put on {entity}: {count}, still on it: {total}"),
+  N("Could not put everything on {entity}"),
   N("{entity}: {value} (limit {limit})"),
   N("Back within the limit: {value}"),
   N("{entity} has said the same for {hours} h"),
@@ -5100,7 +5115,7 @@ class OffDutyPanel extends HTMLElement {
       const said = {
         wait: () => t("The rule also waits {n} min before unloading. Where you use the helper, ask that it was on for that long.", { n: formatNumber(wait) }),
         waits: () => t("The rule also waits before unloading, and how long depends on the hour. That is not in it."),
-        acts: () => t("Not in it: the automations and scripts of the rule."),
+        acts: () => t("Not in it: the automations, scripts and to-do list of the rule."),
         trial: () => t("The rule is only being tried out. This automation works at once."),
         several: () => t("While one of its entities is unavailable, the helper stays as it is. Off Duty still looks at the other conditions then."),
         capitals: () => t("Capitals in a state count here. In Off Duty they do not."),
@@ -5220,6 +5235,9 @@ class OffDutyPanel extends HTMLElement {
         ["wake_lan", t("Wake it over the network"), yes("wake_lan")],
         ["run_before", t("Before it goes off duty, run"), names(rule.run_before && [rule.run_before], t("No script"))],
         ["run_after", t("When it is back, run"), names(rule.run_after && [rule.run_after], t("No script"))],
+        ["checklist", t("Put on a to-do list"), names(rule.checklist && [rule.checklist], t("No to-do list"))],
+        ["checklist_off", t("When it goes off duty"), rule.checklist_off?.join(" · ") || "–"],
+        ["checklist_back", t("When it is back"), rule.checklist_back?.join(" · ") || "–"],
         ["boot_delay", t("Boot delay"), unit(rule.boot_delay ?? this._data.boot_delay, t("s"))],
         ["boot_auto", t("Make it longer by itself"), yes("boot_auto")],
         ["boot_answer", t("Ready when it answers"), yes("boot_answer")],
@@ -6141,6 +6159,7 @@ class OffDutyPanel extends HTMLElement {
       else if (act.what === "spare") notes.push(t("would turn {entity} on when the device is gone", { entity: this._entityBoth(act.entity) }));
       else if (act.what === "run_before") notes.push(t("would start {entity} when the device goes off duty", { entity: this._entityBoth(act.entity) }));
       else if (act.what === "run_after") notes.push(t("would start {entity} when the device is back", { entity: this._entityBoth(act.entity) }));
+      else if (act.what === "checklist") notes.push(t("would put items on {entity}", { entity: this._entityBoth(act.entity) }));
       else if (act.what === "automations") notes.push(tn(act.entities.length, "would switch off the automation {names} while it is off duty", "would switch off the automations {names} while it is off duty", { names: act.entities.map((id) => this._entityBoth(id)).join(", ") }));
       else if (act.what === "whole_integration") notes.push(tn(act.count, "would unload the whole integration with {n} more device", "would unload the whole integration with {n} more devices"));
       else if (act.what === "unloads") notes.push(t("would unload its integration: today it is only marked"));
@@ -7118,14 +7137,43 @@ class OffDutyPanel extends HTMLElement {
       + field("run_after", t("When it is back, run"), t("Once its integration runs and the device answers. Without an answer it runs a minute later. Everybody who can wake the device, or set it off duty, can start these scripts that way."));
   }
 
-  /** Their lists, once More options is open. */
+  /** Their lists, and the to-do lists, once More options is open. */
   _fillScripts() {
+    const list = this._dialog.querySelector("[name=checklist]");
+    if (list && !list.dataset.filled && list.closest("details").open && this._kind() !== "must_stay_on") {
+      list.dataset.filled = "1";
+      list.innerHTML = this._entityOptions(this._editing, list.value, takesItems, false, t("No to-do list"));
+    }
     for (const key of ["run_before", "run_after"]) {
       const field = this._dialog.querySelector(`[name=${key}]`);
       if (!field || field.dataset.filled || !field.closest("details").open || this._kind() === "must_stay_on") continue;
       field.dataset.filled = "1";
       field.innerHTML = this._entityOptions(this._editing, field.value, (state) => state.entity_id.startsWith("script."), true, t("No script"));
     }
+  }
+
+  /** What goes on a to-do list when the device is off duty for long and when it is back. Not shown without such a list, as the scripts. */
+  _checklistFields(id, rule) {
+    if (!rule.checklist && !Object.values(this._hass.states).some(takesItems)) return "";
+    const lines = (key, label, help) => `<div class="wakes todo" data-mode="off" data-checklist><label for="${key}"><b>${label}</b></label>
+            <textarea class="field note" id="${key}" name="${key}" rows="2" dir="auto" aria-describedby="${key}-says">${esc((rule[key] || []).join("\n"))}</textarea>
+            <small id="${key}-says">${help}</small></div>`;
+    return `<div class="wakes" data-mode="off"><label for="checklist"><b>${t("Put on a to-do list")}</b></label>
+            <select class="field" id="checklist" name="checklist" aria-describedby="checklist-says">${this._entityOptions(id, rule.checklist || "", () => false, false, t("No to-do list"))}</select>
+            <small id="checklist-says">${t("What to do when it goes off duty for {days} days or more, such as in winter, and when it is back. Everybody who can open that list can read it, and so can the service that keeps it.", { days: CHECKLIST_DAYS })}</small></div>
+          ${lines("checklist_off", t("When it goes off duty"), t("One item on each line, at most {n}. They come at once when the rule or a date says that it stays off duty that long, and otherwise after {days} days.", { n: MAX_CHECKLIST, days: CHECKLIST_DAYS }))}
+          ${lines("checklist_back", t("When it is back"), t("Each item gets the name of the device in front. One that is still open on the list is not added again."))}`;
+  }
+
+  /** The lines of one of its two fields: none empty and none twice. As each_once in rules.py. */
+  _readChecklist(key) {
+    const field = this._dialog.querySelector(`[name=${key}]`);
+    const every = field.value.split("\n").map((line) => line.trim().replace(/\s+/g, " ")).filter(Boolean);
+    const lines = every.filter((line, i) => every.findIndex((other) => other.toLowerCase() === line.toLowerCase()) === i);
+    if (lines.length > MAX_CHECKLIST || lines.some((line) => line.length > MAX_CHECKLIST_LINE)) {
+      throw mistake(t("Write at most {n} lines, of at most {length} characters each.", { n: MAX_CHECKLIST, length: MAX_CHECKLIST_LINE }), field);
+    }
+    return lines;
   }
 
   _allEntities(deviceId) {
@@ -8103,6 +8151,7 @@ class OffDutyPanel extends HTMLElement {
     for (const el of this._dialog.querySelectorAll("[data-unloads]")) el.hidden = marked || (el.dataset.mode !== undefined && el.hidden);
     // What to do is asked once there are days to do it after.
     const run = find("[name=exercise_reminder]");
+    for (const el of this._dialog.querySelectorAll("[data-checklist]")) el.hidden ||= !find("[name=checklist]").value;
     find("[data-todo]").hidden ||= run.value === "" && run.checkValidity();
     const tries = Number(find("[name=tries]").value || DEFAULT_TRIES);
     find("[data-tries]").textContent = this._triesText(Number.isInteger(tries) && tries >= 1 && tries <= MAX_TRIES ? tries : DEFAULT_TRIES);
@@ -9579,7 +9628,7 @@ class OffDutyPanel extends HTMLElement {
         <div class="set" data-main data-mode="off" data-trial><div><label for="try-first"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
           <span class="unit"><input type="checkbox" id="try-first" role="switch" name="trial" ${rule.trial_until ? "checked" : ""}> ${t("for {field} days", { field: `<input class="field" name="trial_days" type="number" inputmode="numeric" min="1" max="${MAX_TRIAL_DAYS}" step="1" value="${trialDays}" aria-label="${t("The days of the trial")}">` })}</span></div>
         <div data-mode="on">${this._stayOnFields(id, rule, info)}</div>
-        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.waits && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.wake_lan && !rule.run_before && !rule.run_after && !rule.start_early && !rule.start_after && !rule.boot_answer && !rule.boot_auto && !rule.charge_reminder && !rule.exercise_reminder && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
+        <details class="options" data-main ${rule.boot_delay === undefined && rule.tries === undefined && !rule.wait && !rule.waits && !rule.mark_only && !rule.automations?.length && !rule.wake_switch && !rule.wake_lan && !rule.run_before && !rule.run_after && !rule.checklist && !rule.start_early && !rule.start_after && !rule.boot_answer && !rule.boot_auto && !rule.charge_reminder && !rule.exercise_reminder && !rule.note && !rule.stored_at && !(known?.boot?.suggest && !group) ? "" : "open"}><summary>${t("More options")}<ha-icon aria-hidden="true" icon="mdi:chevron-down"></ha-icon></summary>
           <div class="set" data-mode="off" data-waits><div><label for="wait"><b>${t("Wait before unloading")}</b></label><small>${t("The rule has to hold this long first. A plug that drops out for a moment changes nothing.")}</small></div>
             <span class="unit"><input class="field" id="wait" name="wait" type="number" inputmode="numeric" min="0" max="120" step="1" value="${plainWait(rule) || ""}" placeholder="0"> ${t("min")}</span><div class="hours"></div></div>
           ${info.never_unloaded && !rule.mark_only ? "" : `<label class="set" data-mode="off"><div><b>${t("Only mark it")}</b><small>${t("Keep the integration loaded. Off Duty only says that it is off on purpose, for Shepherd and your automations.")}</small></div>
@@ -9590,7 +9639,7 @@ class OffDutyPanel extends HTMLElement {
           ${group ? "" : `<div class="wakes" data-mode="off"><label for="wake-switch"><b>${t("Waking turns this on first")}</b></label>
             <select class="field" id="wake-switch" name="wake_switch">${this._entityOptions(id, rule.wake_switch || "", () => false, false, t("No switch"))}</select>
             <small data-wake-says>${t("Only when somebody wakes the device and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.")}</small>
-            <small data-event-says hidden>${t("When somebody wakes the device, or by itself for an event, and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.")}</small></div>${this._scriptFields(id, rule)}`}
+            <small data-event-says hidden>${t("When somebody wakes the device, or by itself for an event, and this is off. The device then gets its boot delay to start. Off Duty never switches it off again. Everybody who can wake the device can turn it on this way.")}</small></div>${this._scriptFields(id, rule)}${this._checklistFields(id, rule)}`}
           ${group || info.wake_lan || rule.wake_lan ? `<label class="set" data-mode="off"><div><b>${t("Wake it over the network")}</b><small>${t("Sends a Wake-on-LAN signal when somebody wakes it. Also when it comes back and nothing says that it is on, for example after a time or a holiday. The device then gets its boot delay to start. Nobody can tell whether the signal arrived.")}</small>
             ${group ? `<small>${t("Devices whose network card Home Assistant does not know get no signal.")}</small>` : info.wake_lan ? "" : `<small>${t("Home Assistant does not know its network card now, so nothing is sent.")}</small>`}</div>
             <input type="checkbox" name="wake_lan" role="switch" ${rule.wake_lan ? "checked" : ""}></label>` : ""}
@@ -9871,6 +9920,10 @@ class OffDutyPanel extends HTMLElement {
     if (kind !== "must_stay_on" && field("wake_switch")?.value) rule.wake_switch = field("wake_switch").value;
     if (rule.wake_switch && this._eventSwitch && this._hasEvent(exceptionsOf(rule))) rule.event_switch = true;
     for (const key of ["run_before", "run_after"]) if (kind !== "must_stay_on" && field(key)?.value) rule[key] = field(key).value;
+    if (kind !== "must_stay_on" && field("checklist")?.value) {
+      const lists = CHECKLISTS.map((key) => [key, this._readChecklist(key)]).filter(([, lines]) => lines.length);
+      if (lists.length) Object.assign(rule, { checklist: field("checklist").value }, Object.fromEntries(lists));
+    }
     // Only marked: the boot delay and the tries are not shown. What they hold is kept for when the tick goes, unless it is wrong.
     const typed = (name) => (marked ? field(name).value !== "" && field(name).checkValidity() : field(name).value !== "" || !field(name).checkValidity());
     if (kind !== "must_stay_on" && typed("boot_delay")) rule.boot_delay = this._readNumber("boot_delay", t("The boot delay"));

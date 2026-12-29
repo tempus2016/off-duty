@@ -34,6 +34,7 @@ from .const import (
     CONF_BATTERY_BELOW,
     CONF_BELOW,
     CONF_BOOT_DELAY,
+    CONF_CHECKLIST,
     CONF_CONDITION,
     CONF_CONDITIONS,
     CONF_CYCLE,
@@ -230,7 +231,7 @@ _RULE = (
     CONF_STUCK_ENTITY,
     CONF_STUCK_HOURS,
 )
-# Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH), also for an event (CONF_EVENT_SWITCH), its two scripts (RULE_SCRIPTS), how early an integration
+# Not in that list on purpose: the switch a wake turns on (CONF_WAKE_SWITCH), also for an event (CONF_EVENT_SWITCH), its two scripts (RULE_SCRIPTS), its to-do list (CONF_CHECKLIST), how early an integration
 # starts (CONF_START_EARLY), that its boot delay ends when it answers (CONF_BOOT_ANSWER) or grows by itself
 # (CONF_BOOT_AUTO), that it is woken over the network (CONF_WAKE_LAN), which devices have to be back first (CONF_START_AFTER: the row says so while it waits), after how many days it asks to charge its battery (CONF_CHARGE) or to run it (CONF_EXERCISE), that its alerts can wait
 # (CONF_CAN_WAIT), and the spare of a device that must stay on (CONF_SPARE). They are nothing the overview shows.
@@ -244,7 +245,8 @@ _RULE_EMPTIED = (CONF_TEMPLATE, CONF_WORD, CONF_HOST)
 # name). Every other line keeps its time, device and action, and loses its reason. So do the three that are
 # left out on purpose, because their reason can be what another integration said when it failed (and for
 # `notify_failed` where the alert was going): `notify_failed`, `unload_failed`, `turn_on_failed`. And the two about
-# the scripts of a rule, because their reason names one: `script_started`, `script_failed`. For the same reason
+# the scripts of a rule, because their reason names one: `script_started`, `script_failed`. For the same reason the two
+# about its to-do list, `checklist_added` and `checklist_failed`, and
 # the three about a spare: `spare_on`, `spare_was_on`, `spare_failed`. A new kind of line is not here, so
 # its reason is not shown until somebody decides.
 LOG_REASONS = frozenset(
@@ -426,9 +428,9 @@ def _reason(text: Any) -> str:
 
 
 def _health(device: dict[str, Any]) -> list[dict[str, Any]]:
-    """What is wrong with the rule of a device, without what is about its scripts or its spare: those are not shown."""
+    """What is wrong with the rule of a device, without what is about its scripts, its spare or its to-do list: those are not shown."""
     rule = device.get("rule") or {}
-    hidden = {rule[key] for key in (*RULE_SCRIPTS, CONF_SPARE) if rule.get(key)}
+    hidden = {rule[key] for key in (*RULE_SCRIPTS, CONF_SPARE, CONF_CHECKLIST) if rule.get(key)}
     if rule.get("rule") == RULE_MUST_STAY_ON:
         # A spare that is watched as well is told of.
         hidden -= {entity for _, entity in inputs(rule)}

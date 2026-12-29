@@ -121,6 +121,8 @@ PLUG_OFF = {"rule": "plug_off", "entity": "switch.plug"}
 MARKER = "POST https://api.invalid/botSECRET123/send failed"
 # The lines whose reason can be such a text: a reader gets them without it.
 NO_REASON = {"notify_failed", "unload_failed", "turn_on_failed", "script_started", "script_failed", "lent_due"} | {
+    "checklist_added",
+    "checklist_failed",
     "spare_on",
     "spare_was_on",
     "spare_failed",
@@ -782,6 +784,9 @@ ONLY_FOR_ADMINS = {
         "spare",
         "run_before",
         "run_after",
+        "checklist",
+        "checklist_off",
+        "checklist_back",
         "can_wait",
         "boot_answer",
         "boot_auto",
@@ -969,6 +974,9 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             "event_switch": True,
             "run_before": "script.private_before",
             "run_after": "script.private_after",
+            "checklist": "todo.private_list",
+            "checklist_off": ["a private line"],
+            "checklist_back": ["another private line"],
             "note": "a private note",
             "stored_at": "a private place",
             "boot_answer": True,

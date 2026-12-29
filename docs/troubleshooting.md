@@ -89,6 +89,7 @@ A rule reads a plug, an entity, a person or a calendar. When that is deleted, di
 | *Its rule uses Office plug, which is disabled in Home Assistant* | Somebody disabled the entity. | The same, at once |
 | *Its rule uses Garden plug, unavailable for 9 days · the rule keeps its last answer* | The entity has been unavailable or unknown for more than 24 hours without a break, or its integration is not loaded. | Nothing changes: a device that was off duty stays off duty, and one that was on duty stays on duty |
 | *Its rule uses script.park_the_printer, which does not exist any more* | A [script](rules.md#scripts-before-and-after) of the rule was deleted. A disabled one is named the same way | Nothing changes: the rule goes on working, only that script does not run |
+| *Its rule uses todo.garden, which does not exist any more* | The to-do list of a [checklist](rules.md#a-season-checklist) was deleted. A disabled one is named the same way | Nothing changes: the rule goes on working, only its checklist is not put on a list |
 | *Its rule uses switch.spare_pump, which does not exist any more* | The [spare](must-stay-on.md#a-spare-that-takes-over) of a must-stay-on device was deleted. A disabled one is named the same way | Nothing changes: the device is watched as before, only its spare cannot be turned on |
 | *Its rule asks about public holidays, and nobody says which days those are: every day counts as an ordinary day* | Nothing is chosen under [Settings > Public holidays](the-panel.md#where-public-holidays-come-from), or the calendar or sensor there is gone or does not answer. The rule itself is fine: look at the setting. | The rule goes on as if there were no public holidays |
 | *Its rule does not work: …* | The rule follows a device that is not watched any more, waits for a person or a calendar that is gone, goes by a [room](rules.md#while-a-room-is-empty) that was deleted or has no presence or motion sensor left, waits for an [access point](rules.md#while-its-access-point-is-down) that was deleted or that nothing reports on any more, asks a host that was never found, or has a template with an error. | See that rule under [Rules](rules.md) |
@@ -186,11 +187,12 @@ It leaves out, or replaces:
 | What | What the file has instead |
 |---|---|
 | Names of devices, rooms, labels and integrations | Nothing. A device is its id, a random text Home Assistant made. |
-| Entity ids: plugs, sensors, people, calendars, automations, scripts | A number, the same one everywhere in the file: `switch.entity_3`. So it still shows that two rules read the same plug. |
+| Entity ids: plugs, sensors, people, calendars, automations, scripts, to-do lists | A number, the same one everywhere in the file: `switch.entity_3`. So it still shows that two rules read the same plug. |
 | The address or name of a *no answer* rule | `host_1`, and whether it is an address or a name. |
 | The text of a template | How long it is, and a mark that only shows whether two templates are the same. |
 | The word of a calendar rule | How long it is. |
 | The [note and where the device is kept](rules.md#a-note-and-where-the-device-is-kept) | Only that the rule has them. |
+| The lines of a [checklist](rules.md#a-season-checklist) | Only that the rule has them. |
 | A state an entity rule waits for | Kept for plain ones such as `on`, `off` and `home`. Any other is `state_1`. |
 | Where alerts go to | How many places, and how many are phones. |
 | The reasons and names in the log | Nothing: only the kind of each line. |

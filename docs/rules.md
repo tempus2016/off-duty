@@ -976,6 +976,53 @@ The days are [counted in the same way](#what-is-counted) as those for the batter
 !!! note "After going back to an older version"
     Off Duty 1.0.1 and older leave this reminder out, and go by the rest of the rule as before.
 
+## A season checklist
+
+A pool pump that is put away for the winter has to be drained first, and filled again in spring. Under *More options* in the editor, **Put on a to-do list** takes one of the [to-do lists](https://www.home-assistant.io/integrations/todo/) in Home Assistant. Once there is one, two fields are for your own words, one item on each line:
+
+- **When it goes off duty**: *Drain the pump*, *Close the tap in the cellar*, *Carry it into the shed*.
+- **When it is back**: *Fill the pump*, *Clean the filter*.
+
+Off Duty puts them on that list, each with the name of the device in front: *Pool pump: Drain the pump*. You tick them off there, or in the app the list comes from. Each field takes at most 10 lines of 100 characters. The choice is not there when you have no to-do list that items can be added to: the integration [Local to-do](https://www.home-assistant.io/integrations/local_todo/) makes one that stays in Home Assistant.
+
+### Only for a time that lasts
+
+The lists are for a season, not for every night. They come when the device is off duty for **10 days or more**:
+
+| | When the first list comes |
+| --- | --- |
+| The rule or a date says that it lasts, such as with dates or a calendar, *Set off* until a date, or [lent out](#lent-out) until a day | 5 minutes after the device went off duty |
+| Nobody can know that ahead, such as with a plug, a person or a template | When it has been off duty for 10 days |
+
+The second list comes 5 minutes after the device is on duty again, if the time before it lasted 10 days or the first list was put on the to-do list. It does not wait until the device answers, because that may take what the list says.
+
+- **Somebody looks at the device in between.** A [wake](#set-off-and-wake) or an [exception](#exceptions) is no return at first: when the device goes off duty again within 24 hours, the season goes on and neither list comes again.
+- **A plug that is moved for a moment** does not start the 10 days again.
+- **A restart, a reload of Off Duty and a [pause](pause.md)** change nothing.
+- **[Try it first](#try-a-rule-first)**: a rule on trial puts nothing on a list.
+- **You add a list while the device is off duty already.** The first list does not come any more this time, the second does.
+- **You delete the rule** while the device is off duty. The second list does not come.
+
+### Never twice
+
+Each list comes once for each season. Off Duty writes down that it is done before the first item goes on the list, so a crash in that moment can cost items, and never doubles them. An item that is **still open** from last year is not added again. The Log has *Checklist added* with how many items there were, and how many were still on the list.
+
+When the to-do list is unavailable, Off Duty tries for 24 hours. When it was deleted or disabled, or refuses an item, the Log has one line *Checklist failed*, and it is not tried again. A list that was deleted or disabled also puts the device under **Needs attention**, as [an entity of the rule](#when-an-entity-of-a-rule-is-renamed-deleted-or-unavailable) does. The rule itself goes on working. A list you give another entity ID is followed.
+
+### Who can read it
+
+!!! warning "Everybody who can open the to-do list can read the items"
+    So can the service that keeps the list, when it is one on the internet, and anything in Home Assistant that listens to actions. Off Duty itself shows the lines to administrators only. They are [as private as a note](#a-note-and-where-the-device-is-kept): not in the Log, a reason, an alert, the diagnostics file, or what somebody sees who only looks. Do not write a code or a place there that others must not know.
+
+Like the note, they are in a [file of rules](the-panel.md#rules-as-a-file), so read that file before you post it. An import never sets them by itself: a rule in a file that would put items on a list is not ticked, and says which list.
+
+Only an administrator chooses the list and writes the lines. But everybody who can set the device off duty until a date can have them put on the list that way. See [Who may control it](the-panel.md#who-may-control-it).
+
+This is for one device: not for a device that must stay on, not for a [rule for a label or a room](#a-rule-for-a-label-or-a-room), and [not copied](#one-rule-for-several-devices) to other devices. A list that belongs to the integration of the device itself cannot be chosen: it is gone when that is unloaded.
+
+!!! note "After going back to an older version"
+    Off Duty 1.0.1 and older leave the checklist out, and go by the rest of the rule as before.
+
 ## Include all devices of an integration
 
 Some integrations make several devices for one thing. A Bambu Lab printer, for example, has a device for the printer, one for each AMS and one for the external spool. Off Duty unloads an integration only while all its devices are off duty.
@@ -1000,7 +1047,7 @@ Each device gets its own copy. If you change the rule of one device later, the o
 - [Try it first](#try-a-rule-first) is copied: the other devices start on trial too, until the same day.
 - [Only mark it](#only-mark-it) is copied. A device that is only marked now stays so, also when the rule you copy does not have it turned on: a copy never starts to unload an integration you wanted left alone.
 - *If it does not start*, the [number of tries](how-it-works.md#if-the-integration-does-not-start), is copied too.
-- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for its [scripts](#scripts-before-and-after), for the [switch a wake turns on](#wake-turns-a-plug-on), for [waking it over the network](#wake-it-over-the-network), for the devices it [starts after](how-it-works.md#one-device-after-another), for [Start early](#start-early), for [Ready when it answers](how-it-works.md#ready-when-it-answers), for a boot delay that [gets longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself), for the reminders to [charge its battery](#remind-me-to-charge-its-battery) and to [run it](#remind-me-to-run-it), and for [where the device is kept](#a-note-and-where-the-device-is-kept).
+- The [automations to switch off](#switch-automations-off-too) are not copied: they are about this device. A device that has some in its own rule keeps them. The same goes for its [scripts](#scripts-before-and-after), for its [checklist](#a-season-checklist), for the [switch a wake turns on](#wake-turns-a-plug-on), for [waking it over the network](#wake-it-over-the-network), for the devices it [starts after](how-it-works.md#one-device-after-another), for [Start early](#start-early), for [Ready when it answers](how-it-works.md#ready-when-it-answers), for a boot delay that [gets longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself), for the reminders to [charge its battery](#remind-me-to-charge-its-battery) and to [run it](#remind-me-to-run-it), and for [where the device is kept](#a-note-and-where-the-device-is-kept).
 - The [note](#a-note-and-where-the-device-is-kept) is copied, because it says why the rule is there. A device that has a note already keeps its own.
 - A device that has a rule already shows it in the list. Ticking the device replaces that rule.
 - Devices that must stay on are not in the list. Change their rule in their own editor first.
@@ -1038,6 +1085,7 @@ Every condition, [more than one](#more-than-one-condition), and [exceptions](#ex
 - **Include all devices of this integration.** An integration is unloaded only while all its devices are off duty, so label each of them, or give one of them its own rule with that switch turned on.
 - **[Waking turns this on first](#wake-turns-a-plug-on)**, also [for an event](#wake-it-for-an-event). Each device has its own plug.
 - **[Scripts before and after](#scripts-before-and-after).** Each device has its own.
+- **[A season checklist](#a-season-checklist).** What to do with a pump is not what to do with a mower.
 - **[Start early](#start-early).** Each device needs its own time.
 - **[Ready when it answers](how-it-works.md#ready-when-it-answers).** Each device has its own address.
 - **[Start after](how-it-works.md#one-device-after-another).** Its devices would have to wait for each other.
