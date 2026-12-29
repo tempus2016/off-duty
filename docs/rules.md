@@ -676,9 +676,10 @@ Several things can decide about a device. The first of these that has something 
 1. [Wake](#set-off-and-wake): on duty, until the rule next changes or for the time you chose.
 2. *Set off* by hand, or [holiday mode](holiday-mode.md): off duty.
 3. A time you [planned once](#off-duty-once) that is going on: off duty.
-4. An exception that holds: on duty.
-5. The conditions of the rule: off duty while they hold.
-6. [Wait before unloading](#wait-before-unloading): on duty until the wait is over.
+4. A [mode](modes.md) that is on: off duty or on duty, as you chose for it.
+5. An exception that holds: on duty.
+6. The conditions of the rule: off duty while they hold.
+7. [Wait before unloading](#wait-before-unloading): on duty until the wait is over.
 
 So an exception does not stop you from setting the device off yourself, and it does not keep a device on duty that is on holiday. While Off Duty is [paused](pause.md), nothing is unloaded at all. [Why is it on duty?](the-panel.md#why-is-it-on-duty) shows the exceptions apart from the conditions, and says when one of them is the reason.
 

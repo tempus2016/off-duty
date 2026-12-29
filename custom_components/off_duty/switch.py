@@ -1,5 +1,5 @@
 """Switches: off duty by hand for each device, the rule "a switch says so", one that pauses Off Duty and one
-for holiday mode."""
+for holiday mode, and one for each mode somebody made."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from .access import admins_control, async_check_control
 from .const import CONF_RULE, DOMAIN, RULE_SWITCH
 from .entity import OffDutyEntity
 from .manager import DeviceState, OffDutyManager
+from .modes import Mode
 
 
 async def async_setup_entry(
@@ -27,6 +28,7 @@ async def async_setup_entry(
         [
             PausedSwitch(manager),
             HolidaySwitch(manager),
+            *(ModeSwitch(manager, mode) for mode in manager.modes.all),
             *(
                 OffDutySwitch(manager, state)
                 for state in manager.devices.values()
@@ -123,6 +125,49 @@ class HolidaySwitch(OffDutyEntity, SwitchEntity):
         await async_check_control(self.hass, self._context)
         if self.manager.on_holiday:
             await self.manager.async_end_holiday()
+
+
+class ModeSwitch(OffDutyEntity, SwitchEntity):
+    """On while this mode is on: it has its devices off duty, or keeps them on duty, whatever their rules say.
+
+    Its name and icon are the ones somebody gave the mode. Its state is kept by Off Duty across restarts.
+    """
+
+    # Home Assistant exposes new switches to voice assistants by itself, but not one with a category.
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, manager: OffDutyManager, mode: Mode) -> None:
+        super().__init__(manager)
+        self._mode = mode
+        self._attr_unique_id = f"{manager.entry.entry_id}_mode_{mode.id}"
+        self._attr_name = mode.name
+        self._attr_icon = mode.icon
+        self.entity_id = f"switch.off_duty_mode_{slugify(mode.name)}"
+
+    @property
+    def is_on(self) -> bool:
+        return self._mode.id in self.manager.modes.on
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        since = self.manager.modes.on.get(self._mode.id)
+        return {
+            # What it does with its devices while it is on: "off_duty" or "on_duty".
+            "does": self._mode.does,
+            # Its devices, by device id. Without those that must stay on: a mode does nothing with them.
+            "devices": self.manager.mode_devices(self._mode),
+            "since": since.isoformat() if since else None,
+            # Whether only administrators may turn it on or off.
+            "admins_only": admins_control(self.hass),
+        }
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await async_check_control(self.hass, self._context)
+        await self.manager.async_turn_mode(self._mode.id, True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await async_check_control(self.hass, self._context)
+        await self.manager.async_turn_mode(self._mode.id, False)
 
 
 class OffDutySwitch(OffDutyEntity, SwitchEntity):

@@ -2059,5 +2059,64 @@
   "Choose a rule": "选择规则",
   "This rule is also for {n} other devices.": {
     "other": "此规则也用于另外 {n} 个设备。"
-  }
+  },
+  "A mode is on": "有模式已开启",
+  "Add a device first. One that must stay on cannot be in a mode.": "请先添加设备。必须保持开启的设备不能加入模式。",
+  "Add a mode": "添加模式",
+  "Briefcase": "公文包",
+  "Broom": "扫帚",
+  "Delete mode": "删除模式",
+  "Enter a name.": "请输入名称。",
+  "Film": "电影",
+  "For example Guests or Night. While a mode is on, it sets the devices you choose off duty or keeps them on duty, whatever their rule says. Each mode is a switch, also for automations.": "例如“客人”或“夜间”。模式开启期间，无论规则如何，所选设备都会设为休息，或保持工作。每个模式都是一个开关，也可用于自动化。",
+  "Its mode is off": "其模式已关闭",
+  "Keep these devices on duty": "让这些设备保持工作",
+  "Leaving home": "离家",
+  "Mode turned off": "模式已关闭",
+  "Mode turned on": "模式已开启",
+  "Modes": "模式",
+  "Moon": "月亮",
+  "Name": "名称",
+  "New mode": "新模式",
+  "On since {time}": "自 {time} 起开启",
+  "On the overview: {names}": "在概览中：{names}",
+  "Party": "聚会",
+  "People": "人员",
+  "Picture": "图片",
+  "Pram": "婴儿车",
+  "Set these devices off duty": "将这些设备设为休息",
+  "Sliders": "滑块",
+  "Snowflake": "雪花",
+  "Sun": "太阳",
+  "The mode {name} is deleted": "模式 {name} 已删除",
+  "The mode {name} is on": "模式 {name} 已开启",
+  "There can be 8 modes. Delete one first.": "最多可以有 8 个模式。请先删除一个。",
+  "There is a mode with that name already. Choose another name.": "已有同名模式。请选择其他名称。",
+  "There is no such mode any more.": "该模式已不存在。",
+  "Tools": "工具",
+  "When it is turned off, their rules decide again at once.": "关闭后，立即重新由规则决定。",
+  "While it is on": "开启期间",
+  "Your own modes": "您自己的模式",
+  "left out": "已排除",
+  "replaces the one here": "替换这里的模式",
+  "the same here already": "这里已有相同的模式",
+  "Import {n} modes?": {
+    "other": "导入 {n} 个模式？"
+  },
+  "Keeps {n} devices on duty": {
+    "other": "让 {n} 个设备保持工作"
+  },
+  "Sets {n} devices off duty": {
+    "other": "将 {n} 个设备设为休息"
+  },
+  "{n} devices of the file left out": {
+    "other": "已排除文件中的 {n} 个设备"
+  },
+  "{n} modes": {
+    "other": "{n} 个模式"
+  },
+  "{n} modes imported": {
+    "other": "已导入 {n} 个模式"
+  },
+  "none of its devices can be in a mode here": "它的设备在这里都不能加入模式"
 }

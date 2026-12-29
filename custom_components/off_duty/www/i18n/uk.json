@@ -2383,5 +2383,82 @@
     "few": "Це правило також для {n} інших пристроїв.",
     "many": "Це правило також для {n} інших пристроїв.",
     "other": "Це правило також для {n} інших пристроїв."
-  }
+  },
+  "A mode is on": "Увімкнено режим",
+  "Add a device first. One that must stay on cannot be in a mode.": "Спочатку додайте пристрій. Пристрій, який має бути ввімкнений, не може входити до режиму.",
+  "Add a mode": "Додати режим",
+  "Briefcase": "Портфель",
+  "Broom": "Мітла",
+  "Delete mode": "Видалити режим",
+  "Enter a name.": "Введіть назву.",
+  "Film": "Фільм",
+  "For example Guests or Night. While a mode is on, it sets the devices you choose off duty or keeps them on duty, whatever their rule says. Each mode is a switch, also for automations.": "Наприклад, «Гості» або «Ніч». Поки режим увімкнено, він переводить вибрані пристрої у спокій або залишає їх у роботі, хай що каже їхнє правило. Кожен режим — це перемикач, зокрема й для автоматизацій.",
+  "Its mode is off": "Його режим вимкнено",
+  "Keep these devices on duty": "Залишати ці пристрої в роботі",
+  "Leaving home": "Вихід із дому",
+  "Mode turned off": "Режим вимкнено",
+  "Mode turned on": "Режим увімкнено",
+  "Modes": "Режими",
+  "Moon": "Місяць",
+  "Name": "Назва",
+  "New mode": "Новий режим",
+  "On since {time}": "Увімкнено з {time}",
+  "On the overview: {names}": "В огляді: {names}",
+  "Party": "Вечірка",
+  "People": "Люди",
+  "Picture": "Зображення",
+  "Pram": "Дитячий візок",
+  "Set these devices off duty": "Переводити ці пристрої у спокій",
+  "Sliders": "Повзунки",
+  "Snowflake": "Сніжинка",
+  "Sun": "Сонце",
+  "The mode {name} is deleted": "Режим {name} видалено",
+  "The mode {name} is on": "Режим {name} увімкнено",
+  "There can be 8 modes. Delete one first.": "Може бути 8 режимів. Спочатку видаліть один.",
+  "There is a mode with that name already. Choose another name.": "Режим із такою назвою вже є. Виберіть іншу назву.",
+  "There is no such mode any more.": "Цього режиму вже немає.",
+  "Tools": "Інструменти",
+  "When it is turned off, their rules decide again at once.": "Коли його вимикають, одразу знову вирішують їхні правила.",
+  "While it is on": "Поки його ввімкнено",
+  "Your own modes": "Ваші власні режими",
+  "left out": "пропущено",
+  "replaces the one here": "замінює тутешній",
+  "the same here already": "тут уже такий самий",
+  "Import {n} modes?": {
+    "one": "Імпортувати {n} режим?",
+    "few": "Імпортувати {n} режими?",
+    "many": "Імпортувати {n} режимів?",
+    "other": "Імпортувати {n} режимів?"
+  },
+  "Keeps {n} devices on duty": {
+    "one": "Залишає {n} пристрій у роботі",
+    "few": "Залишає {n} пристрої у роботі",
+    "many": "Залишає {n} пристроїв у роботі",
+    "other": "Залишає {n} пристроїв у роботі"
+  },
+  "Sets {n} devices off duty": {
+    "one": "Переводить {n} пристрій у спокій",
+    "few": "Переводить {n} пристрої у спокій",
+    "many": "Переводить {n} пристроїв у спокій",
+    "other": "Переводить {n} пристроїв у спокій"
+  },
+  "{n} devices of the file left out": {
+    "one": "Пропущено {n} пристрій із файлу",
+    "few": "Пропущено {n} пристрої з файлу",
+    "many": "Пропущено {n} пристроїв із файлу",
+    "other": "Пропущено {n} пристроїв із файлу"
+  },
+  "{n} modes": {
+    "one": "{n} режим",
+    "few": "{n} режими",
+    "many": "{n} режимів",
+    "other": "{n} режимів"
+  },
+  "{n} modes imported": {
+    "one": "Імпортовано {n} режим",
+    "few": "Імпортовано {n} режими",
+    "many": "Імпортовано {n} режимів",
+    "other": "Імпортовано {n} режимів"
+  },
+  "none of its devices can be in a mode here": "жоден із його пристроїв не може входити тут до режиму"
 }

@@ -2161,5 +2161,70 @@
   "This rule is also for {n} other devices.": {
     "one": "Cette règle vaut aussi pour {n} autre appareil.",
     "other": "Cette règle vaut aussi pour {n} autres appareils."
-  }
+  },
+  "A mode is on": "Un mode est activé",
+  "Add a device first. One that must stay on cannot be in a mode.": "Ajoutez d’abord un appareil. Un appareil qui doit rester allumé ne peut pas être dans un mode.",
+  "Add a mode": "Ajouter un mode",
+  "Briefcase": "Porte-documents",
+  "Broom": "Balai",
+  "Delete mode": "Supprimer le mode",
+  "Enter a name.": "Saisissez un nom.",
+  "Film": "Film",
+  "For example Guests or Night. While a mode is on, it sets the devices you choose off duty or keeps them on duty, whatever their rule says. Each mode is a switch, also for automations.": "Par exemple Invités ou Nuit. Tant qu’un mode est activé, il met les appareils choisis au repos ou les garde en service, quelle que soit leur règle. Chaque mode est un interrupteur, aussi pour les automatisations.",
+  "Its mode is off": "Son mode est désactivé",
+  "Keep these devices on duty": "Garder ces appareils en service",
+  "Leaving home": "Départ de la maison",
+  "Mode turned off": "Mode désactivé",
+  "Mode turned on": "Mode activé",
+  "Modes": "Modes",
+  "Moon": "Lune",
+  "Name": "Nom",
+  "New mode": "Nouveau mode",
+  "On since {time}": "Activé depuis {time}",
+  "On the overview: {names}": "Dans la vue d’ensemble : {names}",
+  "Party": "Fête",
+  "People": "Personnes",
+  "Picture": "Image",
+  "Pram": "Landau",
+  "Set these devices off duty": "Mettre ces appareils au repos",
+  "Sliders": "Curseurs",
+  "Snowflake": "Flocon de neige",
+  "Sun": "Soleil",
+  "The mode {name} is deleted": "Le mode {name} est supprimé",
+  "The mode {name} is on": "Le mode {name} est activé",
+  "There can be 8 modes. Delete one first.": "Il peut y avoir 8 modes. Supprimez-en un d’abord.",
+  "There is a mode with that name already. Choose another name.": "Un mode porte déjà ce nom. Choisissez un autre nom.",
+  "There is no such mode any more.": "Ce mode n’existe plus.",
+  "Tools": "Outils",
+  "When it is turned off, their rules decide again at once.": "Quand il est désactivé, leurs règles décident de nouveau aussitôt.",
+  "While it is on": "Tant qu’il est activé",
+  "Your own modes": "Vos propres modes",
+  "left out": "laissé de côté",
+  "replaces the one here": "remplace celui d’ici",
+  "the same here already": "déjà identique ici",
+  "Import {n} modes?": {
+    "one": "Importer {n} mode ?",
+    "other": "Importer {n} modes ?"
+  },
+  "Keeps {n} devices on duty": {
+    "one": "Garde {n} appareil en service",
+    "other": "Garde {n} appareils en service"
+  },
+  "Sets {n} devices off duty": {
+    "one": "Met {n} appareil au repos",
+    "other": "Met {n} appareils au repos"
+  },
+  "{n} devices of the file left out": {
+    "one": "{n} appareil du fichier laissé de côté",
+    "other": "{n} appareils du fichier laissés de côté"
+  },
+  "{n} modes": {
+    "one": "{n} mode",
+    "other": "{n} modes"
+  },
+  "{n} modes imported": {
+    "one": "{n} mode importé",
+    "other": "{n} modes importés"
+  },
+  "none of its devices can be in a mode here": "aucun de ses appareils ne peut être dans un mode ici"
 }

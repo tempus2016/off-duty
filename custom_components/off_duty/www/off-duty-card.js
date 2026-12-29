@@ -144,6 +144,8 @@ const useLanguage = async (code) => {
 const REASONS = [
   // A condition that is turned round, with one of the others in it. First: the others would take its start for a name.
   N("Not: {reason}"),
+  // A mode can have any name, so before the others.
+  N("The mode {name} is on"),
   N("Its plug is off ({entity})"),
   N("Its plug draws under {watts} W for {minutes} min ({entity})"),
   N("Between {start} and {end}"),
@@ -179,6 +181,7 @@ const VALUES = {
   entity: "[a-z_]+\\.[a-z0-9_]+(?: \\([^()]+\\))?",
   state: ".+",
   device: ".+",
+  name: ".+",
   person: ".+",
   calendar: ".+",
   room: ".+",

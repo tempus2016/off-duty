@@ -2380,5 +2380,82 @@
     "few": "Toto pravidlo platí i pro {n} další zařízení.",
     "many": "Toto pravidlo platí i pro {n} dalších zařízení.",
     "other": "Toto pravidlo platí i pro {n} dalších zařízení."
-  }
+  },
+  "A mode is on": "Je zapnutý režim",
+  "Add a device first. One that must stay on cannot be in a mode.": "Nejprve přidejte zařízení. To, které musí zůstat zapnuté, nemůže být v režimu.",
+  "Add a mode": "Přidat režim",
+  "Briefcase": "Aktovka",
+  "Broom": "Koště",
+  "Delete mode": "Smazat režim",
+  "Enter a name.": "Zadejte název.",
+  "Film": "Film",
+  "For example Guests or Night. While a mode is on, it sets the devices you choose off duty or keeps them on duty, whatever their rule says. Each mode is a switch, also for automations.": "Například Hosté nebo Noc. Dokud je režim zapnutý, uvede vybraná zařízení do klidu, nebo je nechá v provozu, ať jejich pravidlo říká cokoli. Každý režim je přepínač, i pro automatizace.",
+  "Its mode is off": "Jeho režim je vypnutý",
+  "Keep these devices on duty": "Nechat tato zařízení v provozu",
+  "Leaving home": "Odchod z domu",
+  "Mode turned off": "Režim vypnut",
+  "Mode turned on": "Režim zapnut",
+  "Modes": "Režimy",
+  "Moon": "Měsíc",
+  "Name": "Název",
+  "New mode": "Nový režim",
+  "On since {time}": "Zapnuto od {time}",
+  "On the overview: {names}": "V přehledu: {names}",
+  "Party": "Oslava",
+  "People": "Lidé",
+  "Picture": "Obrázek",
+  "Pram": "Kočárek",
+  "Set these devices off duty": "Uvést tato zařízení do klidu",
+  "Sliders": "Posuvníky",
+  "Snowflake": "Sněhová vločka",
+  "Sun": "Slunce",
+  "The mode {name} is deleted": "Režim {name} je smazán",
+  "The mode {name} is on": "Režim {name} je zapnutý",
+  "There can be 8 modes. Delete one first.": "Režimů může být 8. Nejprve jeden smažte.",
+  "There is a mode with that name already. Choose another name.": "Režim s tímto názvem už existuje. Zvolte jiný název.",
+  "There is no such mode any more.": "Tento režim už neexistuje.",
+  "Tools": "Nářadí",
+  "When it is turned off, their rules decide again at once.": "Po jeho vypnutí hned zase rozhodují jejich pravidla.",
+  "While it is on": "Dokud je zapnutý",
+  "Your own modes": "Vaše vlastní režimy",
+  "left out": "vynecháno",
+  "replaces the one here": "nahradí zdejší",
+  "the same here already": "zde už je stejný",
+  "Import {n} modes?": {
+    "one": "Importovat {n} režim?",
+    "few": "Importovat {n} režimy?",
+    "many": "Importovat {n} režimů?",
+    "other": "Importovat {n} režimů?"
+  },
+  "Keeps {n} devices on duty": {
+    "one": "Nechá v provozu {n} zařízení",
+    "few": "Nechá v provozu {n} zařízení",
+    "many": "Nechá v provozu {n} zařízení",
+    "other": "Nechá v provozu {n} zařízení"
+  },
+  "Sets {n} devices off duty": {
+    "one": "Uvede do klidu {n} zařízení",
+    "few": "Uvede do klidu {n} zařízení",
+    "many": "Uvede do klidu {n} zařízení",
+    "other": "Uvede do klidu {n} zařízení"
+  },
+  "{n} devices of the file left out": {
+    "one": "{n} zařízení ze souboru vynecháno",
+    "few": "{n} zařízení ze souboru vynechána",
+    "many": "{n} zařízení ze souboru vynecháno",
+    "other": "{n} zařízení ze souboru vynecháno"
+  },
+  "{n} modes": {
+    "one": "{n} režim",
+    "few": "{n} režimy",
+    "many": "{n} režimů",
+    "other": "{n} režimů"
+  },
+  "{n} modes imported": {
+    "one": "Importován {n} režim",
+    "few": "Importovány {n} režimy",
+    "many": "Importováno {n} režimů",
+    "other": "Importováno {n} režimů"
+  },
+  "none of its devices can be in a mode here": "žádné z jeho zařízení tu nemůže být v režimu"
 }

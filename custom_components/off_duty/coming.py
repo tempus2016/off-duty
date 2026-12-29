@@ -9,7 +9,8 @@ Only what is certain. What nobody knows ahead is not in it, also not as "at the 
   hours of a calendar that cannot be read.
 
 What somebody did by hand is counted in, as far as its end is known: a wake for a while, off duty until a date, a
-holiday, a pause, a rule on trial and what is planned once. When such a time ends and nobody knows what the rule says
+holiday, a pause, a rule on trial and what is planned once. A mode that is on ends nobody knows when: from now on only
+what its rule and the mode both say is certain. When such a time ends and nobody knows what the rule says
 then, the line is that the rule decides again.
 
 `walk` follows one device through the time to come, in the order `OffDutyManager._evaluate_device` decides in, and
@@ -89,6 +90,8 @@ class Device:
     until_seen: bool = False
     holiday: bool = False
     planned: tuple[PlannedOff, ...] = ()
+    # A mode that is on has it off duty (True) or keeps it on duty (False). Nobody knows when that ends.
+    mode: bool | None = None
     # Woken: until when (None: until its rule next changes), and what the rule said then.
     woken: bool = False
     woken_until: datetime | None = None
@@ -118,6 +121,8 @@ class Step:
     woken: bool | None
     hand: bool | None
     planned: PlannedOff | None
+    # A mode makes the difference: it says so now, or from `at` on its rule says something else than the mode does.
+    mode: bool = False
 
 
 def walk(device: Device, now: datetime, end: datetime, zone: tzinfo) -> Iterator[Step]:
@@ -125,6 +130,9 @@ def walk(device: Device, now: datetime, end: datetime, zone: tzinfo) -> Iterator
     hours = device.hours or NOBODY_KNOWS
     todo = hours.edges() | {at for one in device.planned for at in (one.start, one.end)}
     todo |= {at for at in (device.hand_until, device.woken_until, device.paused_until) if at}
+    if device.mode is not None:
+        # It says what is so now, and nothing about a moment later: also not when the rule has no edge to look at.
+        todo.add(now + timedelta(seconds=1))
     # In order, and a wait that begins on the way adds the moment it is over.
     ahead = [now, *sorted(at for at in todo if now < at < end)]
 
@@ -153,6 +161,11 @@ def walk(device: Device, now: datetime, end: datetime, zone: tzinfo) -> Iterator
                 rule = None if before is None or began < sure else False
                 if waited < end:
                     heappush(ahead, waited)
+        said = holds
+        by_mode = device.mode is not None and (at == now or rule is not device.mode)
+        if by_mode:
+            # It decides now. Later that is only certain while its rule says the same.
+            said = rule = device.mode if at == now else None
         planned = next((one for one in device.planned if one.covers(at)), None)
         by_hand = device.by_hand and (device.hand_until is None or at < device.hand_until)
         hand: bool | None = True if planned else by_hand
@@ -162,13 +175,14 @@ def walk(device: Device, now: datetime, end: datetime, zone: tzinfo) -> Iterator
             if device.woken_until:
                 if at >= device.woken_until:
                     woken = False
-                elif not hand and holds is not device.woken_base:
+                elif not hand and not (device.mode is not None and at == now) and said is not device.woken_base:
                     # Its rule changed, so that is in charge again. Or it can have: then nobody knows until the end.
-                    woken = None if holds is None or hand is None else False
+                    # A mode that is still on by then leaves such a wake alone.
+                    woken = None if said is None or hand is None or device.mode is not None else False
             elif planned:
                 woken = False
-            elif holds is not device.woken_base:
-                woken = None if holds is None else False
+            elif said is not device.woken_base:
+                woken = None if said is None else False
         off = True if hand or rule else None if hand is None or rule is None else False
         if woken:
             off = False
@@ -177,7 +191,7 @@ def walk(device: Device, now: datetime, end: datetime, zone: tzinfo) -> Iterator
         would = off
         if device.paused and (device.paused_until is None or at < device.paused_until):
             off = False
-        yield Step(at, off, would, holds, woken, hand, planned)
+        yield Step(at, off, would, holds, woken, hand, planned, by_mode)
         before = off
 
 
@@ -278,6 +292,7 @@ def device_of(manager: OffDutyManager, state: DeviceState, zone: tzinfo) -> Devi
         until_seen=bool(override.get("until_seen")),
         holiday=bool(override.get("holiday")),
         planned=tuple(state.planned),
+        mode=mode.off if (mode := manager.modes.of(state.device_id)) else None,
         woken=state.woken,
         woken_until=state.woken_until,
         woken_base=state.woken_base,

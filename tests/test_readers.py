@@ -77,6 +77,9 @@ ADMIN = {
     "off_duty/group/set",
     "off_duty/group/remove",
     "off_duty/undo",
+    "off_duty/mode/save",
+    "off_duty/mode/remove",
+    "off_duty/mode/turn",
     "off_duty/settings",
     "off_duty/users",
     "off_duty/notify/test",
@@ -119,6 +122,7 @@ FOR_READERS = {
     "pause",
     "holiday",
     "holiday_auto",
+    "modes",
     "suggestions",
     "guide",
     "role",
@@ -735,7 +739,7 @@ def _with_something_new(value: Any) -> Any:
 
 
 DEVICE_KEYS = {
-    "id", "name", "rule", "integration", "off_duty", "by_hand", "woken", "woken_until", "reason", "since",
+    "id", "name", "rule", "integration", "off_duty", "by_hand", "mode", "woken", "woken_until", "reason", "since",
     "held_since", "waiting_until", "waiting_reason", "unloaded", "setup_at", "waits_answer", "waits_for", "tries", "tries_of", "try_at", "note",
     "problem", "health", "from", "missing", "unavailable_since", "switched_off", "off_since", "reloading",
     "not_back", "expected_since", "maintenance", "boot", "boot_auto", "trial", "paused_off", "paused_reason", "automations_off",
@@ -799,6 +803,7 @@ READER_SHAPE = {
     "energy.none[]": {"id", "why"},
     "pause": {"on", "until", "count", "entity"},
     "holiday": {"devices", "until", "chosen"},
+    "modes[]": {"id", "name", "icon", "does", "entity", "on", "since", "devices"},
     "holiday_auto": {"by", "since", "calendar"},
     "suggestions": {"enabled", "at", "ignored", "items"},
 }
@@ -1051,7 +1056,8 @@ async def test_the_parts_of_a_full_house_are_all_decided(
             "wake_lan": True,
         }
     ]
-    od = await add_off_duty(hass, devices, groups=groups, readers=[reader.id], energy_price=0.3)
+    modes = [{"id": "m1", "name": "Guests", "icon": "mdi:sofa", "does": "on_duty", "devices": [ids["printer"]]}]
+    od = await add_off_duty(hass, devices, groups=groups, readers=[reader.id], energy_price=0.3, modes=modes)
     manager = od.runtime_data
     await manager.async_start_maintenance([ids["boiler"]])
     later = dt_util.utcnow() + timedelta(days=1)
@@ -1077,7 +1083,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
     for path in (
         "devices[]", "devices[].health[]", "devices[].from", "devices[].maintenance", "devices[].trial",
         "devices[].uptime", "devices[].planned[]", "groups[]", "groups[].health[]", "causes[]", "week", "figures", "energy", "pause",
-        "holiday", "holiday_auto",
+        "holiday", "holiday_auto", "modes[]",
     ):  # fmt: skip
         assert path in shape, path
     for path, keys in shape.items():

@@ -83,6 +83,7 @@ from .const import (
     CONF_MARK_ONLY,
     CONF_MINUTES,
     CONF_MISSING_MINUTES,
+    CONF_MODES,
     CONF_NOT_BACK_MINUTES,
     CONF_NOTIFY,
     CONF_NOTIFY_REPEAT,
@@ -153,6 +154,7 @@ from .devices import device_entities, telling_entities
 from .escalation import Step
 from .loans import loan
 from .manager import DeviceState, OffDutyManager, unloaded_entries
+from .modes import saved as saved_modes
 from .system_health import counts, last_error
 
 # How many lines of the log go in the download, each as a moment, a device id and a code.
@@ -417,11 +419,29 @@ def _settings(options: dict[str, Any], alias: Aliases) -> dict[str, Any]:
     if CONF_ENERGY_PRICE in options:
         out[CONF_ENERGY_PRICE] = bool(options[CONF_ENERGY_PRICE])
     # How many users may look at the panel without being an administrator, never who.
+    # The modes: what each does, and never the name somebody gave it.
+    if CONF_MODES in options:
+        out[CONF_MODES] = [
+            {
+                "id": alias.of("mode", mode["id"]),
+                "does": _plain(mode["does"]),
+                "name": _text(mode["name"]),
+                "devices": [alias.id(device_id) for device_id in mode["devices"][:200]],
+            }
+            for mode in saved_modes(options)
+        ]
     if CONF_READERS in options:
         chosen = options[CONF_READERS]
         out[CONF_READERS] = len(chosen) if isinstance(chosen, list) else None
     known = _SETTINGS | {CONF_NOTIFY, CONF_ESCALATE_TO, CONF_DEVICES, CONF_GROUPS, CONF_ENERGY_PRICE, CONF_READERS}
-    known |= {CONF_HOLIDAY_CALENDAR, CONF_HOLIDAY_PERSONS, CONF_HOLIDAY_WORD, CONF_PUBLIC_FROM, CONF_INTERNET}
+    known |= {
+        CONF_HOLIDAY_CALENDAR,
+        CONF_HOLIDAY_PERSONS,
+        CONF_HOLIDAY_WORD,
+        CONF_PUBLIC_FROM,
+        CONF_INTERNET,
+        CONF_MODES,
+    }
     other = sorted(str(key) for key in options if key not in known and _WORD.fullmatch(str(key)))
     if other:
         out["left_out"] = other
@@ -489,6 +509,8 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
         }
         if isinstance(override, dict)
         else None,
+        # The mode that would decide for it, were nothing set by hand.
+        **({"mode": alias.of("mode", mode.id)} if (mode := manager.modes.of(state.device_id)) else {}),
         # What is planned once: moments, and whether it is going on.
         "planned_off": [one.saved() for one in state.planned],
         # What each condition of the rule last said, in the order of the rule.
@@ -676,6 +698,8 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
         "devices": [_device(manager, state, alias, registry) for state in states],
         "rule_kinds": _by(states, lambda s: s.rule.get(CONF_RULE)),
         "integrations": _by(states, lambda s: (_entry_of(hass, s) or {}).get("domain")),
+        # The modes that are on, and since when. Which devices: under the settings.
+        "modes_on": {alias.of("mode", mode_id): _iso(at) for mode_id, at in manager.modes.on.items()},
         "pause": {
             "on": manager.paused,
             "since": _iso(manager.paused_since),

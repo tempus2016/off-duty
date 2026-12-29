@@ -20,6 +20,9 @@ ended since stays as it is now (`OffDutyManager.bring_back`), and so does what w
 (`by_hand`): putting an older state over those would end a maintenance while somebody has their hands in the
 device, and Off Duty would switch it on.
 
+A mode (modes.py) that was deleted comes back as it was, also when it was on. It has nothing to do with a rule: only the
+mode is in the copy.
+
 The earlier versions of a rule (versions.py) go with it, and are in the copy as well.
 
 Not brought back, because Off Duty never kept it per rule: the log is as it happened (it shows the
@@ -39,6 +42,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_RULE, DOMAIN, RULE_SWITCH
 from .groups import target
+from .modes import saved
 from .versions import history, key_of
 
 if TYPE_CHECKING:
@@ -68,6 +72,9 @@ class Deleted:
     after: dict[str, Any] | None = None
     # What was set by hand for those devices right after the import: it ends that for a rule of another kind.
     left: dict[str, dict[str, Any]] | None = None
+    # Or a mode, as the options had it, its place in the list, and since when it was on. See modes.py.
+    mode: dict[str, Any] | None = None
+    mode_since: datetime | None = None
     # The earlier versions of those rules. See versions.py.
     versions: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
 
@@ -127,6 +134,18 @@ def remember_group(hass: HomeAssistant, manager: OffDutyManager, wanted: tuple[s
     deleted = Deleted(dt_util.utcnow() + KEEP, group=groups[index], index=index)
     mine = [k for k, s in manager.devices.items() if s.source and (s.source.kind, s.source.id) == wanted]
     return _remember(hass, manager, deleted, mine)
+
+
+@callback
+def remember_mode(hass: HomeAssistant, manager: OffDutyManager, mode_id: str) -> str | None:
+    """Keep a mode that is about to be deleted. Returns the key to put it back with."""
+    index, mode = next(
+        ((at, one) for at, one in enumerate(saved(manager.entry.options)) if one["id"] == mode_id), (0, None)
+    )
+    if mode is None:
+        return None
+    since = manager.modes.on.get(mode_id)
+    return _remember(hass, manager, Deleted(dt_util.utcnow() + KEEP, mode=mode, index=index, mode_since=since), [])
 
 
 @callback

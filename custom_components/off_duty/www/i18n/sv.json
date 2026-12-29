@@ -2161,5 +2161,70 @@
   "This rule is also for {n} other devices.": {
     "one": "Regeln gäller också {n} annan enhet.",
     "other": "Regeln gäller också {n} andra enheter."
-  }
+  },
+  "A mode is on": "Ett läge är på",
+  "Add a device first. One that must stay on cannot be in a mode.": "Lägg till en enhet först. En som måste vara på kan inte ingå i ett läge.",
+  "Add a mode": "Lägg till ett läge",
+  "Briefcase": "Portfölj",
+  "Broom": "Kvast",
+  "Delete mode": "Ta bort läget",
+  "Enter a name.": "Ange ett namn.",
+  "Film": "Film",
+  "For example Guests or Night. While a mode is on, it sets the devices you choose off duty or keeps them on duty, whatever their rule says. Each mode is a switch, also for automations.": "Till exempel Gäster eller Natt. Medan ett läge är på sätter det enheterna du väljer i vila eller håller dem i drift, oavsett vad deras regel säger. Varje läge är en strömbrytare, även för automationer.",
+  "Its mode is off": "Dess läge är av",
+  "Keep these devices on duty": "Håll de här enheterna i drift",
+  "Leaving home": "Lämna hemmet",
+  "Mode turned off": "Läge avstängt",
+  "Mode turned on": "Läge påslaget",
+  "Modes": "Lägen",
+  "Moon": "Måne",
+  "Name": "Namn",
+  "New mode": "Nytt läge",
+  "On since {time}": "På sedan {time}",
+  "On the overview: {names}": "I översikten: {names}",
+  "Party": "Fest",
+  "People": "Personer",
+  "Picture": "Bild",
+  "Pram": "Barnvagn",
+  "Set these devices off duty": "Sätt de här enheterna i vila",
+  "Sliders": "Reglage",
+  "Snowflake": "Snöflinga",
+  "Sun": "Sol",
+  "The mode {name} is deleted": "Läget {name} är borttaget",
+  "The mode {name} is on": "Läget {name} är på",
+  "There can be 8 modes. Delete one first.": "Det kan finnas 8 lägen. Ta bort ett först.",
+  "There is a mode with that name already. Choose another name.": "Det finns redan ett läge med det namnet. Välj ett annat namn.",
+  "There is no such mode any more.": "Det läget finns inte längre.",
+  "Tools": "Verktyg",
+  "When it is turned off, their rules decide again at once.": "När det stängs av bestämmer deras regler direkt igen.",
+  "While it is on": "Medan det är på",
+  "Your own modes": "Dina egna lägen",
+  "left out": "utelämnat",
+  "replaces the one here": "ersätter det som finns här",
+  "the same here already": "redan likadant här",
+  "Import {n} modes?": {
+    "one": "Importera {n} läge?",
+    "other": "Importera {n} lägen?"
+  },
+  "Keeps {n} devices on duty": {
+    "one": "Håller {n} enhet i drift",
+    "other": "Håller {n} enheter i drift"
+  },
+  "Sets {n} devices off duty": {
+    "one": "Sätter {n} enhet i vila",
+    "other": "Sätter {n} enheter i vila"
+  },
+  "{n} devices of the file left out": {
+    "one": "{n} enhet i filen utelämnad",
+    "other": "{n} enheter i filen utelämnade"
+  },
+  "{n} modes": {
+    "one": "{n} läge",
+    "other": "{n} lägen"
+  },
+  "{n} modes imported": {
+    "one": "{n} läge importerat",
+    "other": "{n} lägen importerade"
+  },
+  "none of its devices can be in a mode here": "ingen av dess enheter kan ingå i ett läge här"
 }

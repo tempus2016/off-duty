@@ -313,6 +313,7 @@ def _remove_old_entities(hass: HomeAssistant, entry: OffDutyConfigEntry, manager
         f"{entry.entry_id}_paused",
         f"{entry.entry_id}_holiday",
         f"{entry.entry_id}_calendar",
+        *(f"{entry.entry_id}_mode_{mode.id}" for mode in manager.modes.all),
     }
     for device_id, state in manager.devices.items():
         keep.add(f"{device_id}_off_duty")

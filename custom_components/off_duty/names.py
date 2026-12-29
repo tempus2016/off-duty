@@ -146,6 +146,9 @@ async def why(
 
     `public` tells the public holidays, for times that treat those in their own way.
     """
+    if override and (mode := override.get("mode")):
+        # Its name says enough, in the language of whoever gave it.
+        return mode
     if override:
         return await message_text(hass, "why_holiday" if override.get("holiday") else "why_by_hand", language)
     texts = [text for condition in conditions if (text := await _text(hass, condition, language, public))]

@@ -104,7 +104,7 @@ Why it is off duty, as a short code for your code to use. `None` while `is_off_d
 | `idle`, `room`, `away` | An entity is not used, a room is empty, or somebody is away |
 | `follows`, `gone` | Another device is off duty, or its access point is down |
 | `calendar`, `no_answer`, `template`, `switch` | Of an event, an address that does not answer, a template, or the Off Duty switch |
-| `by_hand`, `holiday`, `planned` | Somebody set it off duty, it is on holiday, or it was planned once |
+| `by_hand`, `holiday`, `planned`, `mode` | Somebody set it off duty, it is on holiday, it was planned once, or a [mode](modes.md) has it off duty |
 | `maintenance` | Somebody is working on a must-stay-on device |
 | `other` | Of something else |
 

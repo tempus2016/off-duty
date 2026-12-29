@@ -339,11 +339,13 @@ def _besides(hass: HomeAssistant, manager: OffDutyManager, state: DeviceState) -
         if (going := state.planned_now) and "planned" not in override:
             # Both have it off duty: it stays so until the last of them is over.
             add("hand", reason=_planned_until(going.end))
+    if mode := manager.modes.of(state.device_id):
+        add("mode", name=mode.name, does=mode.does)
     if later := next((one for one in state.planned if not one.begun), None):
         add("planned", **later.shown())
     if state.waiting_until:
         add("wait", since=_iso(state.held_since), until=_iso(state.waiting_until), reason=state.waiting_reason)
-    if state.on_trial and not override:
+    if state.on_trial and not manager.asked(state):
         add("trial", over=trial_is_over(state.rule, dt_util.utcnow()))
     if manager.paused and not state.off_duty and state.entry_id:
         add("paused", until=_iso(manager.paused_until), reason=state.paused_reason)

@@ -2059,5 +2059,64 @@
   "Choose a rule": "규칙 선택",
   "This rule is also for {n} other devices.": {
     "other": "이 규칙은 다른 기기 {n}개에도 적용됩니다."
-  }
+  },
+  "A mode is on": "모드가 켜져 있음",
+  "Add a device first. One that must stay on cannot be in a mode.": "먼저 기기를 추가하세요. 항상 켜짐 기기는 모드에 넣을 수 없습니다.",
+  "Add a mode": "모드 추가",
+  "Briefcase": "서류 가방",
+  "Broom": "빗자루",
+  "Delete mode": "모드 삭제",
+  "Enter a name.": "이름을 입력하세요.",
+  "Film": "영화",
+  "For example Guests or Night. While a mode is on, it sets the devices you choose off duty or keeps them on duty, whatever their rule says. Each mode is a switch, also for automations.": "예를 들면 손님 또는 밤입니다. 모드가 켜져 있는 동안에는 규칙과 관계없이 선택한 기기를 휴식으로 설정하거나 계속 작동하게 합니다. 각 모드는 스위치이며 자동화에서도 쓸 수 있습니다.",
+  "Its mode is off": "모드가 꺼져 있음",
+  "Keep these devices on duty": "이 기기들을 계속 작동하게 하기",
+  "Leaving home": "외출",
+  "Mode turned off": "모드 꺼짐",
+  "Mode turned on": "모드 켜짐",
+  "Modes": "모드",
+  "Moon": "달",
+  "Name": "이름",
+  "New mode": "새 모드",
+  "On since {time}": "{time}부터 켜짐",
+  "On the overview: {names}": "개요에 표시: {names}",
+  "Party": "파티",
+  "People": "사람",
+  "Picture": "그림",
+  "Pram": "유모차",
+  "Set these devices off duty": "이 기기들을 휴식으로 설정",
+  "Sliders": "슬라이더",
+  "Snowflake": "눈송이",
+  "Sun": "해",
+  "The mode {name} is deleted": "{name} 모드가 삭제되었습니다",
+  "The mode {name} is on": "{name} 모드가 켜져 있음",
+  "There can be 8 modes. Delete one first.": "모드는 8개까지 만들 수 있습니다. 먼저 하나를 삭제하세요.",
+  "There is a mode with that name already. Choose another name.": "같은 이름의 모드가 이미 있습니다. 다른 이름을 선택하세요.",
+  "There is no such mode any more.": "그 모드는 더 이상 없습니다.",
+  "Tools": "공구",
+  "When it is turned off, their rules decide again at once.": "모드를 끄면 즉시 규칙이 다시 결정합니다.",
+  "While it is on": "켜져 있는 동안",
+  "Your own modes": "나만의 모드",
+  "left out": "제외됨",
+  "replaces the one here": "여기 있는 모드를 바꿈",
+  "the same here already": "여기에 이미 똑같이 있음",
+  "Import {n} modes?": {
+    "other": "모드 {n}개를 가져올까요?"
+  },
+  "Keeps {n} devices on duty": {
+    "other": "기기 {n}개를 계속 작동하게 함"
+  },
+  "Sets {n} devices off duty": {
+    "other": "기기 {n}개를 휴식으로 설정"
+  },
+  "{n} devices of the file left out": {
+    "other": "파일의 기기 {n}개 제외됨"
+  },
+  "{n} modes": {
+    "other": "모드 {n}개"
+  },
+  "{n} modes imported": {
+    "other": "모드 {n}개를 가져왔습니다"
+  },
+  "none of its devices can be in a mode here": "여기서는 어떤 기기도 모드에 넣을 수 없음"
 }

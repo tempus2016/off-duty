@@ -14,7 +14,8 @@ A device that follows another one gets the answer of that device. That is why th
 a time that was set by hand hang on what happens in between. Nothing is judged here.
 
 NOT COUNTED, and the panel says so: what somebody does until then, a rule or an event that is changed, a holiday that
-starts by itself, an outage, and the boot delay. Devices that must stay on are left out: they are never off duty.
+starts by itself, a mode that is turned on, an outage, and the boot delay. Devices that must stay on are left out: they
+are never off duty.
 
 Somebody who only looks may ask this too. An answer has device ids, one word of why, and the places of the conditions
 it hangs on in a rule they see anyway: no reason, no event, no template, no address and no borrower. A device that is
@@ -73,9 +74,9 @@ OVER, TOO_FAR, NO_TIME, FAILED = "what_if_past", "what_if_far", "what_if_time", 
 # What the clocks do with the time that was asked for: it is not there on that day, or it is there twice.
 SKIPPED, FIRST, SECOND = "skipped", "first", "second"
 # What the answer for a device comes from.
-RULE, HAND, SEEN, HOLIDAY, PLANNED = "rule", "hand", "seen", "holiday", "planned"
+RULE, HAND, SEEN, HOLIDAY, PLANNED, MODE = "rule", "hand", "seen", "holiday", "planned", "mode"
 WOKEN, PAUSED, TRIAL, WAIT, PROBLEM = "woken", "paused", "trial", "wait", "problem"
-WHY = frozenset({RULE, HAND, SEEN, HOLIDAY, PLANNED, WOKEN, PAUSED, TRIAL, WAIT, PROBLEM})
+WHY = frozenset({RULE, HAND, SEEN, HOLIDAY, PLANNED, MODE, WOKEN, PAUSED, TRIAL, WAIT, PROBLEM})
 
 
 class NoAnswer(Exception):
@@ -177,17 +178,23 @@ def _why(device: Device, then: Step) -> str:
     if then.off:
         if then.planned and (not by_hand or device.until_seen):
             return PLANNED
-        return (HOLIDAY if device.holiday else HAND) if then.hand else RULE
+        if then.hand:
+            return HOLIDAY if device.holiday else HAND
+        return MODE if then.mode else RULE
     if then.off is False:
         if then.would is not False:
             return PAUSED
         if then.woken:
             return WOKEN
+        if then.mode:
+            return MODE
         if on_trial(device.rule):
             return TRIAL
         return WAIT if then.holds else RULE
     if then.hand is None:
         return HOLIDAY if device.holiday else SEEN
+    if then.mode:
+        return MODE
     if then.holds is None:
         return RULE
     return WOKEN if then.woken is None else WAIT

@@ -427,7 +427,7 @@ class Visits:
         )
         if not state.off_duty or busy or state.turn != scripts.AWAY:
             return False
-        if self.manager.by_hand(state) is not None:
+        if self.manager.asked(state) is not None:
             return True
         return self.manager._rule_end(state, now, now + AHEAD)[1] is None
 

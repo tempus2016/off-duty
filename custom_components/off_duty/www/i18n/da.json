@@ -2161,5 +2161,70 @@
   "This rule is also for {n} other devices.": {
     "one": "Reglen gælder også for {n} anden enhed.",
     "other": "Reglen gælder også for {n} andre enheder."
-  }
+  },
+  "A mode is on": "En tilstand er slået til",
+  "Add a device first. One that must stay on cannot be in a mode.": "Tilføj først en enhed. En, der skal være tændt, kan ikke være i en tilstand.",
+  "Add a mode": "Tilføj en tilstand",
+  "Briefcase": "Mappe",
+  "Broom": "Kost",
+  "Delete mode": "Slet tilstand",
+  "Enter a name.": "Skriv et navn.",
+  "Film": "Film",
+  "For example Guests or Night. While a mode is on, it sets the devices you choose off duty or keeps them on duty, whatever their rule says. Each mode is a switch, also for automations.": "For eksempel Gæster eller Nat. Mens en tilstand er slået til, sætter den de valgte enheder i hvile eller holder dem i drift, uanset hvad deres regel siger. Hver tilstand er en kontakt, også til automatiseringer.",
+  "Its mode is off": "Dens tilstand er slået fra",
+  "Keep these devices on duty": "Hold disse enheder i drift",
+  "Leaving home": "Forlader hjemmet",
+  "Mode turned off": "Tilstand slået fra",
+  "Mode turned on": "Tilstand slået til",
+  "Modes": "Tilstande",
+  "Moon": "Måne",
+  "Name": "Navn",
+  "New mode": "Ny tilstand",
+  "On since {time}": "Slået til siden {time}",
+  "On the overview: {names}": "I oversigten: {names}",
+  "Party": "Fest",
+  "People": "Personer",
+  "Picture": "Billede",
+  "Pram": "Barnevogn",
+  "Set these devices off duty": "Sæt disse enheder i hvile",
+  "Sliders": "Skydere",
+  "Snowflake": "Snefnug",
+  "Sun": "Sol",
+  "The mode {name} is deleted": "Tilstanden {name} er slettet",
+  "The mode {name} is on": "Tilstanden {name} er slået til",
+  "There can be 8 modes. Delete one first.": "Der kan være 8 tilstande. Slet en først.",
+  "There is a mode with that name already. Choose another name.": "Der er allerede en tilstand med det navn. Vælg et andet navn.",
+  "There is no such mode any more.": "Den tilstand findes ikke længere.",
+  "Tools": "Værktøj",
+  "When it is turned off, their rules decide again at once.": "Når den slås fra, bestemmer deres regler igen med det samme.",
+  "While it is on": "Mens den er slået til",
+  "Your own modes": "Dine egne tilstande",
+  "left out": "udeladt",
+  "replaces the one here": "erstatter den, der er her",
+  "the same here already": "er allerede ens her",
+  "Import {n} modes?": {
+    "one": "Importér {n} tilstand?",
+    "other": "Importér {n} tilstande?"
+  },
+  "Keeps {n} devices on duty": {
+    "one": "Holder {n} enhed i drift",
+    "other": "Holder {n} enheder i drift"
+  },
+  "Sets {n} devices off duty": {
+    "one": "Sætter {n} enhed i hvile",
+    "other": "Sætter {n} enheder i hvile"
+  },
+  "{n} devices of the file left out": {
+    "one": "{n} enhed fra filen udeladt",
+    "other": "{n} enheder fra filen udeladt"
+  },
+  "{n} modes": {
+    "one": "{n} tilstand",
+    "other": "{n} tilstande"
+  },
+  "{n} modes imported": {
+    "one": "{n} tilstand importeret",
+    "other": "{n} tilstande importeret"
+  },
+  "none of its devices can be in a mode here": "ingen af dens enheder kan være i en tilstand her"
 }

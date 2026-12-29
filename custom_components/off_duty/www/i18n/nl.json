@@ -2161,5 +2161,70 @@
   "This rule is also for {n} other devices.": {
     "one": "Deze regel is ook voor {n} ander apparaat.",
     "other": "Deze regel is ook voor {n} andere apparaten."
-  }
+  },
+  "A mode is on": "Er staat een modus aan",
+  "Add a device first. One that must stay on cannot be in a mode.": "Voeg eerst een apparaat toe. Een apparaat dat aan moet blijven, kan niet in een modus.",
+  "Add a mode": "Modus toevoegen",
+  "Briefcase": "Aktetas",
+  "Broom": "Bezem",
+  "Delete mode": "Modus verwijderen",
+  "Enter a name.": "Vul een naam in.",
+  "Film": "Film",
+  "For example Guests or Night. While a mode is on, it sets the devices you choose off duty or keeps them on duty, whatever their rule says. Each mode is a switch, also for automations.": "Bijvoorbeeld Gasten of Nacht. Zolang een modus aan staat, zet hij de gekozen apparaten in rust of houdt hij ze in dienst, wat hun regel ook zegt. Elke modus is een schakelaar, ook voor automatiseringen.",
+  "Its mode is off": "Zijn modus staat uit",
+  "Keep these devices on duty": "Deze apparaten in dienst houden",
+  "Leaving home": "Van huis gaan",
+  "Mode turned off": "Modus uitgezet",
+  "Mode turned on": "Modus aangezet",
+  "Modes": "Modi",
+  "Moon": "Maan",
+  "Name": "Naam",
+  "New mode": "Nieuwe modus",
+  "On since {time}": "Aan sinds {time}",
+  "On the overview: {names}": "In het overzicht: {names}",
+  "Party": "Feest",
+  "People": "Personen",
+  "Picture": "Afbeelding",
+  "Pram": "Kinderwagen",
+  "Set these devices off duty": "Deze apparaten in rust zetten",
+  "Sliders": "Schuifregelaars",
+  "Snowflake": "Sneeuwvlok",
+  "Sun": "Zon",
+  "The mode {name} is deleted": "De modus {name} is verwijderd",
+  "The mode {name} is on": "De modus {name} staat aan",
+  "There can be 8 modes. Delete one first.": "Er kunnen 8 modi zijn. Verwijder er eerst een.",
+  "There is a mode with that name already. Choose another name.": "Er is al een modus met die naam. Kies een andere naam.",
+  "There is no such mode any more.": "Die modus is er niet meer.",
+  "Tools": "Gereedschap",
+  "When it is turned off, their rules decide again at once.": "Als hij uitgaat, beslissen hun regels meteen weer.",
+  "While it is on": "Zolang hij aan staat",
+  "Your own modes": "Je eigen modi",
+  "left out": "weggelaten",
+  "replaces the one here": "vervangt die van hier",
+  "the same here already": "hier al hetzelfde",
+  "Import {n} modes?": {
+    "one": "{n} modus importeren?",
+    "other": "{n} modi importeren?"
+  },
+  "Keeps {n} devices on duty": {
+    "one": "Houdt {n} apparaat in dienst",
+    "other": "Houdt {n} apparaten in dienst"
+  },
+  "Sets {n} devices off duty": {
+    "one": "Zet {n} apparaat in rust",
+    "other": "Zet {n} apparaten in rust"
+  },
+  "{n} devices of the file left out": {
+    "one": "{n} apparaat uit het bestand weggelaten",
+    "other": "{n} apparaten uit het bestand weggelaten"
+  },
+  "{n} modes": {
+    "one": "{n} modus",
+    "other": "{n} modi"
+  },
+  "{n} modes imported": {
+    "one": "{n} modus geïmporteerd",
+    "other": "{n} modi geïmporteerd"
+  },
+  "none of its devices can be in a mode here": "geen van zijn apparaten kan hier in een modus"
 }

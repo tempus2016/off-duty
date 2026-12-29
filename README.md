@@ -89,7 +89,7 @@ somebody is home. While something is unavailable the last answer stands, so an o
 
 A rule can have up to three **exceptions**: off duty between 23:00 and 07:00, *never* while the printer draws
 over 40 W. While one of them holds, the device is on duty whatever the conditions say. Only what you set by
-hand and holiday mode go before it.
+hand, holiday mode and a mode of your own go before it.
 
 ## How it keeps things quiet
 
@@ -306,6 +306,13 @@ must stay on, about how much energy was not used, and what is not back.
 Automations can use `off_duty.start_holiday` (without devices, it takes the ones you chose last) and
 `off_duty.end_holiday`.
 
+## Modes
+
+Make up to 8 switches of your own beside holiday mode, such as *Guests*, *Night* or *Workshop closed*.
+While a mode is on, it sets the devices you chose off duty, or keeps them on duty, whatever their rule
+says. When you turn it off, the rules decide again. Each one is a switch in Home Assistant, so an
+automation can turn it. You make the first one in *Settings*, at *Modes*.
+
 ## Pause
 
 *Pause* on the Overview stops all unloading while you are fault finding: for an hour, until a time,
@@ -474,6 +481,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
 - `switch.off_duty_paused`: on while Off Duty is paused.
 - `switch.off_duty_holiday`: on while holiday mode is on. Turning it on starts a holiday for the
   devices that were last chosen for one, turning it off ends it.
+- `switch.off_duty_mode_<name>` for each [mode](https://tempus2016.github.io/off-duty/modes/) you made.
 - `calendar.off_duty`: the off duty hours and dates that are planned, of all devices, for Home
   Assistant's calendar. Hours of the day, dates, the sun and events of a calendar are in it; a plug
   is not, because nobody knows ahead when it goes off.

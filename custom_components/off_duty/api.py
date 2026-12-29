@@ -76,6 +76,7 @@ REASONS: Final = (
     "holiday",
     "idle",
     "maintenance",
+    "mode",
     "no_answer",
     "number",
     "other",
@@ -132,7 +133,7 @@ def is_off_duty(hass: HomeAssistant, device_id: str) -> bool:
 def why(hass: HomeAssistant, device_id: str) -> str | None:
     """Why the device is off duty, as one of `REASONS`. None while `is_off_duty` is False.
 
-    What somebody asked for goes before the rule: "by_hand", "holiday" or "planned". Of a rule with several conditions
+    What somebody asked for goes before the rule: "by_hand", "holiday", "planned" or "mode". Of a rule with several conditions
     it is the first one that counts now. A device that follows the rule of another one has the reason of that one.
     Treat a code you do not know as "other": a later Off Duty can have more of them.
     """
@@ -218,6 +219,8 @@ def _code(manager: OffDutyManager, state: DeviceState) -> str:
     # A loan is "by_hand": that somebody has the device is private (loans.py).
     if by_hand := manager.by_hand(state):
         return "holiday" if by_hand.get("holiday") else "planned" if by_hand.get("planned") else "by_hand"
+    if manager.asked(state):
+        return "mode"
     # Right after a start there can be no answers yet, only that it is off duty: then the first condition.
     found = holding(state.rule, [check.off for check in state.checks]) or conditions(state.rule)
     return _CODES.get(found[0].get(CONF_RULE), "other") if found else "other"

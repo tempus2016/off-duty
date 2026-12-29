@@ -189,6 +189,9 @@ async def async_will_last(
         back = loans.back_of(loan) if (loan := loans.loan(manager.overrides.get(state.device_id))) else None
         at = datetime.combine(back, time(0), tzinfo=zone) if back else None
         device = replace(device, by_hand=at is not None, hand_until=dt_util.as_utc(at) if at else None)
+    if device.mode:
+        # Nobody knows how long a mode is on either.
+        device = replace(device, mode=None)
     device = await async_ahead(hass, manager, device, now, until)
     # As it would be without a pause: the device is as off as it was.
     return device is not None and all(step.would is True for step in walk(device, now, until, zone))

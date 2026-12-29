@@ -245,6 +245,7 @@ from .hosts import find_host, find_tracker
 from .idle import IdleTrack, look_at, same_use
 from .internet import is_up, may_follow, needs_internet
 from .migrate import OPTIONS, OffDutyStore, updates
+from .modes import Mode, Modes
 from .names import EntryNames, suffix, why
 from .new_devices import NewDevices
 from .pings import Arrival, Pings
@@ -1199,6 +1200,8 @@ class OffDutyManager:
         self.summary = Summary(hass, self, self._save)
         # Holiday mode that starts and ends by itself. See holidays.py.
         self.holiday = AutoHoliday(hass, self)
+        # The modes beside holiday mode, and which are on. See modes.py.
+        self.modes = Modes(entry.options)
         # One message about a holiday that is over. See holiday_report.py.
         self.holiday_report = HolidayReport(hass, self)
         # Today's count for the figures at the top of the overview. See figures.py.
@@ -1337,6 +1340,8 @@ class OffDutyManager:
         self.summary.restore(stored.get("summary"))
         # A store from before holiday mode could start by itself has no such key.
         self.holiday.restore(stored.get("holiday_auto"))
+        # A store from before the modes has no such key, nor has one while none is on.
+        self.modes.restore(stored.get("modes"))
         # A store from before the holiday report has no such key: a holiday that goes on has no known beginning.
         self.holiday_report.restore(stored)
         # A store from before public holidays has no such key.
@@ -1904,9 +1909,10 @@ class OffDutyManager:
         1. A wake: on duty. Until the rule next changes, or for a while.
         2. Set by hand or a holiday: off duty, at once.
         3. A time that is planned once (planned_off.py) and is going on: off duty, at once.
-        4. An exception of the rule that holds: on duty (`combine` in rules.py).
-        5. The conditions of the rule: off duty while they hold.
-        6. The wait of the rule: on duty until it is over.
+        4. A mode that is on (modes.py): off duty or on duty, at once. On duty when two of them disagree.
+        5. An exception of the rule that holds: on duty (`combine` in rules.py).
+        6. The conditions of the rule: off duty while they hold.
+        7. The wait of the rule: on duty until it is over.
 
         Only a pause goes before all of these, and only for what is unloaded.
 
@@ -1919,6 +1925,12 @@ class OffDutyManager:
         - A wake for a while only pauses it. What is left of it goes on at the end of the wake.
         - A planned time that begins while the device was woken without an end is a change like one of the rule, and
           ends that wake. One that was woken for a while stays awake for as long as was said.
+
+        A mode and a wake: as with a planned time. A wake without an end during a mode leaves the mode on, for its
+        other devices, and lasts until the mode or the rule changes. One for a while
+        goes on when a mode is turned on.
+        While a mode is on the rule is still worked out, and the time it holds counts for its wait: when the mode is
+        turned off, the rule decides at once.
         """
         changed = False
         # Only the entities that tell whether the device is there: one somebody disabled has no state, and one
@@ -1975,6 +1987,7 @@ class OffDutyManager:
                     state.health.append(Problem(wrong[0], NO_CONDITION, entity, wrong[1]))
         waits = True
         by_hand = False
+        mode = self.modes.of(state.device_id)
 
         override = self.overrides.get(state.device_id)
         if override:
@@ -2001,6 +2014,10 @@ class OffDutyManager:
             off, reason = True, _planned_until(state.planned_now.end)
             waits = False
             by_hand = True
+        if mode and not by_hand:
+            off, reason = mode.off, mode.reason if mode.off else ""
+            waits = False
+            by_hand = mode.off
 
         if state.woken:
             if state.woken_until and now >= state.woken_until:
@@ -2010,7 +2027,7 @@ class OffDutyManager:
                     self.log_action(state, "wake_ended", state.woken_reason)
                 state.end_wake()
                 changed = True
-            elif by_hand and state.woken_until:
+            elif (by_hand or mode) and state.woken_until:
                 # A wake for a while only pauses a holiday or what was set by hand: it comes back at the end.
                 off, reason = False, ""
             elif state.planned_now:
@@ -2082,6 +2099,10 @@ class OffDutyManager:
             ended = state.woken_reason if state.woken else "Rule no longer applies"
             if not off and state.paused_off:
                 ended = "Off Duty is paused"
+            elif not off and not state.woken and mode:
+                ended = mode.reason
+            elif not off and not state.woken and before.startswith(_BY_MODE):
+                ended = "Its mode is off"
             elif not off and not state.woken and state.problem:
                 ended = "Its rule no longer works"
             elif not off and not state.woken and would:
@@ -2117,7 +2138,9 @@ class OffDutyManager:
             state.turn, state.loaded_at = turn, None
             changed = True
         early = state.early_until
-        changed |= self._look_ahead(state, by_hand and not only_planned, now)
+        # Nor is it known when a mode ends, so the end of a planned time during one may not be the end.
+        unknown = (by_hand and not only_planned) or (mode is not None and mode.off)
+        changed |= self._look_ahead(state, unknown, now)
         if state.event_at and early == state.event_at and state.early_until:
             # The event its switch was turned on for begins a little sooner or later: it is still that one.
             state.event_at = state.early_until
@@ -2785,8 +2808,8 @@ class OffDutyManager:
         if would:
             return False
         period = trial.end(now)
-        if self.by_hand(state):
-            # Off duty for real from here, by hand or for a holiday: the log has that line.
+        if self.asked(state):
+            # Off duty for real from here, by hand, for a holiday or a mode: the log has that line.
             return True
         share = period["off"] if period else None
         if share is None:
@@ -3170,6 +3193,9 @@ class OffDutyManager:
             return None
         override = self.overrides.get(state.device_id) or {}
         if override.get("holiday") or loans.loan(override) or state.health or seasonal(state.rule):
+            return None
+        if self.modes.of(state.device_id):
+            # It is about the house, as a holiday is.
             return None
         if state.planned_now:
             # Somebody said until when: it comes back by itself.
@@ -4239,7 +4265,7 @@ class OffDutyManager:
                 start.back = start.asked = None
                 continue
             # Overrides are replaced, never changed: another one is another end.
-            override = self.overrides.get(state.device_id)
+            override = self.overrides.get(state.device_id) or self.modes.of(state.device_id)
             asked = start.asked
             if not asked or start.asked_for is not override or not timedelta(0) <= now - asked < season_start.ASK_EVERY:
                 start.asked, start.asked_for = now, override
@@ -4703,7 +4729,7 @@ class OffDutyManager:
                 await why(
                     self.hass,
                     holding(s.rule, [check.off for check in s.checks]),
-                    self.by_hand(s),
+                    self.asked(s),
                     public=self.public_holidays.days,
                 )
                 for s in self.devices.values()
@@ -5119,6 +5145,61 @@ class OffDutyManager:
             return None
         return {"until": None, "until_seen": False, "planned": one.end.isoformat()}
 
+    def asked(self, state: DeviceState) -> dict[str, Any] | None:
+        """`by_hand`, or else the mode that has this device off duty: {"mode": its name}. Or None."""
+        if (found := self.by_hand(state)) is not None:
+            return found
+        mode = self.modes.of(state.device_id)
+        return {"mode": mode.name} if mode and mode.off else None
+
+    # ------------------------------------------------------------------ modes
+
+    async def async_turn_mode(self, mode_id: str, on: bool) -> None:
+        """Turn a mode on or off. One that is that already stays as it is."""
+        mode = self.modes.get(mode_id)
+        if mode is None or (mode_id in self.modes.on) == on:
+            return
+        self.mode_turned(mode, on)
+        await self.async_evaluate()
+
+    @callback
+    def mode_turned(self, mode: Mode, on: bool) -> None:
+        """Note that a mode is on or off now. The next look at the devices does the rest."""
+        if on:
+            self.modes.on[mode.id] = dt_util.utcnow()
+        else:
+            self.modes.on.pop(mode.id, None)
+        for device_id in mode.devices:
+            state = self.devices.get(device_id)
+            if on and mode.off and state and state.woken and state.woken_until is None:
+                # It was asked for after the wake, as something set by hand is. One that ends by itself goes on.
+                state.end_wake()
+        self._log_raw(None, self.entry.title, "mode_on" if on else "mode_off", mode.name)
+        # Has to outlive a restart, also when no device changes.
+        self._save()
+
+    def _modes(self) -> list[dict[str, Any]]:
+        """The modes as the panel shows them, with the devices they can do something with."""
+        return [
+            {
+                "id": mode.id,
+                "name": mode.name,
+                "icon": mode.icon,
+                "does": mode.does,
+                "entity": er.async_get(self.hass).async_get_entity_id(
+                    "switch", DOMAIN, f"{self.entry.entry_id}_mode_{mode.id}"
+                ),
+                "on": mode.id in self.modes.on,
+                "since": _iso(self.modes.on.get(mode.id)),
+                "devices": self.mode_devices(mode),
+            }
+            for mode in self.modes.all
+        ]
+
+    def mode_devices(self, mode: Mode) -> list[str]:
+        """The devices of a mode it can do something with: they are watched, and need not stay on."""
+        return [d for d, state in self.devices.items() if d in mode.devices and not state.must_stay_on]
+
     # ------------------------------------------------------------------ planned once
 
     def refused_plan(self, device_ids: list[str], start: datetime, end: datetime) -> tuple[str, str] | None:
@@ -5190,7 +5271,9 @@ class OffDutyManager:
                 # Several devices can hang on one plug: it is turned on once.
                 switches.setdefault(switch, []).append(state)
                 state.switching = True
-            state.woken_base, _ = self._rule_verdict(state, now, local)
+            verdict, _ = self._rule_verdict(state, now, local)
+            mode = self.modes.of(device_id)
+            state.woken_base = mode.off if mode else verdict
             state.woken = True
             state.woken_until = until
             if again:
@@ -5718,6 +5801,7 @@ class OffDutyManager:
                 "until": next((self.overrides[d]["until"] for d in self.on_holiday), None),
                 "chosen": self.holiday_devices,
             },
+            "modes": self._modes(),
             # Holiday mode by itself: its settings, and what started the holiday that runs.
             "holiday_auto": self.holiday.snapshot(),
             # Where public holidays come from, and what that says of today. For administrators only.
@@ -5776,6 +5860,8 @@ class OffDutyManager:
             "integration": self.integration(state.device_id)[0],
             "off_duty": state.off_duty,
             "by_hand": self.by_hand(state) is not None,
+            # The mode that decides for it, by its id, unless something set by hand goes before that. Or None.
+            "mode": mode.id if (mode := self.modes.of(state.device_id)) and not self.by_hand(state) else None,
             # The off duty times that are planned once, also the one that is going on.
             "planned": [one.shown() for one in state.planned],
             # Still held awake against its rule, not just woken once.
@@ -6010,7 +6096,11 @@ class OffDutyManager:
 
     def _held_awake(self, state: DeviceState) -> bool:
         """Woken, and its rule, a holiday or something set by hand would have it off duty."""
-        return state.woken and (state.verdict[0] or (state.woken_until is not None and self.by_hand(state) is not None))
+        if not state.woken:
+            return False
+        if state.woken_until is not None and self.by_hand(state) is not None:
+            return True
+        return mode.off if (mode := self.modes.of(state.device_id)) else state.verdict[0]
 
     def _figures(self) -> dict[str, Any]:
         """The figures at the top of the overview that the lists of devices do not give.
@@ -6230,6 +6320,7 @@ class OffDutyManager:
             "summary": self.summary.saved(),
             "holiday_auto": self.holiday.saved(),
             "holiday_report": self.holiday_report.saved(),
+            **({"modes": on} if (on := self.modes.saved()) else {}),
             "public_holidays": self.public_holidays.saved(),
             "held": self.alerts.saved(),
             "power": self.power.saved(self),
@@ -6285,7 +6376,8 @@ def _planned_span(one: PlannedOff) -> str:
 # What the log says of a switch or a signal for an event. Not which one: its name is private.
 FOR_AN_EVENT = "For an event in the calendar"
 # How the reason of a device begins that is off duty whatever its rule says.
-_BY_HAND = ("Set by hand", "On holiday", "Planned until")
+_BY_MODE = "The mode "
+_BY_HAND = ("Set by hand", "On holiday", "Planned until", _BY_MODE)
 
 
 def _override_reason(override: dict[str, Any]) -> str:
