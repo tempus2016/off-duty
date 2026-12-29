@@ -84,6 +84,10 @@ CONF_HOLIDAY_CALENDAR: Final = "holiday_calendar"
 CONF_HOLIDAY_WORD: Final = "holiday_word"
 # End a holiday that started by itself when the first person is home. On unless the options say otherwise.
 CONF_HOLIDAY_END_HOME: Final = "holiday_end_home"
+# And already when somebody is on the way home and within this many kilometres. Not there or 0: off. See coming_home.py.
+CONF_HOLIDAY_NEAR: Final = "holiday_near"
+MIN_HOLIDAY_NEAR: Final = 1
+MAX_HOLIDAY_NEAR: Final = 50
 # Devices that went missing within this many seconds of each other went missing together.
 CAUSE_WINDOW_SECONDS: Final = 120
 # "Everything went missing at once" needs at least this many devices, from at least two integrations.

@@ -2130,5 +2130,13 @@
   "Nothing needs a look before you go.": "Mitään ei tarvitse tarkistaa ennen lähtöä.",
   "{entity} is still on": "{entity} on yhä päällä",
   "The battery will probably be empty before you are back": "Akku on todennäköisesti tyhjä ennen kuin palaat",
-  "Nobody gets an alert": "Kukaan ei saa hälytyksiä"
+  "Nobody gets an alert": "Kukaan ei saa hälytyksiä",
+  "Somebody is on the way home": "Joku on matkalla kotiin",
+  "Nobody came home after all": "Kukaan ei tullutkaan kotiin",
+  "Already when somebody is on the way home": "Jo kun joku on matkalla kotiin",
+  "Then the devices are ready when you walk in. Only for a holiday that started because everybody was away. Off Duty never keeps or shows where somebody is.": "Silloin laitteet ovat valmiina, kun astut sisään. Vain lomalle, joka alkoi, koska kaikki olivat poissa. Off Duty ei koskaan tallenna tai näytä, missä kukaan on.",
+  "Distance from home": "Etäisyys kotoa",
+  "Home Assistant does not know where home is.": "Home Assistant ei tiedä, missä koti on.",
+  "Nobody who counts has a phone or another tracker that says where it is on the map.": "Kenelläkään mukaan laskettavalla ei ole puhelinta tai muuta seurantaa, joka kertoo sijaintinsa kartalla.",
+  "Enter a distance of 1 to {n} {unit}.": "Anna etäisyys 1–{n} {unit}."
 }

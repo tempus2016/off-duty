@@ -47,10 +47,40 @@ Holiday mode can start without you. It is off until you turn it on: open **Holid
 - **When everybody has been away for** some hours, 24 unless you change it (1 to 720). Under it you choose **who has to be away**: everybody Home Assistant can locate, or only the persons you tick. A house sitter you do not tick does not count.
 - **During events of a calendar**: it starts when an event begins and ends when the event is over. With **Only events with the word**, only events with that word in their name count, for example *holiday*.
 - **End when the first person is home**: a holiday that started by itself ends as soon as one of those persons is home, also when the calendar event is still going on. The devices are then set up after their boot delay, as always.
+- **Already when somebody is on the way home**: see [Ready when you walk in](#ready-when-you-walk-in). Off until you turn it on.
 
 The devices are the ones you ticked in the same dialog. Must-stay-on devices are never part of it.
 
 While such a holiday runs, the Overview says *Started by itself*, with since when everybody is away or the name of the calendar. **End now** ends it.
+
+### Ready when you walk in
+
+Devices need their boot delay before they work again, and with [Start after](how-it-works.md#one-device-after-another) they come one after the other. With **Already when somebody is on the way home** the holiday ends while you are still on the road, so the devices can be ready when you walk in. You choose how near you have to be: 1 to 50 km, or 1 to 30 miles, depending on the units of your Home Assistant. It begins with 5 km (3.1 miles).
+
+It is only for a holiday that started because **everybody was away**. A holiday you started yourself is yours. In one that a calendar started, or while an event of your holiday calendar is going on, the event says that you are away, so only somebody at home ends it.
+
+Somebody is on the way home when Off Duty has seen all of this from their phone, or another tracker with a place on the map:
+
+1. They were outside the distance during this holiday.
+2. They came nearer twice, one after the other, each time by at least 300 m and by more than the accuracy of the positions.
+3. They are now within the distance.
+
+| What happens | What Off Duty does |
+| --- | --- |
+| You come home | The holiday ends on the way. Phones send their place every few minutes at most, so on a short trip it can still be at the door |
+| One of you comes home, the others stay away | The holiday ends, as it does when the first person is home |
+| You stay near home the whole time, or work there | Nothing: you were never outside the distance |
+| The GPS is wrong once | Nothing. One wrong position is never enough |
+| A place is not accurate (over 500 m), or more than half an hour older than the next one | It does not count |
+| You drive past, or stop near home | The holiday ends, because nobody can know where you are going. When nobody is home **an hour** later, it comes back for the same devices, without the ones you woke in the meantime. After that only somebody at home ends it, so it does not go on and off all evening |
+| Home Assistant restarts | Off Duty follows everybody from the start. Who is still far away is seen again; who was nearly home ends the holiday at the door |
+| Your phone is only seen by the router | Nothing: a router knows no place. The holiday ends when you are home |
+
+You are told when the holiday ends this way, and when it comes back.
+
+**Where you are stays private.** Off Duty looks at the places Home Assistant already has, and only while such a holiday runs. It never stores, logs or shows a place, a distance, or who it was: the Log says *Somebody is on the way home* and nothing more.
+
+The setting cannot be turned on when Home Assistant does not know where home is, or when nobody who counts has a tracker with a place. The dialog says which of the two it is.
 
 ### What it never does
 
@@ -69,7 +99,7 @@ A house that unloads its devices by itself must not surprise you. So:
 
 Home Assistant only knows where a person is from that person's device tracker. A phone that is left at home, or one with an empty battery that last reported *away*, gives the wrong answer here as it does anywhere else.
 
-A file of [exported rules](the-panel.md#rules-as-a-file) carries the hours and *End when the first person is home*, but never whether this is on, the calendar or the persons: those are of your house, and a file from somebody else must not be able to unload it.
+A file of [exported rules](the-panel.md#rules-as-a-file) carries the hours and *End when the first person is home*, but never whether this is on, the calendar, the persons or the distance: those are of your house, and a file from somebody else must not be able to unload it.
 
 ## From an automation
 

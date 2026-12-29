@@ -2344,5 +2344,13 @@
   "Nothing needs a look before you go.": "Przed wyjazdem nie trzeba niczego sprawdzać.",
   "{entity} is still on": "{entity} jest nadal włączone",
   "The battery will probably be empty before you are back": "Bateria prawdopodobnie wyczerpie się przed Twoim powrotem",
-  "Nobody gets an alert": "Nikt nie dostaje alertów"
+  "Nobody gets an alert": "Nikt nie dostaje alertów",
+  "Somebody is on the way home": "Ktoś jest w drodze do domu",
+  "Nobody came home after all": "Jednak nikt nie wrócił do domu",
+  "Already when somebody is on the way home": "Już wtedy, gdy ktoś jest w drodze do domu",
+  "Then the devices are ready when you walk in. Only for a holiday that started because everybody was away. Off Duty never keeps or shows where somebody is.": "Urządzenia są wtedy gotowe, gdy wchodzisz. Tylko dla urlopu, który zaczął się, bo nikogo nie było w domu. Off Duty nigdy nie zapisuje ani nie pokazuje, gdzie ktoś jest.",
+  "Distance from home": "Odległość od domu",
+  "Home Assistant does not know where home is.": "Home Assistant nie wie, gdzie jest dom.",
+  "Nobody who counts has a phone or another tracker that says where it is on the map.": "Żadna z branych pod uwagę osób nie ma telefonu ani innego lokalizatora, który podaje położenie na mapie.",
+  "Enter a distance of 1 to {n} {unit}.": "Wpisz odległość od 1 do {n} {unit}."
 }

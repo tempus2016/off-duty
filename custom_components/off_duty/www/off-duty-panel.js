@@ -785,6 +785,8 @@ const REASONS = [
   N("Everybody is still away"),
   N("An event of the calendar began"),
   N("Somebody is home"),
+  N("Somebody is on the way home"),
+  N("Nobody came home after all"),
   N("The event of the calendar is over"),
   N("Woken by hand"),
   N("Woken by hand until {time}"),
@@ -1416,7 +1418,7 @@ legend { padding: 4px 0; color: var(--muted); font-size: 13px; }
 .leaving { padding-bottom: 8px; } .leaving h3 { margin: 0 0 4px; font-size: 15px; font-weight: 500; } .leaving h3:focus { outline: none; } .leaving :is(.open, .what) { padding-inline: 0; } .leaving small { color: var(--muted); overflow-wrap: anywhere; } .leaving .bad small { color: var(--badtext); } .leaving + .holiday { border-top: 1px solid var(--line); }
 .byitself { margin-top: 16px; } .byitself > p { margin: 12px 0 0; } .byitself h3 { margin: 0 0 4px; font-size: 15px; font-weight: 500; }
 .byitself .opt > input[type=checkbox] { grid-area: 1 / 1; align-self: start; margin-top: 12px; }
-.byitself .opt > label small { color: var(--muted); font-size: 13px; }
+.byitself .opt > label small { color: var(--muted); font-size: 13px; } .byitself .why:not(:empty) { margin-top: 4px; } .byitself .together { white-space: nowrap; }
 .byitself .who { display: flex; flex-wrap: wrap; gap: 0 16px; flex-basis: 100%; } .byitself .who .tick { min-width: 0; } .byitself .tick input { flex: none; }
 /* The label lies under the radio button too, so the whole line can be tapped. */
 .opt > label { grid-area: 1 / 1 / 2 / -1; padding: 12px 0; padding-inline-start: 32px; }
@@ -4236,6 +4238,8 @@ class OffDutyPanel extends HTMLElement {
     const word = this._dialog.querySelector("[name=auto_word]");
     const only = this._dialog.querySelector("[name=auto_only]");
     const able = () => (word.disabled = !only.checked);
+    this._dialog.querySelector(".byitself").addEventListener("change", () => this._drawNear());
+    this._drawNear();
     only.addEventListener("change", () => {
       able();
       if (only.checked) word.focus();
@@ -4390,7 +4394,44 @@ class OffDutyPanel extends HTMLElement {
             <input class="field" name="auto_word" maxlength="100" value="${esc(auto.word || "")}" aria-label="${t("Word in the name of the event")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></span>
           <small>${t("It ends when the event is over.")}</small></div></div>
       <div class="opt"><input type="checkbox" id="auto-home" name="auto_end_home" ${(auto.end_home ?? true) ? "checked" : ""}><label for="auto-home">${t("End when the first person is home")}<small>${t("Only a holiday that started by itself. The devices start to wake as soon as somebody is seen at home.")}</small></label></div>
+      ${this._nearField(auto)}
       <p>${t("You are told when it starts and when it ends, where the alerts go. A holiday you start yourself is never ended by this.")}</p></div>`;
+  }
+
+  /** End it already when somebody is on the way home (coming_home.py). The setting is in km, the field in the unit of the house. */
+  _nearField(auto) {
+    const { unit, most, of } = this._distance();
+    // One that was turned on before stays, so that it can be turned off. Then the reason why it does nothing is under it.
+    const off = !auto.near;
+    return `<div class="opt" data-near><input type="checkbox" id="auto-near" name="auto_near" ${off ? "" : "checked"}><label for="auto-near">${t("Already when somebody is on the way home")}<small>${t("Then the devices are ready when you walk in. Only for a holiday that started because everybody was away. Off Duty never keeps or shows where somebody is.")}</small><small class="why" role="status"></small></label>
+        <div class="more"><span class="unit line">${t("Distance from home")} <span class="together"><input class="field" type="number" inputmode="decimal" name="auto_near_distance" min="1" max="${most}" step="any" required value="${esc(Number((of * (auto.near || 5)).toFixed(1)))}" aria-label="${t("Distance from home")}"> ${esc(unit)}</span></span></div></div>`;
+  }
+
+  /** The unit of distance of this house: its name, the most that can be chosen, and how many of it are in a km. */
+  _distance() {
+    return this._hass.config?.unit_system?.length === "mi" ? { unit: "mi", most: 30, of: 0.621371 } : { unit: "km", most: 50, of: 1 };
+  }
+
+  /** Why nobody can be seen on the way home, or nothing. `counted` are the persons that are ticked. */
+  _nearProblem(counted) {
+    const { states } = this._hass;
+    const home = states["zone.home"]?.attributes || {};
+    if (!Number.isFinite(home.latitude) || !Number.isFinite(home.longitude) || !(home.latitude || home.longitude)) return t("Home Assistant does not know where home is.");
+    // At home a router can speak for a phone, so the phone itself is asked too.
+    const located = (id) => [id, ...(states[id]?.attributes.device_trackers || [])].some((e) => states[e]?.attributes.source_type === "gps" || (e !== id && Number.isFinite(states[e]?.attributes.latitude)));
+    return counted.some(located) ? "" : t("Nobody who counts has a phone or another tracker that says where it is on the map.");
+  }
+
+  /** Offer the distance only when it can do something, with the reason when it cannot. */
+  _drawNear() {
+    const find = (name) => this._dialog.querySelector(`[name=${name}]`);
+    const near = find("auto_near");
+    if (!near) return;
+    const why = this._nearProblem([...this._dialog.querySelectorAll("[name=auto_person]:checked")].map((box) => box.value));
+    near.disabled = !find("auto_away").checked || !find("auto_end_home").checked || Boolean(why && !near.checked);
+    find("auto_near_distance").disabled = near.disabled;
+    const said = this._dialog.querySelector("[data-near] .why");
+    if (said.textContent !== why) said.textContent = why;
   }
 
   /** What the dialog says about holiday mode by itself, as the settings to save. */
@@ -4406,6 +4447,13 @@ class OffDutyPanel extends HTMLElement {
     if (find("auto_calendar").checked && !calendar) throw mistake(t("Choose the calendar."), find("auto_calendar_entity"));
     const word = calendar && find("auto_only").checked ? find("auto_word").value.trim() : "";
     if (calendar && find("auto_only").checked && !word) throw mistake(t("Enter the word, or take the tick away."), find("auto_word"));
+    const near = find("auto_near");
+    const distance = find("auto_near_distance");
+    const { unit, most, of } = this._distance();
+    if (near.checked && !near.disabled && !distance.checkValidity()) throw mistake(t("Enter a distance of 1 to {n} {unit}.", { n: most, unit }), distance);
+    const was = this._data.holiday_auto?.near || 0;
+    // The same number as was shown is the same distance: miles that were rounded change nothing.
+    const same = was && Number(distance.value) === Number((of * was).toFixed(1));
     return {
       holiday_away: away,
       // A number that cannot be read while this way is off is not saved: the one from before stays.
@@ -4415,6 +4463,7 @@ class OffDutyPanel extends HTMLElement {
       holiday_calendar: calendar,
       holiday_word: word,
       holiday_end_home: find("auto_end_home").checked,
+      holiday_near: !near.checked ? 0 : same || !distance.checkValidity() ? was : Number((Number(distance.value) / of).toFixed(3)),
     };
   }
 
@@ -4433,7 +4482,7 @@ class OffDutyPanel extends HTMLElement {
     const running = devices.length > 0;
     const again = running && !(same(devices, holiday.device_id) && (until || "") === (holiday.until || ""));
     if (start ? !running || again : false) await this._hass.callService("off_duty", "start_holiday", holiday);
-    const before = { holiday_away: Boolean(auto.away), holiday_hours: auto.hours ?? 24, holiday_calendar: auto.calendar || "", holiday_word: auto.word || "", holiday_end_home: auto.end_home ?? true };
+    const before = { holiday_away: Boolean(auto.away), holiday_hours: auto.hours ?? 24, holiday_calendar: auto.calendar || "", holiday_word: auto.word || "", holiday_end_home: auto.end_home ?? true, holiday_near: auto.near || 0 };
     const changed = Object.keys(before).some((key) => key in settings && settings[key] !== before[key]) || !same(auto.persons || [], settings.holiday_persons);
     if (!changed && (start || running)) return;
     // The devices are the ones a holiday is for when it starts by itself. Of a holiday that runs they are known.

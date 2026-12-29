@@ -2130,5 +2130,13 @@
   "Nothing needs a look before you go.": "Er is niets om naar te kijken voordat je weggaat.",
   "{entity} is still on": "{entity} is nog aan",
   "The battery will probably be empty before you are back": "De batterij is waarschijnlijk leeg voordat je terug bent",
-  "Nobody gets an alert": "Niemand krijgt een melding"
+  "Nobody gets an alert": "Niemand krijgt een melding",
+  "Somebody is on the way home": "Er is iemand op weg naar huis",
+  "Nobody came home after all": "Er kwam toch niemand thuis",
+  "Already when somebody is on the way home": "Al wanneer iemand op weg naar huis is",
+  "Then the devices are ready when you walk in. Only for a holiday that started because everybody was away. Off Duty never keeps or shows where somebody is.": "Dan zijn de apparaten klaar als je binnenkomt. Alleen voor een vakantie die begon omdat iedereen weg was. Off Duty bewaart of toont nooit waar iemand is.",
+  "Distance from home": "Afstand van huis",
+  "Home Assistant does not know where home is.": "Home Assistant weet niet waar thuis is.",
+  "Nobody who counts has a phone or another tracker that says where it is on the map.": "Niemand die meetelt heeft een telefoon of andere tracker die zegt waar die op de kaart is.",
+  "Enter a distance of 1 to {n} {unit}.": "Vul een afstand van 1 tot {n} {unit} in."
 }

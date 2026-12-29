@@ -2130,5 +2130,13 @@
   "Nothing needs a look before you go.": "Inget behöver ses över innan du åker.",
   "{entity} is still on": "{entity} är fortfarande på",
   "The battery will probably be empty before you are back": "Batteriet är troligen slut innan du är tillbaka",
-  "Nobody gets an alert": "Ingen får larmen"
+  "Nobody gets an alert": "Ingen får larmen",
+  "Somebody is on the way home": "Någon är på väg hem",
+  "Nobody came home after all": "Ingen kom hem ändå",
+  "Already when somebody is on the way home": "Redan när någon är på väg hem",
+  "Then the devices are ready when you walk in. Only for a holiday that started because everybody was away. Off Duty never keeps or shows where somebody is.": "Då är enheterna redo när du kliver in. Bara för en semester som startade för att alla var borta. Off Duty sparar eller visar aldrig var någon är.",
+  "Distance from home": "Avstånd hemifrån",
+  "Home Assistant does not know where home is.": "Home Assistant vet inte var hemmet är.",
+  "Nobody who counts has a phone or another tracker that says where it is on the map.": "Ingen av personerna som räknas har en telefon eller annan spårare som säger var den är på kartan.",
+  "Enter a distance of 1 to {n} {unit}.": "Ange ett avstånd på 1 till {n} {unit}."
 }

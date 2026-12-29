@@ -2344,5 +2344,13 @@
   "Nothing needs a look before you go.": "Перед отъездом ничего проверять не нужно.",
   "{entity} is still on": "{entity}: всё ещё включено",
   "The battery will probably be empty before you are back": "Батарея, вероятно, разрядится до вашего возвращения",
-  "Nobody gets an alert": "Оповещения никто не получает"
+  "Nobody gets an alert": "Оповещения никто не получает",
+  "Somebody is on the way home": "Кто-то едет домой",
+  "Nobody came home after all": "В итоге домой никто не пришёл",
+  "Already when somebody is on the way home": "Уже когда кто-то едет домой",
+  "Then the devices are ready when you walk in. Only for a holiday that started because everybody was away. Off Duty never keeps or shows where somebody is.": "Тогда устройства готовы, когда вы входите. Только для отпуска, который начался, потому что никого не было дома. Off Duty никогда не хранит и не показывает, где кто находится.",
+  "Distance from home": "Расстояние от дома",
+  "Home Assistant does not know where home is.": "Home Assistant не знает, где находится дом.",
+  "Nobody who counts has a phone or another tracker that says where it is on the map.": "Ни у кого из учитываемых людей нет телефона или другого трекера, который сообщает своё место на карте.",
+  "Enter a distance of 1 to {n} {unit}.": "Введите расстояние от 1 до {n} {unit}."
 }

@@ -70,6 +70,7 @@ from .const import (
     CONF_HOLIDAY_CALENDAR,
     CONF_HOLIDAY_END_HOME,
     CONF_HOLIDAY_HOURS,
+    CONF_HOLIDAY_NEAR,
     CONF_HOLIDAY_PERSONS,
     CONF_HOLIDAY_WORD,
     CONF_HOST,
@@ -228,6 +229,7 @@ _SETTINGS = {
     CONF_HOLIDAY_AWAY,
     CONF_HOLIDAY_HOURS,
     CONF_HOLIDAY_END_HOME,
+    CONF_HOLIDAY_NEAR,
 }
 # The states an entity rule may wait for that say nothing about the house. Any other is replaced.
 _STATES = {"on", "off", "home", "not_home", "open", "closed", "locked", "unlocked", "idle", "playing", "paused"}
@@ -690,6 +692,9 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
             "events_done": len(holiday.events_done),
             "event_next_done": holiday.event_next_done,
             "leaving": holiday.leaving,
+            # It ended because somebody was on the way home: since when nobody arrived. Never who or where.
+            "expected_since": _iso(holiday.expected),
+            "early_done": holiday.early_done,
         },
         "unloaded": [
             {

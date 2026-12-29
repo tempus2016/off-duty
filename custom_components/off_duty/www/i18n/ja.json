@@ -2029,5 +2029,13 @@
   "Nothing needs a look before you go.": "出かける前に確認が必要なものはありません。",
   "{entity} is still on": "{entity} はまだオンです",
   "The battery will probably be empty before you are back": "戻る前にバッテリーが空になりそうです",
-  "Nobody gets an alert": "アラートはだれにも届きません"
+  "Nobody gets an alert": "アラートはだれにも届きません",
+  "Somebody is on the way home": "誰かが帰宅途中です",
+  "Nobody came home after all": "結局、誰も帰宅しませんでした",
+  "Already when somebody is on the way home": "誰かが帰宅途中になった時点で終了する",
+  "Then the devices are ready when you walk in. Only for a holiday that started because everybody was away. Off Duty never keeps or shows where somebody is.": "家に入るときにはデバイスの準備ができています。全員が不在のために始まった休暇のみが対象です。Off Duty が人の居場所を保存したり表示したりすることはありません。",
+  "Distance from home": "自宅からの距離",
+  "Home Assistant does not know where home is.": "Home Assistant は自宅の場所を知りません。",
+  "Nobody who counts has a phone or another tracker that says where it is on the map.": "対象の人の中に、地図上の位置を知らせるスマートフォンやトラッカーを持つ人がいません。",
+  "Enter a distance of 1 to {n} {unit}.": "1 から {n} {unit} の距離を入力してください。"
 }

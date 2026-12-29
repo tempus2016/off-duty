@@ -2341,5 +2341,13 @@
   "Nothing needs a look before you go.": "Před odjezdem není potřeba nic kontrolovat.",
   "{entity} is still on": "{entity} je stále zapnutá",
   "The battery will probably be empty before you are back": "Baterie bude pravděpodobně vybitá dřív, než se vrátíte",
-  "Nobody gets an alert": "Upozornění nikdo nedostává"
+  "Nobody gets an alert": "Upozornění nikdo nedostává",
+  "Somebody is on the way home": "Někdo je na cestě domů",
+  "Nobody came home after all": "Nakonec nikdo domů nepřišel",
+  "Already when somebody is on the way home": "Už když je někdo na cestě domů",
+  "Then the devices are ready when you walk in. Only for a holiday that started because everybody was away. Off Duty never keeps or shows where somebody is.": "Zařízení jsou pak připravená, když vejdete. Jen pro dovolenou, která začala, protože byli všichni pryč. Off Duty nikdy neukládá ani neukazuje, kde kdo je.",
+  "Distance from home": "Vzdálenost od domova",
+  "Home Assistant does not know where home is.": "Home Assistant neví, kde je domov.",
+  "Nobody who counts has a phone or another tracker that says where it is on the map.": "Nikdo z počítaných osob nemá telefon ani jiné sledování, které hlásí polohu na mapě.",
+  "Enter a distance of 1 to {n} {unit}.": "Zadejte vzdálenost 1 až {n} {unit}."
 }

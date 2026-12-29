@@ -117,7 +117,7 @@ SETTINGS_WITHOUT = {
         "notify_repeat",
     ),
     *("escalate_to", "escalate_minutes", "summary", "summary_day", "summary_time", "holiday_away", "holiday_hours"),
-    *("holiday_word", "holiday_end_home", "energy_price", "readers", "admins_control", "ask_to_wake"),
+    *("holiday_word", "holiday_end_home", "holiday_near", "energy_price", "readers", "admins_control", "ask_to_wake"),
 }
 
 

@@ -2071,5 +2071,13 @@
   "Nothing needs a look before you go.": "Gitmeden önce bakılması gereken bir şey yok.",
   "{entity} is still on": "{entity} hâlâ açık",
   "The battery will probably be empty before you are back": "Pil büyük olasılıkla siz dönmeden biter",
-  "Nobody gets an alert": "Uyarıları kimse almıyor"
+  "Nobody gets an alert": "Uyarıları kimse almıyor",
+  "Somebody is on the way home": "Biri eve dönüş yolunda",
+  "Nobody came home after all": "Sonuçta eve kimse gelmedi",
+  "Already when somebody is on the way home": "Biri eve dönüş yolundayken hemen",
+  "Then the devices are ready when you walk in. Only for a holiday that started because everybody was away. Off Duty never keeps or shows where somebody is.": "Böylece içeri girdiğinizde cihazlar hazır olur. Yalnızca herkes dışarıda olduğu için başlayan tatil için. Off Duty kimsenin nerede olduğunu asla saklamaz veya göstermez.",
+  "Distance from home": "Eve uzaklık",
+  "Home Assistant does not know where home is.": "Home Assistant evin nerede olduğunu bilmiyor.",
+  "Nobody who counts has a phone or another tracker that says where it is on the map.": "Sayılan kişilerden hiçbirinin haritadaki yerini bildiren bir telefonu veya başka bir izleyicisi yok.",
+  "Enter a distance of 1 to {n} {unit}.": "1 ile {n} {unit} arasında bir uzaklık girin."
 }

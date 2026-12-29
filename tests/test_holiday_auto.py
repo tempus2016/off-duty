@@ -111,6 +111,7 @@ async def test_it_is_off_unless_somebody_turns_it_on(hass: HomeAssistant, freeze
         "calendar": "",
         "word": "",
         "end_home": True,
+        "near": 0.0,
         "by": None,
         "since": None,
     }
@@ -838,6 +839,7 @@ async def test_the_settings_are_checked(hass: HomeAssistant, hass_ws_client: Any
         "calendar": ROTA,
         "word": "holiday",
         "end_home": False,
+        "near": 0.0,
         "by": None,
         "since": None,
     }
