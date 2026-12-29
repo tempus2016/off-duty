@@ -2143,5 +2143,23 @@
   "Report after a holiday": "Bericht nach einem Urlaub",
   "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Eine Nachricht, wenn ein Urlaub von einem Tag oder mehr vorbei ist: wie viele Geräte außer Dienst waren, die Ausfälle von allem, was anbleiben muss, etwa wie viel Energie nicht verbraucht wurde und was nicht zurück ist.",
   "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "Von {first} bis {last}, Geräte außer Dienst: {count}, Ausfälle: {total}, nicht zurück: {left}",
-  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Von {first} bis {last}, Geräte außer Dienst: {count}, Ausfälle: {total}, nicht zurück: {left}, etwa {kwh} kWh nicht verbraucht"
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Von {first} bis {last}, Geräte außer Dienst: {count}, Ausfälle: {total}, nicht zurück: {left}, etwa {kwh} kWh nicht verbraucht",
+  "New in Home Assistant": "Neu in Home Assistant",
+  "is it ever off on purpose?": "ist es manchmal absichtlich aus?",
+  "must it always be on?": "muss es immer an sein?",
+  "Yes": "Ja",
+  "{n} new devices of {name}": {
+    "other": "{n} neue Geräte von {name}"
+  },
+  "{n} new devices": {
+    "other": "{n} neue Geräte"
+  },
+  "Which are off on purpose, and which must stay on?": "Welche sind absichtlich aus, und welche müssen anbleiben?",
+  "Tick the ones that can have the same rule. The others stay in this list.": "Hake die an, die dieselbe Regel haben können. Die anderen bleiben in dieser Liste.",
+  "None of them": "Keines davon",
+  "Choose a rule": "Regel wählen",
+  "This rule is also for {n} other devices.": {
+    "one": "Diese Regel gilt auch für {n} weiteres Gerät.",
+    "other": "Diese Regel gilt auch für {n} weitere Geräte."
+  }
 }

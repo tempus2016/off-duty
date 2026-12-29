@@ -49,6 +49,8 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 SCAN_EVERY = timedelta(hours=24)
+# How long an ignored device that was removed is remembered.
+KEEP_IGNORED = timedelta(days=31)
 # Leaves Home Assistant alone while it is still busy starting.
 FIRST_SCAN = timedelta(minutes=2)
 
@@ -77,6 +79,8 @@ class SuggestionScanner:
         # How long the last look took, in seconds. None for one from before this was kept.
         self.took: float | None = None
         self.ignored: set[str] = set()
+        # The ignored devices that are not in Home Assistant now, and since when. See _forget_gone.
+        self._ignored_gone: dict[str, datetime] = {}
         # The rooms and labels that get no advice to have one rule, as "area:<id>" or "label:<id>". See tidy.py.
         self.ignored_tidy: set[str] = set()
         # What the panel was told last.
@@ -99,6 +103,12 @@ class SuggestionScanner:
         took = saved.get("took")
         self.took = float(took) if isinstance(took, (int, float)) and not isinstance(took, bool) else None
         self.ignored = set(saved.get("ignored", []))
+        gone = saved.get("ignored_gone")
+        self._ignored_gone = {
+            device_id: at
+            for device_id, text in (gone.items() if isinstance(gone, dict) else ())
+            if isinstance(text, str) and (at := dt_util.parse_datetime(text)) and at.tzinfo
+        }
         tidy = saved.get("ignored_tidy")
         self.ignored_tidy = {key for key in tidy if isinstance(key, str)} if isinstance(tidy, list) else set()
 
@@ -109,6 +119,11 @@ class SuggestionScanner:
             # Only once a look was timed: a store without it is one from before.
             **({"took": self.took} if self.took is not None else {}),
             "ignored": sorted(self.ignored),
+            **(
+                {"ignored_gone": {k: v.isoformat() for k, v in self._ignored_gone.items()}}
+                if self._ignored_gone
+                else {}
+            ),
             **({"ignored_tidy": sorted(self.ignored_tidy)} if self.ignored_tidy else {}),
         }
 
@@ -141,7 +156,21 @@ class SuggestionScanner:
     def _due(self, _now: datetime) -> None:
         self._cancel_timer = None
         self._plan(SCAN_EVERY)
+        self._forget_gone()
         self.manager.entry.async_create_background_task(self.hass, self._scan_quietly(), "off_duty suggestions")
+
+    @callback
+    def _forget_gone(self) -> None:
+        """Forget the ignored devices that were removed long ago: Home Assistant gives them back their id for a month."""
+        dev_reg, now = dr.async_get(self.hass), dt_util.utcnow()
+        missing = {device_id for device_id in self.ignored if dev_reg.async_get(device_id) is None}
+        gone = {device_id: self._ignored_gone.get(device_id, now) for device_id in missing}
+        old = {device_id for device_id, at in gone.items() if now - at > KEEP_IGNORED}
+        self.ignored -= old
+        gone = {device_id: at for device_id, at in gone.items() if device_id not in old}
+        if gone != self._ignored_gone:
+            self._ignored_gone = gone
+            self._changed()
 
     async def _scan_quietly(self) -> None:
         try:
@@ -251,7 +280,7 @@ class SuggestionScanner:
             # Off Duty never unloads a hub, so its devices get no off-duty rule suggested. Watching one
             # unloads nothing: a Zigbee smoke alarm is as good a device to watch as any other.
             hub = entry.domain in NEVER_UNLOAD
-            watch = self._watch(ent_reg, device)
+            watch = self.watch_signal(device)
             if hub and watch is None:
                 continue
             entities = self.judged_by(device.id)
@@ -278,13 +307,13 @@ class SuggestionScanner:
             )
         return found
 
-    def _watch(self, ent_reg: er.EntityRegistry, device: dr.DeviceEntry) -> str | None:
+    def watch_signal(self, device: dr.DeviceEntry) -> str | None:
         """Why somebody would want to know when this device goes missing, going by what Home Assistant knows.
 
         A sensor for smoke, carbon monoxide, gas or a leak, by its device class. Or a thermometer whose
         name says fridge or freezer: Home Assistant has no device class for those.
         """
-        entities = [e for e in device_entities(ent_reg, device.id) if e.disabled_by is None]
+        entities = [e for e in device_entities(er.async_get(self.hass), device.id) if e.disabled_by is None]
         # Not the diagnostic ones: a dishwasher that can tell about a leak is not a leak sensor.
         classes = {
             e.device_class or e.original_device_class
@@ -403,8 +432,11 @@ class SuggestionScanner:
             "ignored": len(self.ignored)
             + self.manager.boot_ignored
             + self.manager.unused_kept
-            + self.manager.forgotten_kept,
+            + self.manager.forgotten_kept
+            + self.manager.new_devices.left_out,
             "items": [self._describe(item) for item in items.values()],
+            # New devices to ask about. Not in `items`: the summary counts those, and tells them.
+            "new": self.manager.new_devices.lines(items) if self.enabled else [],
             # Rooms and labels whose devices could have one rule together, and how many of them were ignored.
             "tidy": self._tell_tidy(),
             "tidy_ignored": sum(name_of(self.hass, *key.split(":", 1)) is not None for key in self.ignored_tidy),
@@ -457,8 +489,9 @@ class SuggestionScanner:
         self._changed()
 
     def to_watch(self, device_ids: list[str]) -> list[str]:
-        """The ones among these devices that are suggested as devices that must stay on, right now."""
+        """The ones among these devices that are suggested as devices that must stay on, or are new, right now."""
         offered = {item["id"] for item in self.snapshot()["items"] if item["kind"] == "watch"}
+        offered |= self.manager.new_devices.offered
         return [device_id for device_id in dict.fromkeys(device_ids) if device_id in offered]
 
     def ready_rules(self) -> dict[str, dict[str, Any]]:
@@ -472,4 +505,5 @@ class SuggestionScanner:
         self.manager.forget_boot_ignored()
         self.manager.forget_unused_kept()
         self.manager.forget_forgotten_kept()
+        self.manager.new_devices.async_forget()
         self._changed()

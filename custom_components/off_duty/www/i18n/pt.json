@@ -2143,5 +2143,23 @@
   "Report after a holiday": "Relatório após umas férias",
   "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Uma mensagem quando terminam umas férias de um dia ou mais: quantos dispositivos estiveram em repouso, as falhas do que tem de ficar ligado, cerca de quanta energia não foi usada e o que não voltou.",
   "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "De {first} a {last}, dispositivos em repouso: {count}, falhas: {total}, não voltaram: {left}",
-  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "De {first} a {last}, dispositivos em repouso: {count}, falhas: {total}, não voltaram: {left}, cerca de {kwh} kWh não usados"
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "De {first} a {last}, dispositivos em repouso: {count}, falhas: {total}, não voltaram: {left}, cerca de {kwh} kWh não usados",
+  "New in Home Assistant": "Novo no Home Assistant",
+  "is it ever off on purpose?": "fica por vezes desligado de propósito?",
+  "must it always be on?": "tem de estar sempre ligado?",
+  "Yes": "Sim",
+  "{n} new devices of {name}": {
+    "other": "{n} dispositivos novos de {name}"
+  },
+  "{n} new devices": {
+    "other": "{n} dispositivos novos"
+  },
+  "Which are off on purpose, and which must stay on?": "Quais ficam desligados de propósito e quais têm de ficar ligados?",
+  "Tick the ones that can have the same rule. The others stay in this list.": "Assinale os que podem ter a mesma regra. Os outros ficam nesta lista.",
+  "None of them": "Nenhum deles",
+  "Choose a rule": "Escolher uma regra",
+  "This rule is also for {n} other devices.": {
+    "one": "Esta regra também é para mais {n} dispositivo.",
+    "other": "Esta regra também é para mais {n} dispositivos."
+  }
 }

@@ -311,6 +311,7 @@ from .idle import IdleTrack, count_for, use_shown
 from .internet import INTERNET_CLOUD, INTERNET_GONE, INTERNET_KIND, INTERNET_UNLOADS, refused_internet
 from .loans import MAX_NAME, fits
 from .manager import OffDutyManager, wake_end
+from .new_devices import MOST as MOST_NEW
 from .past import PastError, async_test
 from .pings import clean_host, refused_host
 from .planned_off import (
@@ -1219,6 +1220,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_summary_send,
         ws_suggestions_scan,
         ws_suggestions_ignore,
+        ws_suggestions_none,
         ws_suggestions_keep,
         ws_suggestions_forgotten,
         ws_suggestions_reset,
@@ -2551,6 +2553,21 @@ def ws_suggestions_ignore(hass: HomeAssistant, connection: websocket_api.ActiveC
             manager.ignore_boot(msg[ATTR_DEVICE_ID])
         else:
             manager.scanner.async_ignore(msg[ATTR_DEVICE_ID])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "off_duty/suggestions/none",
+        vol.Required(ATTR_DEVICE_ID): vol.All(list, vol.Length(min=1, max=MOST_NEW), [str]),
+    }
+)
+@callback
+def ws_suggestions_none(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Several new devices that were asked about in one line: none of them needs a rule."""
+    if manager := _require_manager(hass, connection, msg):
+        manager.new_devices.async_none(msg[ATTR_DEVICE_ID])
         connection.send_result(msg["id"])
 
 

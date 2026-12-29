@@ -760,6 +760,8 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
             "ignored": len(scanner.ignored),
             "ignored_tidy": len(scanner.ignored_tidy),
             "failing_integrations": len(manager.failing.periods),
+            "new": len(manager.new_devices.offered),
+            "new_answered": len(manager.new_devices.answered),
         },
         "summary": {"on": manager.summary.enabled, "next": _iso(manager.summary.due_at)},
         "energy": _energy(manager),

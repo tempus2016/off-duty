@@ -2354,5 +2354,31 @@
   "Report after a holiday": "Zpráva po dovolené",
   "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Jedna zpráva, když skončí dovolená dlouhá den nebo víc: kolik zařízení bylo v klidu, výpadky toho, co musí zůstat zapnuté, asi kolik energie se nespotřebovalo a co se nevrátilo.",
   "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "Od {first} do {last}, zařízení v klidu: {count}, výpadky: {total}, nevrátilo se: {left}",
-  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Od {first} do {last}, zařízení v klidu: {count}, výpadky: {total}, nevrátilo se: {left}, asi {kwh} kWh nespotřebováno"
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "Od {first} do {last}, zařízení v klidu: {count}, výpadky: {total}, nevrátilo se: {left}, asi {kwh} kWh nespotřebováno",
+  "New in Home Assistant": "Nové v Home Assistantu",
+  "is it ever off on purpose?": "vypínáte ho někdy záměrně?",
+  "must it always be on?": "musí být stále zapnuté?",
+  "Yes": "Ano",
+  "{n} new devices of {name}": {
+    "one": "{n} nové zařízení z {name}",
+    "few": "{n} nová zařízení z {name}",
+    "many": "{n} nových zařízení z {name}",
+    "other": "{n} nových zařízení z {name}"
+  },
+  "{n} new devices": {
+    "one": "{n} nové zařízení",
+    "few": "{n} nová zařízení",
+    "many": "{n} nových zařízení",
+    "other": "{n} nových zařízení"
+  },
+  "Which are off on purpose, and which must stay on?": "Která jsou záměrně vypnutá a která musí zůstat zapnutá?",
+  "Tick the ones that can have the same rule. The others stay in this list.": "Zaškrtněte ta, která mohou mít stejné pravidlo. Ostatní zůstanou v tomto seznamu.",
+  "None of them": "Žádné z nich",
+  "Choose a rule": "Vybrat pravidlo",
+  "This rule is also for {n} other devices.": {
+    "one": "Toto pravidlo platí i pro {n} další zařízení.",
+    "few": "Toto pravidlo platí i pro {n} další zařízení.",
+    "many": "Toto pravidlo platí i pro {n} dalších zařízení.",
+    "other": "Toto pravidlo platí i pro {n} dalších zařízení."
+  }
 }

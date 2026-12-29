@@ -2141,5 +2141,23 @@
   "Report after a holiday": "Jelentés nyaralás után",
   "One message when a holiday of a day or more is over: how many devices were off duty, the outages of what must stay on, about how much energy was not used, and what is not back.": "Egy üzenet, amikor véget ér egy legalább egynapos nyaralás: hány eszköz volt pihenőben, a bekapcsolva tartandó eszközök kiesései, körülbelül mennyi energia nem lett felhasználva, és mi nem tért vissza.",
   "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}": "{first} – {last}, eszközök pihenőben: {count}, kiesések: {total}, nem tért vissza: {left}",
-  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "{first} – {last}, eszközök pihenőben: {count}, kiesések: {total}, nem tért vissza: {left}, kb. {kwh} kWh nem lett felhasználva"
+  "From {first} until {last}, devices off duty: {count}, outages: {total}, not back: {left}, about {kwh} kWh not used": "{first} – {last}, eszközök pihenőben: {count}, kiesések: {total}, nem tért vissza: {left}, kb. {kwh} kWh nem lett felhasználva",
+  "New in Home Assistant": "Új a Home Assistantban",
+  "is it ever off on purpose?": "előfordul, hogy szándékosan van kikapcsolva?",
+  "must it always be on?": "mindig bekapcsolva kell lennie?",
+  "Yes": "Igen",
+  "{n} new devices of {name}": {
+    "other": "{n} új eszköz ebből: {name}"
+  },
+  "{n} new devices": {
+    "other": "{n} új eszköz"
+  },
+  "Which are off on purpose, and which must stay on?": "Melyek vannak szándékosan kikapcsolva, és melyeknek kell bekapcsolva maradniuk?",
+  "Tick the ones that can have the same rule. The others stay in this list.": "Jelölje be azokat, amelyeknek ugyanaz lehet a szabályuk. A többi ebben a listában marad.",
+  "None of them": "Egyik sem",
+  "Choose a rule": "Szabály kiválasztása",
+  "This rule is also for {n} other devices.": {
+    "one": "Ez a szabály még {n} eszközre vonatkozik.",
+    "other": "Ez a szabály még {n} eszközre vonatkozik."
+  }
 }

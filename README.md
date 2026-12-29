@@ -350,6 +350,9 @@ in the panel. A device whose integration cannot connect right now is listed the 
   or freezer, that has no rule and was never offline in at least 7 days on record: *Never offline in the 10 days
   on record · smoke sensor*. *Watch it* gives it the rule *Must stay on*, so you get an alert when it goes missing.
   Zigbee, Z-Wave and Matter devices are suggested here too.
+- **A device that is new.** There is no history yet, so it asks once: *is it ever off on purpose?*, or for a smoke
+  alarm or a freezer *must it always be on?* Many devices of one integration are one line. It is gone after your
+  answer or after 30 days.
 - **A device that needs a longer boot delay.** Off Duty times how long each watched device takes to answer after
   its rule ends. When the first try to start its integration failed 3 times in a row, it says so: *Needs longer to
   start: about 95 s, its boot delay is 60 s*. The editor shows the last 8 starts and a button, *Use 120 s*. Off Duty

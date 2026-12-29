@@ -157,6 +157,8 @@ const SEVERAL = { boot: (d) => !d.from && !isMust(d), set: (d) => !isMust(d) && 
 
 // Suggestions shown before "Show all".
 const FEW = 5;
+// Of those, the new devices it asks about: only in the places the other suggestions leave.
+const FEW_NEW = 3;
 // What is worth a look before a holiday, the most serious first. As ORDER in leaving.py.
 const LEAVING = ["paused", "nowhere", "missing", "switched_off", "value_wrong", "stuck", "work", "battery_low", "quiet", "signal_weak", "battery_empty", "plug_on"];
 // The lines of the log the page of a device begins with.
@@ -3479,7 +3481,7 @@ class OffDutyPanel extends HTMLElement {
     // And the devices that have been off duty for half a year. They have a rule that is used, so never one of the above.
     const gone = devices.filter((d) => d.forgotten && !d.boot?.card).map((d) => ({ ...d.forgotten, id: d.id, name: d.name, kind: "forgotten" }));
     // Suggestions are things to decide: not for somebody who may only look.
-    const suggestions = this._onlyLooks() ? "" : this._suggestions([...this._data.suggestions.items, ...slow, ...idle, ...gone, ...this._tidy()]);
+    const suggestions = this._onlyLooks() ? "" : this._suggestions([...this._data.suggestions.items, ...slow, ...idle, ...gone, ...this._tidy(), ...this._newOnes()]);
     if (!devices.length && !this._data.groups.length) {
       if (this._onlyLooks()) return `<div class="card big"><h2>${t("No devices yet")}</h2><p>${t("An administrator has not added a device yet.")}</p></div>`;
       return `${suggestions}<div class="card big"><h2>${t("No devices yet")}</h2>
@@ -4510,9 +4512,12 @@ class OffDutyPanel extends HTMLElement {
     // Devices to watch are advice, so they come after what saves noise now, with the strongest reason first.
     const rank = (d) => Object.keys(WATCH).indexOf(d.signal);
     // A rule to tidy away is the least urgent of all: last.
-    const later = ["watch", "unused", "forgotten", "tidy"];
+    const later = ["watch", "unused", "forgotten", "tidy", "new"];
     const sorted = [...items.filter((d) => !later.includes(d.kind)).sort(byName), ...items.filter((d) => d.kind === "watch").sort((a, b) => rank(a) - rank(b) || byName(a, b)), ...items.filter((d) => ["unused", "forgotten"].includes(d.kind)).sort(byName), ...items.filter((d) => d.kind === "tidy")];
-    const shown = this._allSuggestions ? sorted : sorted.slice(0, FEW);
+    // And after all of them what is only a question, about a device that is new: the newest first, as the server has them.
+    const few = [...sorted.slice(0, FEW), ...items.filter((d) => d.kind === "new").slice(0, FEW_NEW)].slice(0, FEW);
+    sorted.push(...items.filter((d) => d.kind === "new"));
+    const shown = this._allSuggestions ? sorted : few;
     // One button for the ones in view, never for ones nobody has seen.
     this._toWatch = shown.filter((d) => d.kind === "watch").map((d) => d.id);
     const n = this._toWatch.length;
@@ -4527,6 +4532,62 @@ class OffDutyPanel extends HTMLElement {
   _tidy() {
     // An Off Duty from before this, until Home Assistant has restarted, does not have them.
     return (this._data.suggestions.tidy || []).map((advice) => ({ kind: "tidy", advice }));
+  }
+
+  /** The devices that are new in Home Assistant (new_devices.py): one, or a line for several. */
+  _newOnes() {
+    return (this._data.suggestions.new || []).map((d) => ({ ...d, kind: "new" }));
+  }
+
+  /** "12 new devices of UniFi". */
+  _newTitle({ devices, integration }) {
+    const n = devices.length;
+    return integration ? tn(n, "", "{n} new devices of {name}", { name: integration }) : tn(n, "", "{n} new devices");
+  }
+
+  _newRow(d) {
+    if (!d.devices) return this._row(d, this._evidence(d)[0], `<span class="side">${this._button("edit", d, t("Yes"))}${this._button("ignore", d, t("No"))}</span>`);
+    // The first one stands for the line: it is there as long as the line is.
+    const act = `data-do="new" data-id="${esc(d.devices[0])}"`;
+    return `<div class="row"><button class="open" ${act}>
+      <span class="ico"><ha-icon aria-hidden="true" icon="mdi:devices"></ha-icon></span>
+      <span><b>${esc(this._newTitle(d))}</b><small>${t("Which are off on purpose, and which must stay on?")}</small></span></button>
+      <button class="btn" ${act} aria-label="${t("Review")}: ${esc(this._newTitle(d))}">${t("Review")}</button></div>`;
+  }
+
+  /** Several new devices, to tick the ones that get a rule. */
+  _askNew(id) {
+    const line = this._newOnes().find((d) => d.devices?.includes(id));
+    if (!line) return;
+    this._newLine = line.devices;
+    this._newTicked = new Set();
+    this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button><h2 id="title" tabindex="-1">${esc(this._newTitle(line))}</h2></div>
+      <div class="body"><p>${t("Tick the ones that can have the same rule. The others stay in this list.")}</p>
+        ${line.devices.length > 12 ? `<input class="field search" type="search" placeholder="${t("Search by name, room or model…")}" aria-label="${t("Search devices")}" autocomplete="off" autocorrect="off" spellcheck="false">` : ""}
+        <div class="holiday others"></div></div>
+      <div class="acts"><button class="btn" type="button" data-do="new-none">${t("None of them")}</button><span class="gap"></span><button class="btn soft" type="button" data-do="new-watch">${t("Must stay on")}</button>
+        <button class="btn fill" type="button" data-do="new-rule">${t("Choose a rule")}</button></div>`);
+    const search = this._dialog.querySelector(".search");
+    search?.addEventListener("input", () => this._listNew(search.value));
+    this._dialog.querySelector(".others").addEventListener("change", ({ target }) => this._newTicked[target.checked ? "add" : "delete"](target.value));
+    this._listNew("");
+  }
+
+  _listNew(query) {
+    const there = this._allDevices().filter((d) => this._newLine.includes(d.id));
+    // The ticked ones stay in view while somebody searches.
+    const { shown, more } = this._matching(there.filter((d) => !this._newTicked.has(d.id)), query);
+    this._dialog.querySelector(".others").innerHTML =
+      [...there.filter((d) => this._newTicked.has(d.id)), ...shown]
+        .map((d) => `<label><input type="checkbox" name="new" value="${esc(d.id)}" ${this._newTicked.has(d.id) ? "checked" : ""}><span><b>${esc(d.name)}</b><small>${esc([d.room, d.sub].filter(Boolean).join(" · "))}</small></span></label>`)
+        .join("") +
+      more +
+      (shown.length ? "" : `<p>${t("No device matches.")}</p>`);
+  }
+
+  _newChosen() {
+    if (!this._newTicked.size) throw mistake(t("Choose at least one device."), this._dialog.querySelector("[name=new]"));
+    return [...this._newTicked];
   }
 
   /** The place an advice is about has this rule already: its devices only have to give up theirs. */
@@ -4594,6 +4655,7 @@ class OffDutyPanel extends HTMLElement {
 
   _suggestionRow(d) {
     if (d.kind === "tidy") return this._tidyRow(d);
+    if (d.kind === "new") return this._newRow(d);
     const [text, more] = this._evidence(d);
     if (d.kind === "watch") return this._row(d, text, this._button("watch", d, t("Watch it")));
     if (d.kind === "forgotten") return this._row(d, text, this._button("still", d, t("Decide")));
@@ -4697,6 +4759,7 @@ class OffDutyPanel extends HTMLElement {
   /** Why a device is suggested, and what that is based on. */
   _evidence(d) {
     if (d.kind === "unused") return [this._unusedSaid(d), ""];
+    if (d.kind === "new") return [[t("New in Home Assistant"), ...(d.devices ? [] : [t(WATCH[d.signal] || ""), d.signal ? t("must it always be on?") : t("is it ever off on purpose?")])].filter(Boolean).join(" · "), ""];
     if (d.kind === "forgotten") return [`${tn(d.days, "", "Off duty for {n} days without a break")} · ${t("do you still have it?")}`, ""];
     if (d.kind === "boot") return [t("Needs longer to start: about {n} s, its boot delay is {seconds} s", { n: d.about, seconds: d.delay }), ""];
     if (d.kind === "failing") {
@@ -7240,7 +7303,7 @@ class OffDutyPanel extends HTMLElement {
     const loops = (other) => targets.some((target) => ["follow_self", "follow_loop"].includes(this._followProblem(rules, other, target))) || waited.some((target) => target === other || this._leadsBack(rules, other, target));
     for (const other of [...this._also]) if (loops(other)) this._also.delete(other);
     const others = this._allDevices().filter((d) => d.id !== id && rules.get(d.id)?.rule !== "must_stay_on" && !loops(d.id));
-    this._dialog.querySelector("[data-others] .count").textContent = this._also.size || "";
+    this._countOthers();
     const chosen = others.filter((d) => this._also.has(d.id)).map((d) => ({ ...d, group: t("Chosen") }));
     const { shown, more } = this._matching(others.filter((d) => !this._also.has(d.id)), query);
     const list = [...chosen, ...shown.map((d) => ({ ...d, group: d.room || t("No room") }))];
@@ -7252,8 +7315,19 @@ class OffDutyPanel extends HTMLElement {
       (shown.length ? "" : `<p>${t("No device matches.")}</p>`);
   }
 
-  _bindOthers(id) {
-    this._also = new Set();
+  /** How many others are ticked: at the list, and at the top when somebody came here with several devices. */
+  _countOthers() {
+    const n = this._also.size;
+    this._dialog.querySelector("[data-others] .count").textContent = n || "";
+    const said = this._dialog.querySelector("[data-also-said]");
+    said.textContent = this._cameWith && n ? tn(n, "This rule is also for {n} other device.", "This rule is also for {n} other devices.") : "";
+    said.hidden = !said.textContent;
+  }
+
+  _bindOthers(id, also = []) {
+    this._also = new Set(also);
+    this._cameWith = also.length > 0;
+    this._countOthers();
     const fold = this._dialog.querySelector("[data-others]");
     const search = fold.querySelector(".search");
     fold.addEventListener("toggle", () => {
@@ -7265,7 +7339,7 @@ class OffDutyPanel extends HTMLElement {
     search.addEventListener("input", () => this._listOthers(id, search.value));
     fold.querySelector(".others").addEventListener("change", ({ target }) => {
       this._also[target.checked ? "add" : "delete"](target.value);
-      fold.querySelector(".count").textContent = this._also.size || "";
+      this._countOthers();
     });
   }
 
@@ -9800,7 +9874,7 @@ class OffDutyPanel extends HTMLElement {
   }
 
   /** `own` opens the editor for a device that has its rule from a label or a room. `group` is for the rule of one. */
-  async _edit(id, own = false, group = null) {
+  async _edit(id, own = false, group = null, also = []) {
     const member = group ? null : this._data.devices.find((d) => d.id === id);
     if (member?.from && !own) {
       this._askMember(member);
@@ -9836,7 +9910,7 @@ class OffDutyPanel extends HTMLElement {
     const known = this._data.devices.find((d) => d.id === id);
     const device = this._device(id);
     const name = known?.name || device?.name_by_user || device?.name || id;
-    const suggestion = known ? null : this._data.suggestions.items.find((d) => d.id === id);
+    const suggestion = known ? null : this._data.suggestions.items.find((d) => d.id === id) || this._newOnes().find((d) => d.id === id || d.devices?.includes(id));
     const suggested = { power: { rule: "plug_power", entity: suggestion?.entity, watts: suggestion?.watts, minutes: 2 }, plug: { rule: "plug_off", entity: suggestion?.entity },
       times: { rule: "times", start: suggestion?.start, end: suggestion?.end, ...(suggestion?.weekdays ? { days: suggestion.weekdays } : {}) } };
     // An integration that cannot connect has no plug to point at. Its periods may say the times of day.
@@ -9848,6 +9922,8 @@ class OffDutyPanel extends HTMLElement {
     // No plug and no time of day explains it. What is left is to ask the device itself.
     suggested.network = { rule: "no_answer", host: this._host, minutes: 2 };
     if (this._host) suggested.offline = suggested.network;
+    // Nothing is known of a new device yet. The address is of this one only: no rule for several.
+    suggested.new = suggestion?.signal ? suggested.watch : this._host && !also.length ? suggested.network : undefined;
     const rule = group?.rule || known?.rule || suggested[suggestion?.kind] || { rule: "plug_off" };
     const evidence = suggestion ? this._evidence(suggestion).filter(Boolean).join(". ") : "";
     // Its rule was suggested for a look: why, and the two ways out. "Stop watching" is at the bottom as always.
@@ -9910,7 +9986,7 @@ class OffDutyPanel extends HTMLElement {
     this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button>
         <h2 id="title" tabindex="-1">${heading}</h2>${known && !group ? this._pinButton(id) : ""}</div>
       <div class="say" role="status" data-id="${esc(id)}"><b></b><span></span></div>
-      <div class="body">${sick}${idle}${evidence ? `<p><b>${esc(evidence)}.</b></p>` : ""}${this._why(suggestion)}${this._failingSeen(suggestion)}${exception}${whose ? `<div data-main>${whose}</div>` : ""}${group ? "" : this._whyFold(known)}
+      <div class="body">${sick}${idle}${evidence ? `<p><b>${esc(evidence)}${suggestion.kind === "new" && !suggestion.devices ? "" : "."}</b></p>` : ""}${group ? "" : `<div data-mode="off"><p data-also-said hidden></p></div>`}${this._why(suggestion)}${this._failingSeen(suggestion)}${exception}${whose ? `<div data-main>${whose}</div>` : ""}${group ? "" : this._whyFold(known)}
         <div data-main ${group ? "hidden" : ""}>${seg("mode", t("What this device should do"), [["off", t("Off on purpose")], ["on", t("Must stay on")]], must ? "on" : "off")}</div>
         <div data-mode="off">
           <div class="next" data-next hidden><b>${t("What happens next")}</b>
@@ -9984,7 +10060,7 @@ class OffDutyPanel extends HTMLElement {
       <div class="acts">${group ? (group.isNew ? "" : `<button class="btn danger" type="button" data-do="group-ask-remove" data-id="${esc(group.key)}">${t("Delete rule")}</button>`) : known && !known.from ? `<button class="btn danger" type="button" data-do="ask-remove" data-id="${esc(id)}" data-name="${esc(this._name(id, name))}">${t("Stop watching")}</button>` : suggestion ? `<button class="btn" type="button" data-do="ignore" data-id="${esc(id)}">${t("Ignore")}</button>` : ""}
         <span class="gap"></span><button class="btn fill" type="button" data-do="${group ? "group-save" : "save"}" data-id="${esc(group ? group.key : id)}">${t("Save")}</button></div>`, "full");
     if (group) this._also = new Set();
-    else this._bindOthers(id);
+    else this._bindOthers(id, also);
     this._bindAutos();
     this._wakeFilled = null;
     this._dialog.querySelector("[name=wake_switch]")?.closest("details").addEventListener("toggle", () => (this._fillWake(), this._fillScripts()));
@@ -10655,6 +10731,29 @@ class OffDutyPanel extends HTMLElement {
       }
       case "look":
         await this._look("scan");
+        return;
+      case "new":
+        this._askNew(id);
+        return;
+      case "new-none":
+        await this._run(el, async () => {
+          await send("suggestions/none", { device_id: this._newLine });
+          this._toast(t("Ignored. Settings can suggest it again."));
+        });
+        return;
+      case "new-watch":
+        await this._run(el, async () => {
+          const { watched } = await send("suggestions/watch", { device_id: this._newChosen() });
+          this._toast(tn(watched, "Watching it. You get an alert when it goes missing.", "Watching {n} devices. You get an alert when one goes missing."));
+        });
+        return;
+      case "new-rule":
+        try {
+          const [first, ...rest] = this._newChosen();
+          await this._edit(first, false, null, rest);
+        } catch (err) {
+          this._fail(err);
+        }
         return;
       case "tidy":
         this._askTidy(id);
