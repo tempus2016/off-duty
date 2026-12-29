@@ -278,6 +278,7 @@ On the bar, hours in which the rule only holds if such a condition does are stri
 - **Include all devices of this integration** makes the other devices of the same integration follow this rule. See [Rules](rules.md#include-all-devices-of-an-integration).
 - **Try it first** puts the rule [on trial](rules.md#try-a-rule-first) for a number of days: Off Duty notes what the rule would do and unloads nothing. For a rule on trial it shows what was seen so far.
 - **More options** has the device's own boot delay, with [how long the device needed](how-it-works.md#how-long-a-device-needs) on its last starts and a longer delay to use when it was too short. [Ready when it answers](how-it-works.md#ready-when-it-answers) ends that delay as soon as the device answers on the network, and [Make it longer by itself](how-it-works.md#a-boot-delay-that-gets-longer-by-itself) lets it follow the starts. It also has [Wait before unloading](rules.md#wait-before-unloading): how long the rule has to hold first. *If it does not start* is how many times Off Duty [tries to start its integration](how-it-works.md#if-the-integration-does-not-start). [Only mark it](rules.md#only-mark-it) keeps the integration loaded: the boot delay and the tries then go, because nothing is set up again. [Start early](rules.md#start-early) sets the integration up some minutes before a rule with times, dates, the sun or a calendar ends. [Start after](how-it-works.md#one-device-after-another) names devices that have to be back first. [While it is off duty, also switch off](rules.md#switch-automations-off-too) is a list of automations that are switched off with the device and on again when it is back. [Before it goes off duty, run and When it is back, run](rules.md#scripts-before-and-after) each start a script of yours. [Remind me to charge its battery](rules.md#remind-me-to-charge-its-battery) takes a number of days off duty. [Note and Where it is kept](rules.md#a-note-and-where-the-device-is-kept) are for your own words. It also says whether Off Duty can unload its integration or only mark the device.
+- **Copy as YAML**, near the bottom of *More options*, shows the rule [as an automation](#copy-as-yaml).
 - **Outages** lists [the outages of the device](must-stay-on.md#outages-with-your-notes) with your notes on them. It is only there once a must-stay-on device had one.
 - **Earlier rules** lists what the rule was before, to [use one of them again](#earlier-rules).
 - **Use this rule for other devices too** saves the rule for more devices at once. See [Rules](rules.md#one-rule-for-several-devices).
@@ -352,6 +353,28 @@ What you should know:
 - A device that has its rule from a label or a room shows the same when you click it in the overview.
 - A device that must stay on has no conditions, so there is nothing to explain. What is wrong with it is in the overview.
 - Only administrators see it, because it shows states of other entities.
+
+### Copy as YAML
+
+Would you like to see a rule as an automation, or take it further by hand? **More options** in the editor of a saved rule has **Copy as YAML**. It shows a text for the automation editor: make a new automation, choose *Edit in YAML* in its menu, and paste. Nothing is saved or changed by looking at it, and it is a copy: when you change the rule later, the automation stays as it is. To move rules to another Home Assistant, use [Export](#rules-as-a-file) instead.
+
+There are two kinds:
+
+- **On its own** works without Off Duty. It uses Home Assistant's own triggers and conditions, and keeps a helper on for as long as the rule holds. Make that helper first, of the type *Toggle*: the first lines of the text have the entity ID it needs. Hang on it whatever you like. It cannot take the place of Off Duty, because Home Assistant has no action that unloads an integration.
+- **With Off Duty** starts when Off Duty takes the device off duty and when it is back, with [the triggers of Off Duty](automation-examples.md). It works for every rule. For a device that must stay on it starts when the device goes missing or its switch is turned off. It only shows a notification: put your own action in its place.
+
+The lines with a `#` at the top say what is not in it or works differently. Waking, setting by hand, pause, holiday mode, alerts and the boot delay never are, and neither are the wait of the rule and what it switches or runs. Home Assistant leaves these lines out when you save the automation.
+
+The one on its own only exists when it does the same as the rule. Otherwise the panel says why there is none, and does not give half of it:
+
+- Rules that only Off Duty can judge: set by hand or with a switch, must stay on, another device is off duty, not used for a while, a room is empty, no answer on the network.
+- A template. Copy that from the editor yourself.
+- Times that are not the same every week, public holidays, and a word in the events of a calendar.
+- A condition that has to last some minutes, when it is not the only one or is turned round.
+- Minutes before or after sunset or sunrise, when that is on another day at some time of the year where you live.
+- An attribute with a text, and a state that looks like the ID of a helper: Home Assistant compares those in another way.
+
+The text names your devices and the entities of the rule, and nothing else you wrote: no note, and not where a device is kept. Read it before you post it anywhere. **Copy** needs the browser's permission. When it does not get it, the text is selected and you copy it yourself. Only administrators can open it.
 
 ### Earlier rules
 

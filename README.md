@@ -391,6 +391,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   device's integration or only mark the device.
   After you delete a rule, *Undo* at the bottom brings it back for 10 seconds, with what Off Duty knew about its devices.
 - **Earlier rules**: Off Duty keeps the last 10 versions of each rule. The editor lists them with what is different, and *Use again* brings one back after showing what would change.
+- **Copy as YAML**: the editor shows a rule as an automation, to read or to take further by hand. A comment at the top says what is not in it, and a rule that an automation cannot do the same way says so.
 - **Check the rules**: a button in *Settings* looks 12 months ahead and names rules that never hold or always do, waits that are never over, and automations that switch a plug against a rule. Each finding says why, and it only tells what is certain.
 - **What your rules need**: a list in *Settings* of every plug, hub, person, calendar and device your rules use, the most used first, with the rules that hang on it. Look there before you take something away.
 - **Rules as a file**: in *Settings*, *Export* saves every rule and the settings as a JSON file, and *Import* loads one again. You see what would change before anything is saved, rules that are not in the file stay, and a rule whose device is not found is left out. The file names your entities and addresses: read it before you post it.

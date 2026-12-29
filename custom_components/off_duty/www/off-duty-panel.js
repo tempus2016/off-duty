@@ -1314,6 +1314,7 @@ dialog h2 { margin: 0; padding: 20px 24px 8px; font-size: 20px; font-weight: 400
 .body { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 0 24px 8px; }
 .body p { margin: 0 0 12px; color: var(--muted); overflow-wrap: anywhere; }
 .filecode { max-height: 40dvh; margin: 12px 0 8px; padding: 8px 12px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.filecode.yaml { display: block; box-sizing: border-box; width: 100%; height: 40dvh; min-height: 120px; resize: vertical; background: none; color: var(--primary-text-color); } .body .seg + [data-yaml] { margin-top: 12px; }
 /* The first time guide: which step this is, above its title. */
 h2 .step { display: block; margin-bottom: 4px; color: var(--muted); font-size: 13px; font-weight: 400; }
 .guide .holiday label { min-height: 44px; } .guide .holiday small { display: block; } .guide .holiday + p { margin-top: 12px; }
@@ -4825,6 +4826,99 @@ class OffDutyPanel extends HTMLElement {
       }</div>`;
     };
     return `<p id="diary-says">${t("What was it, and what helped? Only administrators see the notes. The last {n} outages are kept, those with a note the longest.", { n: MAX_OUTAGES })}</p>${outages.map(line).join("")}`;
+  }
+
+  /* ---------------------------------------------------------------- copy as YAML */
+
+  /** The rule as an automation (copy_yaml.py), in the place of the editor. Only for an administrator: it names entities. */
+  async _askYaml(key) {
+    this._yaml = { ...(await this._hass.callWS({ type: "off_duty/yaml", ...this._ruleOf(key) })), key };
+    const way = (value, label) => `<label><input type="radio" name="yaml" value="${value}" ${value ? "" : "checked"}><span>${label}</span></label>`;
+    const name = key.includes(":") ? this._groupTitle(this._data.groups.find((g) => `${g.kind}:${g.id}` === key)) : this._watchedName(key);
+    this._open(`<h2 id="title" tabindex="-1">${t("Copy as YAML")}<small class="whose">${esc(name)}</small></h2>
+      <div class="body"><div class="seg" role="radiogroup" aria-label="${t("Copy as YAML")}">${way("", t("On its own"))}${way("beside", t("With Off Duty"))}</div>
+        <div data-yaml></div></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Close")}</button>
+        <button class="btn fill" type="button" data-do="yaml-copy">${t("Copy")}</button></div>`);
+    for (const radio of this._dialog.querySelectorAll("[name=yaml]")) {
+      radio.addEventListener("change", () => {
+        // Another choice of what to look at is nothing to save.
+        this._edited = false;
+        this._yamlDraw();
+      });
+    }
+    this._yamlDraw();
+  }
+
+  _yamlDraw() {
+    const beside = this._dialog.querySelector("[name=yaml]:checked").value === "beside";
+    const none = !beside && this._yaml.refused;
+    this._dialog.querySelector("[data-do=yaml-copy]").hidden = Boolean(none);
+    this._dialog.querySelector("[data-yaml]").innerHTML = none
+      ? `<div class="banner care"><span><b>${t("This rule cannot be copied as an automation that does the same.")}</b><span class="act">${esc(this._yamlWhy(none))}</span></span></div>`
+      : `<p>${beside ? t("Off Duty starts it, so it works for every rule. It only shows a notification: put your own action in its place.") : t("It works without Off Duty, and keeps a helper on for as long as the rule holds. What happens then is up to you: no automation can unload an integration.")}</p>
+        <textarea class="filecode yaml" readonly dir="ltr" spellcheck="false" aria-label="YAML">${esc(this._yamlText(beside))}</textarea>
+        <p role="status"></p><p>${t("It names your devices and entities: read it before you post it anywhere.")}</p>`;
+  }
+
+  /** Why there is no automation, for each of REASONS in copy_yaml.py. */
+  _yamlWhy(reason) {
+    const said = {
+      word: t("The state of a calendar shows one event only, so an automation cannot look for a word in all of them."),
+      minutes: t("An automation can only count the minutes of a condition that is alone, and not turned round."),
+      sun: t("At some time of the year the sunset or the sunrise is on another day with these minutes, or there is none. An automation would then go by the wrong one."),
+      attribute: t("An automation would compare one of its states or attributes in another way."),
+      text: t("An automation would compare one of its states or attributes in another way."),
+    }[reason];
+    const part = {
+      by_hand: t("By hand"),
+      stays_on: t("Must stay on"),
+      follows: t(CONDITIONS.follows),
+      idle: t(CONDITIONS.idle),
+      no_answer: t(CONDITIONS.no_answer),
+      room: t(CONDITIONS.room),
+      template: t(CONDITIONS.template),
+      nobody: t(CONDITIONS.away),
+      weeks: t("Repeat"),
+      public_holidays: t("Public holidays"),
+    }[reason];
+    return said || (part ? t("An automation cannot do this part the same way: {part}", { part }) : t("There is no automation for this kind of rule yet."));
+  }
+
+  /** The automation with what is not in it above it, as comments. */
+  _yamlText(beside) {
+    const { yaml, beside: other, helper, notes, wait } = this._yaml;
+    const above = [t("A copy: it does not change when the rule is changed.")];
+    if (!beside) {
+      above.push(t("Make this helper first, of the type Toggle: {entity}", { entity: helper }), t("Not in it: waking, setting by hand, pause, holiday mode, alerts and the boot delay."));
+      const said = {
+        wait: () => t("The rule also waits {n} min before unloading. Where you use the helper, ask that it was on for that long.", { n: formatNumber(wait) }),
+        waits: () => t("The rule also waits before unloading, and how long depends on the hour. That is not in it."),
+        acts: () => t("Not in it: the automations and scripts of the rule."),
+        trial: () => t("The rule is only being tried out. This automation works at once."),
+        several: () => t("While one of its entities is unavailable, the helper stays as it is. Off Duty still looks at the other conditions then."),
+        capitals: () => t("Capitals in a state count here. In Off Duty they do not."),
+        persons: () => t("It has the people of today. Add new ones yourself."),
+      };
+      above.push(...notes.map((note) => said[note]?.() ?? note));
+    }
+    // A translation with a line break would end the comment.
+    return `${above.map((line) => `# ${line.replace(/\s+/g, " ")}\n`).join("")}${beside ? other : yaml}`;
+  }
+
+  /** Without https there is no clipboard: then the way browsers had before, and else the text is selected to copy by hand. */
+  async _yamlCopy() {
+    const field = this._dialog.querySelector(".yaml");
+    let done = false;
+    try {
+      await navigator.clipboard.writeText(field.value);
+      done = true;
+    } catch {
+      field.focus();
+      field.select();
+      done = document.execCommand("copy");
+    }
+    if (field.isConnected) this._dialog.querySelector("[data-yaml] [role=status]").textContent = done ? t("Copied") : t("Your browser did not let Off Duty copy. The text is selected: copy it yourself.");
   }
 
   /* ---------------------------------------------------------------- earlier rules */
@@ -9149,6 +9243,8 @@ class OffDutyPanel extends HTMLElement {
           ${group ? "" : `<div class="wakes" data-mode="off"><label for="stored-at"><b>${t("Where it is kept")}</b></label>
             <input class="field" id="stored-at" name="stored_at" maxlength="${MAX_STORED_AT}" dir="auto" autocomplete="off" aria-describedby="stored-says" value="${esc(rule.stored_at || "")}">
             <small id="stored-says">${t("For a device that is packed away, for example: loft, blue box. Shown on its row while it is off duty, and only to administrators.")}</small></div>`}
+          ${(group ? !group.isNew : known && !own) ? `<div class="set"><div><b>${t("Copy as YAML")}</b><small>${t("The rule as an automation, to read and to take further.")}</small></div>
+            <button class="btn soft" type="button" data-do="yaml" data-id="${esc(group ? group.key : id)}">${t("Show")}</button></div>` : ""}
           <p data-unloads>${esc(about)}</p></details>
         ${group ? "" : this._outagesFold(known)}
         ${group ? this._versionsFold(group.key, group.earlier) : own ? "" : this._versionsFold(id, known?.earlier)}
@@ -9904,6 +10000,20 @@ class OffDutyPanel extends HTMLElement {
           el.disabled = false;
           this._fail(err);
         }
+        return;
+      case "yaml":
+        // What is copied is the rule as it was saved. It takes the place of the editor.
+        if (this._edited) return this._fail(new Error(t("Save your changes first.")));
+        el.disabled = true;
+        try {
+          await this._askYaml(el.dataset.id);
+        } catch (err) {
+          el.disabled = false;
+          this._fail(err);
+        }
+        return;
+      case "yaml-copy":
+        await this._yamlCopy();
         return;
       case "version":
         // The question takes the place of the editor.

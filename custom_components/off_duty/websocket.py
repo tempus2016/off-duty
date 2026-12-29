@@ -1106,13 +1106,14 @@ def async_register_commands(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, command)
     # Here, not at the top: the rules as a file are held against the checks of this module.
     from .conflicts import COMMANDS as CHECKS  # noqa: PLC0415
+    from .copy_yaml import COMMANDS as COPY  # noqa: PLC0415
     from .dependencies import COMMANDS as MAP  # noqa: PLC0415
     from .go_back import COMMANDS as VERSIONS  # noqa: PLC0415
     from .tidy import COMMANDS as TIDY  # noqa: PLC0415
     from .transfer import COMMANDS as FILES  # noqa: PLC0415
     from .what_if import COMMANDS as WHAT_IF  # noqa: PLC0415
 
-    for command in (*FILES, *VERSIONS, *CHECKS, *TIDY, *MAP, *WHAT_IF):
+    for command in (*FILES, *VERSIONS, *CHECKS, *TIDY, *MAP, *COPY, *WHAT_IF):
         websocket_api.async_register_command(hass, command)
 
 
