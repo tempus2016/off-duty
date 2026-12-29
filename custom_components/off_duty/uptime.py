@@ -60,6 +60,29 @@ SAVE_SECONDS = 3600
 _KNOWN, _DOWN, _OUTAGES, _WORK = range(4)
 
 
+def day_by_day(figures: dict[str, Any]) -> dict[str, Any]:
+    """The 30 days of the figures for a dashboard, as attributes of the uptime sensor.
+
+    `days` has the seconds down of each day, the oldest first: "work" for a day of which only work on the device is
+    known, None for one nothing is known about. `outage_days` are the dates that are red in the panel. How much of a
+    day is known is left out: that grows all the time, and each change of an attribute is a change of the state.
+    """
+    today = figures.get("today")
+    if not today:
+        return {"today": None, "days": [], "outage_days": []}
+    last = date.fromisoformat(today)
+    tallies = figures["days"]
+    said: list[int | str | None] = []
+    outages: list[str] = []
+    for index, tally in enumerate(tallies):
+        down, known, count, work = tally or (0, 0, 0, 0)
+        said.append(down if known else "work" if work else None)
+        # A minute down in all is an outage too, wherever it began. The panel draws its bars by the same rule.
+        if known and (count or down >= OUTAGE_SECONDS):
+            outages.append((last - timedelta(days=len(tallies) - 1 - index)).isoformat())
+    return {"today": today, "days": said, "outage_days": outages}
+
+
 def _month(day: date) -> str:
     return day.isoformat()[:7]
 

@@ -89,7 +89,7 @@ def test_panel(language: str) -> None:
     assert len(plain) > 200 and len(counted) > 10
     texts = _load(ROOT / f"www/i18n/{language}.json")
     card, card_counted = _texts(CARD)
-    assert len(card) > 30 and len(card_counted) == 3
+    assert len(card) > 30 and len(card_counted) == 4
     plain, counted = plain | card, counted | card_counted
     assert set(texts) == plain | counted
     for english, translated in texts.items():

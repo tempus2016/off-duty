@@ -423,6 +423,8 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   each, and the holiday switch. It comes with Off Duty, with no resource to add, and works for
   everybody who can open the dashboard, not only for administrators. See the
   [documentation](https://tempus2016.github.io/off-duty/dashboard-card/).
+- A second card, `custom:off-duty-must-stay-on-card`: the devices that must stay on, each with its
+  uptime, a bar for each of the last 30 days, its last outage and its battery.
 - `binary_sensor.off_duty_<device>`: on while the device is off on purpose. Attributes: `reason`,
   `since`, `rule`, `unloaded`, and `included_devices` for the devices that follow its rule. Use it in a
   card's visibility condition to hide tiles while the device is off.
@@ -433,7 +435,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   same all the time, and `cause` while it shares one alert with other devices.
 - `sensor.off_duty_<device>_uptime` for each must-stay-on device: the percentage of the last 30 days
   it was there. Attributes: `days_7`, `outages_30`, `outages_7`, `downtime_30`, `maintenance_30`,
-  `since`.
+  `since`, and for the dashboard card `today`, `days` and `outage_days`.
 - `sensor.off_duty_devices_off_duty` and `sensor.off_duty_devices_missing`.
 - `button.off_duty_<device>_wake` and `switch.off_duty_<device>_manual` for each device with an
   off-duty rule: press the button to wake it, turn the switch on to set it off duty by hand. For a

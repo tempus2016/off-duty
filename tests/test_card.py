@@ -18,6 +18,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from custom_components.off_duty.const import DOMAIN, PANEL_STATIC_URL
+from custom_components.off_duty.uptime import OUTAGE_SECONDS
 
 from .conftest import add_off_duty
 from .test_holiday_auto import AWAY, House, _away_house, _everybody
@@ -114,6 +115,17 @@ def test_the_card_uses_only_public_elements_of_home_assistant() -> None:
     assert set(re.findall(r"<((?:ha|hui|mwc|paper)-[\w-]+)", CARD)) == {"ha-card", "ha-icon"}
     # Colours come from the theme.
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b(?![^\n]*\*/)", re.sub(r"&#39;", "", CARD))
+
+
+def test_the_second_card_is_there_and_the_first_one_has_its_name() -> None:
+    assert re.findall(r'customElements\.define\("([\w-]+)"', CARD) == ["off-duty-card", "off-duty-must-stay-on-card"]
+    assert re.findall(r'^    type: "([\w-]+)",$', CARD, re.M) == ["off-duty-card", "off-duty-must-stay-on-card"]
+
+
+def test_the_card_draws_its_days_by_the_rule_of_the_panel() -> None:
+    """What the card reads, the sensor gives (tests/test_uptime.py), and a red day in both is the same day."""
+    assert 'const kind = !known ? "n" : outages || down >= 60 ? "b" : "";' in PANEL
+    assert OUTAGE_SECONDS == 60
 
 
 # ---------------------------------------------------------------------- what the card reads from the sensors

@@ -1,10 +1,13 @@
-# Dashboard card
+# Dashboard cards
 
-A card for any dashboard: the devices that are off duty, a button to wake each one, and the holiday switch.
+Two cards for any dashboard:
+
+- **Off Duty**: the devices that are off duty, a button to wake each one, and the holiday switch. Most of this page is about this one.
+- **[Off Duty (must stay on)](#must-stay-on)**: the devices that must stay on, with their uptime, battery and outages.
 
 ![The Off Duty card: two devices off on purpose, each with a Wake button, a freezer that must stay on and is off, a fan that is waking up, and the holiday switch](images/card.png)
 
-The card comes with Off Duty. There is nothing to install and no resource to add: Home Assistant loads it on every page while Off Duty is set up.
+The cards come with Off Duty. There is nothing to install and no resource to add: Home Assistant loads them on every page while Off Duty is set up.
 
 ## Add it
 
@@ -67,6 +70,49 @@ show_holiday: false
 ```
 
 In the form, a switch that was never set shows as off, although the card shows that part. A card you add from the card picker has them all set, so this is only seen on a card written in YAML.
+
+## The card for devices that must stay on { #must-stay-on }
+
+The Off Duty card says nothing about a [must-stay-on](must-stay-on.md) device while all is well. This one does: a row for each of them, also when nothing is wrong. Search for **Off Duty (must stay on)** in the card picker, or in YAML:
+
+```yaml
+type: custom:off-duty-must-stay-on-card
+```
+
+Each row has:
+
+- **How it is.** *Off since 00:05*, *Unavailable since 00:05*, a value that is wrong or stuck, or *Being worked on*. When all is well: *No outage*, or the day of the last outage of the last 30 days.
+- **Its battery**, for a device that has a battery sensor. The lowest one, when it has several. The rule does not have to watch the battery for this.
+- **A bar for each of the last 30 days.** Green is a day without an outage, red a day with one, grey a day there are no numbers for. Hold the pointer over a bar for the date and how long the device was down.
+- **Its [uptime](must-stay-on.md#uptime)**, with the days it is over: 30, or fewer while Off Duty has not counted that long.
+
+Devices with a problem are at the top, in red, then the ones with a low battery or that [went quiet](must-stay-on.md#gone-quiet). Press a device to open what Home Assistant knows about its sensor.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `title` | `Must stay on` | The heading. `""` leaves only the count of devices that need attention |
+| `devices` | all | Show only these devices. A list of their `binary_sensor.off_duty_…_missing` entities, or of device ids |
+| `areas` | all | Show only devices in these rooms. A list of area ids |
+| `show_uptime` | `true` | The percentage and the days it is over |
+| `show_outages` | `true` | *No outage* or the last one, and the bars |
+| `show_battery` | `true` | The battery |
+
+```yaml
+type: custom:off-duty-must-stay-on-card
+title: Cellar
+devices:
+  - binary_sensor.off_duty_freezer_missing
+  - binary_sensor.off_duty_garage_plug_missing
+show_battery: false
+```
+
+In the form, a switch that was never set shows as off here too, although the card shows that part.
+
+The percentage and the bars are the ones of the panel. They count from the first second a device is gone, and an alert begins some minutes later. So for those minutes today can be red already while the row does not say yet that the device is gone. The [Timeline](the-panel.md#timeline) shows alerts, so an outage that was over before its alert is a red bar here and is not on the Timeline.
+
+The figures come from the [uptime sensor](entities.md#uptime-sensor) of the device. Hide or disable that sensor and its row has no percentage, no outages and no bars.
+
+This card changes nothing, so everybody who can open the dashboard can have it.
 
 ## Who can use it { #who-can-use-it }
 

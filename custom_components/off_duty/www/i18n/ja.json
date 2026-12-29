@@ -1947,5 +1947,10 @@
   "Put on {entity}: {count}": "{entity} に追加: {count}",
   "Put on {entity}: {count}, still on it: {total}": "{entity} に追加: {count}、まだ残っているもの: {total}",
   "Could not put everything on {entity}": "{entity} にすべてを追加できませんでした",
-  "Not in it: the automations, scripts and to-do list of the rule.": "含まれないもの: ルールのオートメーション、スクリプト、To-do リスト。"
+  "Not in it: the automations, scripts and to-do list of the rule.": "含まれないもの: ルールのオートメーション、スクリプト、To-do リスト。",
+  "Devices that must stay on, with their uptime, battery and outages.": "常時オンのデバイスと、その稼働時間、バッテリー、停止の記録。",
+  "Outages, with a bar for each day": "停止の記録（1 日ごとのバー付き）",
+  "Battery level": "バッテリー残量",
+  "Last outage {date}": "最後の停止 {date}",
+  "No device here must stay on": "ここには常時オンのデバイスがありません"
 }

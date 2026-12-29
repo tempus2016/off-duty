@@ -2048,5 +2048,10 @@
   "Put on {entity}: {count}": "Puesto en {entity}: {count}",
   "Put on {entity}: {count}, still on it: {total}": "Puesto en {entity}: {count}, aún en la lista: {total}",
   "Could not put everything on {entity}": "No se pudo poner todo en {entity}",
-  "Not in it: the automations, scripts and to-do list of the rule.": "No incluye: las automatizaciones, los scripts y la lista de tareas de la regla."
+  "Not in it: the automations, scripts and to-do list of the rule.": "No incluye: las automatizaciones, los scripts y la lista de tareas de la regla.",
+  "Devices that must stay on, with their uptime, battery and outages.": "Dispositivos que deben seguir encendidos, con su disponibilidad, batería y cortes.",
+  "Outages, with a bar for each day": "Cortes, con una barra por día",
+  "Battery level": "Nivel de batería",
+  "Last outage {date}": "Último corte {date}",
+  "No device here must stay on": "Ningún dispositivo de aquí debe seguir encendido"
 }

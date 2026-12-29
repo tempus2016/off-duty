@@ -2262,5 +2262,10 @@
   "Put on {entity}: {count}": "Додано до {entity}: {count}",
   "Put on {entity}: {count}, still on it: {total}": "Додано до {entity}: {count}, ще у списку: {total}",
   "Could not put everything on {entity}": "Не вдалося додати все до {entity}",
-  "Not in it: the automations, scripts and to-do list of the rule.": "Не входить: автоматизації, скрипти та список справ правила."
+  "Not in it: the automations, scripts and to-do list of the rule.": "Не входить: автоматизації, скрипти та список справ правила.",
+  "Devices that must stay on, with their uptime, battery and outages.": "Пристрої, які мають бути ввімкнені: їхній час роботи, батарея та збої.",
+  "Outages, with a bar for each day": "Збої, зі смужкою на кожен день",
+  "Battery level": "Рівень заряду батареї",
+  "Last outage {date}": "Останній збій {date}",
+  "No device here must stay on": "Тут немає пристроїв, які мають бути ввімкнені"
 }

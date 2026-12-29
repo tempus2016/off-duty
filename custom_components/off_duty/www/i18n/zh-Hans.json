@@ -1947,5 +1947,10 @@
   "Put on {entity}: {count}": "已添加到 {entity}：{count}",
   "Put on {entity}: {count}, still on it: {total}": "已添加到 {entity}：{count}，仍在列表中：{total}",
   "Could not put everything on {entity}": "无法全部添加到 {entity}",
-  "Not in it: the automations, scripts and to-do list of the rule.": "不包含：规则的自动化、脚本和待办事项列表。"
+  "Not in it: the automations, scripts and to-do list of the rule.": "不包含：规则的自动化、脚本和待办事项列表。",
+  "Devices that must stay on, with their uptime, battery and outages.": "必须保持开启的设备，及其在线率、电量和中断记录。",
+  "Outages, with a bar for each day": "中断记录，每天一条",
+  "Battery level": "电池电量",
+  "Last outage {date}": "上次中断 {date}",
+  "No device here must stay on": "这里没有必须保持开启的设备"
 }

@@ -311,7 +311,7 @@ For each must-stay-on device Off Duty keeps how much of the time it was there. O
 - the figure, such as **99.98%**, with the days it is over. That is *30 days*, or fewer while Off Duty has not counted that long.
 - a bar for each of the last 30 days. Green is a day without an outage, red a day with one, grey a day there are no numbers for. Hold the pointer over a bar for the date and how long the device was down.
 
-The same figure is the sensor [`sensor.off_duty_<device>_uptime`](entities.md#uptime-sensor), with the figure for the last 7 days and the number of outages as attributes.
+The same figure is the sensor [`sensor.off_duty_<device>_uptime`](entities.md#uptime-sensor), with the figure for the last 7 days and the number of outages as attributes. For a dashboard there is [a card](dashboard-card.md#must-stay-on) with the figure, the bars and the battery.
 
 What counts as **down** is what raises the alert, but from the first second and not after the 5 minutes:
 

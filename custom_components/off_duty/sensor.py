@@ -12,6 +12,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import OffDutyConfigEntry
 from .entity import OffDutyEntity
 from .manager import DeviceState, OffDutyManager
+from .uptime import day_by_day
 
 
 async def async_setup_entry(
@@ -66,6 +67,8 @@ class UptimeSensor(OffDutyEntity, SensorEntity):
     _attr_native_unit_of_measurement = PERCENTAGE
     _attr_suggested_display_precision = 2
     _attr_icon = "mdi:chart-timeline-variant"
+    # For the dashboard card. In the history the state itself says it already.
+    _unrecorded_attributes = frozenset({"today", "days", "outage_days"})
 
     def __init__(self, manager: OffDutyManager, state: DeviceState) -> None:
         super().__init__(manager)
@@ -82,4 +85,8 @@ class UptimeSensor(OffDutyEntity, SensorEntity):
         """The figures change once a minute at most, so this does not write a state on every look."""
         figures = self._state.uptime.figures
         names = ("days_7", "outages_30", "outages_7", "downtime_30", "maintenance_30", "since")
-        return {"device_id": self._state.device_id, **{name: figures.get(name) for name in names}}
+        return {
+            "device_id": self._state.device_id,
+            **{name: figures.get(name) for name in names},
+            **day_by_day(figures),
+        }

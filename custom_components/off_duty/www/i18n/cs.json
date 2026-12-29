@@ -2259,5 +2259,10 @@
   "Put on {entity}: {count}": "Přidáno na {entity}: {count}",
   "Put on {entity}: {count}, still on it: {total}": "Přidáno na {entity}: {count}, stále na seznamu: {total}",
   "Could not put everything on {entity}": "Nepodařilo se dát všechno na {entity}",
-  "Not in it: the automations, scripts and to-do list of the rule.": "Nejsou v ní: automatizace, skripty a seznam úkolů pravidla."
+  "Not in it: the automations, scripts and to-do list of the rule.": "Nejsou v ní: automatizace, skripty a seznam úkolů pravidla.",
+  "Devices that must stay on, with their uptime, battery and outages.": "Zařízení, která musí zůstat zapnutá, s jejich dobou běhu, baterií a výpadky.",
+  "Outages, with a bar for each day": "Výpadky, s pruhem pro každý den",
+  "Battery level": "Stav baterie",
+  "Last outage {date}": "Poslední výpadek {date}",
+  "No device here must stay on": "Žádné zařízení tu nemusí zůstat zapnuté"
 }

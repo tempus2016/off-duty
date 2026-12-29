@@ -2046,5 +2046,10 @@
   "Put on {entity}: {count}": "Felvéve ide: {entity}: {count}",
   "Put on {entity}: {count}, still on it: {total}": "Felvéve ide: {entity}: {count}, még rajta van: {total}",
   "Could not put everything on {entity}": "Nem sikerült mindent felvenni ide: {entity}",
-  "Not in it: the automations, scripts and to-do list of the rule.": "Nincsenek benne: a szabály automatizmusai, szkriptjei és teendőlistája."
+  "Not in it: the automations, scripts and to-do list of the rule.": "Nincsenek benne: a szabály automatizmusai, szkriptjei és teendőlistája.",
+  "Devices that must stay on, with their uptime, battery and outages.": "Eszközök, amelyeknek bekapcsolva kell maradniuk, az üzemidejükkel, akkumulátorukkal és kieséseikkel.",
+  "Outages, with a bar for each day": "Kiesések, minden naphoz egy sávval",
+  "Battery level": "Akkumulátor töltöttsége",
+  "Last outage {date}": "Utolsó kiesés: {date}",
+  "No device here must stay on": "Itt egyik eszköznek sem kell bekapcsolva maradnia"
 }

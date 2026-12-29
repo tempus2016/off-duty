@@ -1,9 +1,10 @@
 /*
- * Off Duty dashboard card: the devices that are off duty, a button to wake each one, and the holiday switch.
+ * Off Duty dashboard cards. off-duty-card: the devices that are off duty, a button to wake each one, and the holiday
+ * switch. off-duty-must-stay-on-card: the devices that must stay on, with their uptime, battery and outages.
  * Plain web component, no build step. Home Assistant loads it on every page while Off Duty is set up.
  *
- * It reads entity states only and calls ordinary actions (button.press, switch.turn_on, switch.turn_off), so
- * it works for everybody who can see the dashboard, not only for administrators. The panel's commands are
+ * They read entity states only and call ordinary actions (button.press, switch.turn_on, switch.turn_off), so
+ * they work for everybody who can see the dashboard, not only for administrators. The panel's commands are
  * never used here.
  */
 
@@ -55,15 +56,24 @@ const translationFor = (code) => {
   return LANGUAGES.find((other) => other === wanted) || LANGUAGES.find((other) => base(other) === base(wanted));
 };
 
-/** What the card picker says about this card. In English until a card has been shown. */
-const PICKED = {
-  type: "off-duty-card",
-  name: "Off Duty",
-  description: N("The devices that are off duty, a button to wake each one, and the holiday switch."),
-  preview: true,
-  documentationURL: "https://tempus2016.github.io/off-duty/dashboard-card/",
-};
-const DESCRIPTION = PICKED.description;
+/** What the card picker says about these cards. In English until a card has been shown. */
+const PICKED = [
+  {
+    type: "off-duty-card",
+    name: "Off Duty",
+    description: N("The devices that are off duty, a button to wake each one, and the holiday switch."),
+    preview: true,
+    documentationURL: "https://tempus2016.github.io/off-duty/dashboard-card/",
+  },
+  {
+    type: "off-duty-must-stay-on-card",
+    name: "Off Duty (must stay on)",
+    description: N("Devices that must stay on, with their uptime, battery and outages."),
+    preview: true,
+    documentationURL: "https://tempus2016.github.io/off-duty/dashboard-card/#must-stay-on",
+  },
+];
+const DESCRIPTIONS = PICKED.map((card) => card.description);
 
 /** Fetch the texts of a language, once for all cards, and draw them again when they are there. */
 const useLanguage = async (code) => {
@@ -87,7 +97,8 @@ const useLanguage = async (code) => {
   formatNumber = (value) => numbers.format(value);
   language = code;
   loading = "";
-  PICKED.description = t(DESCRIPTION);
+  PICKED.forEach((card, index) => (card.description = t(DESCRIPTIONS[index])));
+  PICKED[1].name = t("{name} (must stay on)", { name: "Off Duty" });
   for (const card of cards) card._draw(true);
 };
 
@@ -181,8 +192,13 @@ const LABELS = {
   show_holiday: N("Holiday switch"),
   empty: N("Text when nothing is off duty"),
   hide_empty: N("Hide the card when it has nothing to show"),
+  show_uptime: N("Uptime"),
+  show_outages: N("Outages, with a bar for each day"),
+  show_battery: N("Battery level"),
 };
 const SWITCHES = ["show_off_duty", "show_problems", "show_waking", "show_wake", "show_holiday"];
+// The same of the card for devices that must stay on.
+const FIGURES = ["show_uptime", "show_outages", "show_battery"];
 const GONE = new Set(["unavailable", "unknown"]);
 // Off Duty reloads after every change of a rule, and its entities are unavailable for a moment then.
 const RELOAD_MS = 5000;
@@ -195,14 +211,24 @@ h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 
 h2 ha-icon { flex: none; color: var(--secondary-text-color); }
 h2 .name { min-width: 0; }
 .count { color: var(--secondary-text-color); font-size: 14px; font-weight: 400; }
-.count.bad, .bad small { color: var(--error-color); }
+.count.bad, .bad .open > span:nth-child(2) small { color: var(--error-color); }
 .row, .set { display: flex; align-items: center; border-top: 1px solid var(--divider-color); }
 .open { display: flex; flex: 1; gap: 12px; align-items: center; min-width: 0; min-height: 44px; padding-block: 12px; padding-inline: 16px 4px; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
-.open > span:last-child { min-width: 0; }
+.open > span:nth-child(2) { min-width: 0; }
 .ico { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, var(--primary-text-color) 8%, transparent); color: var(--secondary-text-color); --mdc-icon-size: 20px; }
 .bad .ico { background: var(--error-color); color: var(--text-primary-color); }
 b { display: block; font-weight: 400; overflow-wrap: anywhere; }
 small { display: block; color: var(--secondary-text-color); font-size: 12px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.care .ico { background: var(--warning-color); color: var(--text-primary-color); }
+.care .figures small { color: var(--primary-text-color); }
+.figures { flex: 1; }
+.figures + .pct { flex: none; margin-inline-start: auto; padding-inline-end: 12px; text-align: end; font-variant-numeric: tabular-nums; }
+.pct b, .pct small { overflow-wrap: normal; white-space: nowrap; }
+/* The bars of the panel, one for each day. */
+.days { display: flex; gap: 2px; max-width: 208px; margin-top: 4px; }
+.days i { flex: 1 1 5px; min-width: 0; height: 14px; border-radius: 1px; background: var(--success-color); }
+.days i.b { background: var(--error-color); }
+.days i.n { background: var(--divider-color); }
 .btn { flex: none; max-width: 45%; min-height: 44px; margin-inline-end: 4px; padding: 0 12px; border: 0; border-radius: 22px; background: none; color: var(--primary-color); font: inherit; font-weight: 500; cursor: pointer; overflow-wrap: anywhere; }
 .btn[disabled] { color: var(--disabled-text-color); cursor: default; }
 .set { gap: 12px; padding-block: 12px; padding-inline: 16px; }
@@ -314,15 +340,25 @@ class OffDutyCard extends HTMLElement {
       this._mineFrom = hass.entities;
       this._ids = [];
       this._domains = new Map();
+      this._sensors = new Map();
       for (const entry of Object.values(hass.entities || {})) {
         // One that is hidden is not for dashboards. One that is disabled has no state.
         if (entry.platform === "off_duty" && !entry.hidden) this._ids.push(entry.entity_id);
         if (!entry.device_id) continue;
         if (!this._domains.has(entry.device_id)) this._domains.set(entry.device_id, new Set());
-        this._domains.get(entry.device_id).add(entry.entity_id.split(".")[0]);
+        const [domain] = entry.entity_id.split(".");
+        this._domains.get(entry.device_id).add(domain);
+        if (entry.platform === "off_duty" || !["sensor", "binary_sensor"].includes(domain)) continue;
+        if (!this._sensors.has(entry.device_id)) this._sensors.set(entry.device_id, []);
+        this._sensors.get(entry.device_id).push(entry.entity_id);
       }
     }
     return this._ids;
+  }
+
+  /** The entities the card is drawn from: it is drawn again when one of them changes. */
+  _shownFrom(ids) {
+    return ids;
   }
 
   /** The devices to show, the holiday switch and the wake buttons, from the states of now. */
@@ -477,7 +513,7 @@ class OffDutyCard extends HTMLElement {
   _draw(always = false) {
     if (!this._hass || language === undefined) return;
     const ids = this._mine();
-    const seen = ids.map((id) => this._hass.states[id]);
+    const seen = this._shownFrom(ids).map((id) => this._hass.states[id]);
     if (!always && seen.length === this._seen.length && seen.every((state, index) => state === this._seen[index])) return;
     const found = this._read(ids);
     // Off Duty is reloading: what the card shows stays for a moment, so that it does not flicker.
@@ -495,21 +531,30 @@ class OffDutyCard extends HTMLElement {
     this._render(found);
   }
 
-  _render(found) {
-    const config = this._config;
-    const shown = (name) => config[name] !== false;
+  /** Give each device the name it is shown with. */
+  _nameAll(devices) {
     const sameName = new Map();
-    const lists = [shown("show_off_duty") ? found.off : [], shown("show_problems") ? found.problems : [], shown("show_waking") ? found.waking : []];
-    for (const device of lists.flat()) {
+    for (const device of devices) {
       device.name = this._deviceName(device);
       sameName.set(device.name, (sameName.get(device.name) || 0) + 1);
     }
-    for (const device of lists.flat()) {
+    for (const device of devices) {
       // Two devices with one name: the room tells them apart.
       const room = sameName.get(device.name) > 1 && this._room(device);
       device.shown = room ? `${device.name} (${room})` : device.name;
     }
-    for (const list of lists) list.sort((a, b) => a.shown.localeCompare(b.shown, language, { numeric: true }));
+  }
+
+  _sort(list) {
+    return list.sort((a, b) => a.shown.localeCompare(b.shown, language, { numeric: true }));
+  }
+
+  _render(found) {
+    const config = this._config;
+    const shown = (name) => config[name] !== false;
+    const lists = [shown("show_off_duty") ? found.off : [], shown("show_problems") ? found.problems : [], shown("show_waking") ? found.waking : []];
+    this._nameAll(lists.flat());
+    for (const list of lists) this._sort(list);
     const [off, problems, waking] = lists;
     const rows = [...off.map((d) => this._offRow(d, found.wake)), ...problems.map((d) => this._problemRow(d)), ...waking.map((d) => this._wakingRow(d))];
     const holiday = shown("show_holiday") && found.holiday && !GONE.has(found.holiday.state) ? this._holidayRow(found.holiday) : "";
@@ -524,15 +569,27 @@ class OffDutyCard extends HTMLElement {
     }
     const counts = [
       off.length ? `<span class="count">${esc(tn(off.length, "{n} off on purpose", "{n} off on purpose"))}</span>` : "",
-      problems.length ? `<span class="count bad">${esc(tn(problems.length, "{n} needs attention", "{n} need attention"))}</span>` : "",
+      this._attention(problems.length),
     ].join("");
-    const title = config.title ?? "Off Duty";
-    const head = title || counts ? `<h2><ha-icon aria-hidden="true" icon="mdi:moon-waning-crescent"></ha-icon><span class="name">${esc(title)}</span>${counts}</h2>` : "";
+    const head = this._head("mdi:moon-waning-crescent", config.title ?? "Off Duty", counts);
     const nothing = !found.any || (found.gone && !rows.length) ? t("Off Duty is not loaded") : config.empty || t("Nothing is off duty");
     const error = this._error ? `<p class="error" role="alert">${esc(this._error)}</p>` : "";
 
+    this._paint(`${head}${rows.join("") || `<p class="none">${esc(nothing)}</p>`}${holiday}${error}`);
+  }
+
+  _attention(n) {
+    return n ? `<span class="count bad">${esc(tn(n, "{n} needs attention", "{n} need attention"))}</span>` : "";
+  }
+
+  _head(icon, title, counts) {
+    return title || counts ? `<h2><ha-icon aria-hidden="true" icon="${icon}"></ha-icon><span class="name">${esc(title)}</span>${counts}</h2>` : "";
+  }
+
+  /** Put it on the page, and the focus back where it was. */
+  _paint(html) {
     const focused = this.shadowRoot.activeElement?.dataset.key;
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card>${head}${rows.join("") || `<p class="none">${esc(nothing)}</p>`}${holiday}${error}</ha-card>`;
+    this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card>${html}</ha-card>`;
     if (focused) [...this.shadowRoot.querySelectorAll("[data-key]")].find((el) => el.dataset.key === focused)?.focus();
   }
 
@@ -553,22 +610,20 @@ class OffDutyCard extends HTMLElement {
 
   /** A device that must stay on and is gone or off, or one that did not come back when its rule ended. */
   _problemRow(device) {
-    const about = device.about;
-    if (about.rule !== "must_stay_on") return this._row(device, t("Did not come back"), "", "bad");
-    if (!device.on) {
+    if (device.about.rule !== "must_stay_on") return this._row(device, t("Did not come back"), "", "bad");
+    return this._row(device, [t("Must stay on"), ...this._trouble(device)].join(" · "), "", "bad");
+  }
+
+  /** What is wrong with a device that must stay on: nothing, or one or two texts. */
+  _trouble({ about, on }) {
+    if (!on) {
+      if (!about.value_wrong && !about.stuck) return [];
       const from = about.value_wrong ? about.value_since : about.stuck_since;
-      const since = from && t("since {when}", { when: this._when(from) });
-      return this._row(device, [t("Must stay on"), about.value_wrong ? t("Value wrong") : t("Value stuck"), since].filter(Boolean).join(" · "), "", "bad");
+      return [about.value_wrong ? t("Value wrong") : t("Value stuck"), from && t("since {when}", { when: this._when(from) })].filter(Boolean);
     }
-    const what =
-      about.switched_off && about.off_since
-        ? t("Off since {when}", { when: this._when(about.off_since) })
-        : about.unavailable_since
-          ? t("Unavailable since {when}", { when: this._when(about.unavailable_since) })
-          : about.switched_off
-            ? t("It was switched off")
-            : t("Unavailable");
-    return this._row(device, [t("Must stay on"), what].join(" · "), "", "bad");
+    if (about.switched_off && about.off_since) return [t("Off since {when}", { when: this._when(about.off_since) })];
+    if (about.unavailable_since) return [t("Unavailable since {when}", { when: this._when(about.unavailable_since) })];
+    return [about.switched_off ? t("It was switched off") : t("Unavailable")];
   }
 
   _wakingRow(device) {
@@ -631,9 +686,165 @@ class OffDutyCard extends HTMLElement {
   }
 }
 
+/**
+ * The devices that must stay on: the uptime of the last 30 days, the outages and the battery of each one.
+ *
+ * The figures and the bars are the ones of the panel, from the uptime sensor. The battery is read from the device's own
+ * entities, as Off Duty does it (health.py), so it is there for a rule that does not watch it too.
+ */
+class MustStayOnCard extends OffDutyCard {
+  static getStubConfig() {
+    return Object.fromEntries(FIGURES.map((name) => [name, true]));
+  }
+
+  static getConfigForm() {
+    return {
+      schema: [
+        { name: "title", selector: { text: {} } },
+        // The sensor that says a device is missing is the only one of Off Duty with this class.
+        { name: "devices", selector: { entity: { multiple: true, filter: { integration: "off_duty", domain: "binary_sensor", device_class: "problem" } } } },
+        { name: "areas", selector: { area: { multiple: true } } },
+        ...FIGURES.map((name) => ({ name, selector: { boolean: {} } })),
+      ],
+      computeLabel: (schema) => t(LABELS[schema.name] ?? schema.name),
+    };
+  }
+
+  /** Text, bars and a figure beside each other: half a section is too narrow for that on a phone. */
+  getGridOptions() {
+    return { columns: 12, min_columns: 9, min_rows: 1 };
+  }
+
+  _shownFrom(ids) {
+    const batteries = [];
+    if (this._config.show_battery !== false) {
+      const devices = new Set(ids.map((id) => this._hass.states[id]?.attributes).filter((about) => about?.rule === "must_stay_on").map((about) => about.device_id));
+      for (const device of devices) batteries.push(...this._batteries(device));
+    }
+    return [...ids, ...batteries];
+  }
+
+  _batteries(deviceId) {
+    return (this._sensors.get(deviceId) || []).filter((id) => this._hass.states[id]?.attributes.device_class === "battery");
+  }
+
+  _read(ids) {
+    const found = { must: [], uptime: new Map(), any: false, gone: false };
+    const sensors = [];
+    for (const id of ids) {
+      const state = this._hass.states[id];
+      if (!state) continue;
+      found.any = true;
+      const about = state.attributes || {};
+      if (id.startsWith("sensor.") && about.device_id && "outages_30" in about) found.uptime.set(about.device_id, state);
+      else if (id.startsWith("binary_sensor.")) sensors.push([id, state, about]);
+    }
+    for (const [id, state, about] of sensors) {
+      // Without attributes nobody knows whose sensor it is: Off Duty is reloading, or it is not running.
+      if (GONE.has(state.state)) found.gone = true;
+      else if (about.rule === "must_stay_on" && about.device_id && (this._wanted(id, about.device_id) || this._wanted(found.uptime.get(about.device_id)?.entity_id, about.device_id))) {
+        found.must.push({ id: about.device_id, entity: id, about, on: state.state === "on" });
+      }
+    }
+    return found;
+  }
+
+  _render(found) {
+    this._nameAll(found.must);
+    const lists = [[], [], []];
+    for (const device of found.must) {
+      const { about } = device;
+      device.trouble = about.maintenance ? [] : this._trouble(device);
+      const care = !about.maintenance && (about.battery_low || about.quiet);
+      lists[device.trouble.length ? 0 : care ? 1 : 2].push(device);
+    }
+    const kinds = ["bad", "care", ""];
+    const rows = lists.flatMap((list, index) => this._sort(list).map((device) => this._mustRow(device, found.uptime.get(device.id), kinds[index])));
+    // A row with bars is higher than the 50 px of one step.
+    this._rows = Math.ceil(rows.length * (this._config.show_outages === false ? 1.2 : 1.6)) || 1;
+    const head = this._head("mdi:shield-check", this._config.title ?? t("Must stay on"), this._attention(lists[0].length + lists[1].length));
+    const nothing = !found.any || found.gone ? t("Off Duty is not loaded") : t("No device here must stay on");
+    this._paint(head + (rows.join("") || `<p class="none">${esc(nothing)}</p>`));
+  }
+
+  _mustRow(device, sensor, kind) {
+    const { about } = device;
+    const shown = (name) => this._config[name] !== false;
+    // Without a percentage yet the sensor is unknown and has its attributes. Unavailable, or hidden: no figures.
+    const up = sensor?.attributes.days?.length ? sensor.attributes : null;
+    const known = up?.days.some((day) => typeof day === "number");
+    const last = up?.outage_days.at(-1);
+    const work = about.maintenance && [t("Being worked on"), about.maintenance_until && lower(t("Until {time}", { time: this._when(about.maintenance_until) }))];
+    const text = [
+      ...(work || device.trouble),
+      !work && !device.trouble.length && about.quiet && t("Gone quiet"),
+      // While it is gone, the outage that goes on is the last one.
+      !device.on && !work && shown("show_outages") && known && (last ? t("Last outage {date}", { date: this._shortDay(last) }) : t("No outage")),
+      shown("show_battery") && this._batteryText(device),
+    ].filter(Boolean).join(" · ").replace(/^./u, (first) => first.toLocaleUpperCase(plurals.resolvedOptions().locale));
+    const bars = shown("show_outages") && up ? this._bars(up) : "";
+    const figure = shown("show_uptime") && up ? this._figure(sensor, up) : "";
+    return `<div class="row ${kind}"><button class="open" type="button" data-key="open ${esc(device.entity)}" data-info="${esc(device.entity)}"><span class="ico"><ha-icon aria-hidden="true" icon="${esc(this._icon(device.id))}"></ha-icon></span><span class="figures"><b>${esc(device.shown)}</b>${text ? `<small>${esc(text)}</small>` : ""}${bars}</span>${figure}</button></div>`;
+  }
+
+  /** "Battery 71%": the lowest when there are several, and the last one read while the device is gone. */
+  _batteryText({ id, about }) {
+    let level = null;
+    let low = false;
+    for (const entity of this._batteries(id)) {
+      const { state, attributes } = this._hass.states[entity];
+      if (GONE.has(state)) continue;
+      if (entity.startsWith("binary_sensor.")) low ||= state === "on";
+      else if (attributes.unit_of_measurement === "%" && state.trim() && Number.isFinite(Number(state))) level = Math.min(level ?? Infinity, Number(state));
+    }
+    level ??= typeof about.battery === "number" ? about.battery : null;
+    if (level !== null) return t("Battery {n}%", { n: Math.round(level) });
+    return low || about.battery_low ? t("Battery low") : "";
+  }
+
+  /** "99.98%" over "30 days", or fewer while Off Duty has not counted that long. As in the panel. */
+  _figure(sensor, up) {
+    const percent = Number(sensor.state);
+    const said = GONE.has(sensor.state) || !Number.isFinite(percent) ? "–" : new Intl.NumberFormat(language, { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(percent / 100);
+    const counted = up.since && up.today ? Math.min(up.days.length, Math.round((Date.parse(up.today) - Date.parse(up.since)) / 864e5) + 1) : 0;
+    return `<span class="pct" title="${esc(t("Uptime"))}"><b>${esc(said)}</b><small>${esc(counted ? tn(counted, "{n} day", "{n} days") : t("No data yet"))}</small></span>`;
+  }
+
+  /** A bar for each day: red for one with an outage, grey for one nothing is known about. */
+  _bars({ days, today, outage_days: outages }) {
+    const end = Date.parse(today);
+    const bad = [];
+    const bars = days.map((down, index) => {
+      const day = new Date(end - (days.length - 1 - index) * 864e5).toISOString().slice(0, 10);
+      const known = typeof down === "number";
+      const what = !known ? (down ? t("Being worked on") : t("No data")) : down ? t("Down for {time}", { time: this._downFor(down) }) : t("No outage");
+      const title = t("{date}: {what}", { date: this._shortDay(day), what });
+      const red = known && outages.includes(day);
+      if (red) bad.push(title);
+      return `<i class="${known ? (red ? "b" : "") : "n"}" title="${esc(title)}"></i>`;
+    });
+    return `<span class="days" role="img" aria-label="${esc(bad.join(", ") || (days.some((down) => typeof down === "number") ? t("No outage") : t("No data")))}">${bars.join("")}</span>`;
+  }
+
+  /** "26 Dec", for a date without a time. */
+  _shortDay(iso) {
+    return this._monthDay(iso.slice(5));
+  }
+
+  /** "35 s", "12 min" or "2 h 5 min". As in the panel. */
+  _downFor(seconds) {
+    if (seconds < 60) return `${formatNumber(seconds)} ${t("s")}`;
+    const minutes = Math.round(seconds / 60);
+    const rest = minutes % 60;
+    if (minutes < 120) return `${formatNumber(minutes)} ${t("min")}`;
+    return `${formatNumber((minutes - rest) / 60)} ${t("h")}${rest ? ` ${formatNumber(rest)} ${t("min")}` : ""}`;
+  }
+}
+
 // Home Assistant loads this file once. Somebody who also added it as a dashboard resource loads it twice.
 if (!customElements.get("off-duty-card")) {
   customElements.define("off-duty-card", OffDutyCard);
+  customElements.define("off-duty-must-stay-on-card", MustStayOnCard);
   window.customCards = window.customCards || [];
-  window.customCards.push(PICKED);
+  window.customCards.push(...PICKED);
 }
