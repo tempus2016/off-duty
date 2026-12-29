@@ -63,10 +63,16 @@ class FakeFlow(ConfigFlow):
 
 @pytest.fixture(autouse=True)
 def drop_fake_handlers() -> Any:
-    """Remove the fake flow handlers install_fake registered."""
+    """Remove the fake flow handlers install_fake registered.
+
+    The real one comes back when there was one: a module that is imported already does not register it again.
+    """
+    real = dict(config_entries.HANDLERS)
     yield
     for domain in [d for d, flow in config_entries.HANDLERS.items() if flow is FakeFlow]:
         config_entries.HANDLERS.pop(domain)
+        if domain in real:
+            config_entries.HANDLERS[domain] = real[domain]
 
 
 class FakeSensor(SensorEntity):

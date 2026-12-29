@@ -721,6 +721,24 @@ async def test_a_rule_that_reads_the_app_or_wants_it_on(hass: HomeAssistant, hou
     assert house.judge(app()) == APP_NEEDED
 
 
+async def test_nothing_deprecated_is_asked_of_the_device_registry(
+    hass: HomeAssistant, house: House, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Home Assistant reports it once for each place in the code, so the log of a test may not show it."""
+    await house.start()
+    hassio = MockConfigEntry(domain="hassio")
+    hassio.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=hassio.entry_id, identifiers={("hassio", SLICER)}, name="Sim Slicer"
+    )
+    reported: list[str] = []
+    monkeypatch.setattr(dr, "report_usage", lambda what, **_: reported.append(what))
+    assert house.judge(app()) is None
+    await house.set({**house.od.options["devices"], device.id: {"rule": "must_stay_on"}})
+    assert house.judge(app()) == APP_NEEDED
+    assert not reported
+
+
 async def test_it_is_looked_at_again_just_before_the_stop(hass: HomeAssistant, house: House) -> None:
     await house.start()
     MockConfigEntry(domain="sim_other", data={"host": "abcd1234-sim-slicer"}).add_to_hass(hass)

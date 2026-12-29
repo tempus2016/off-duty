@@ -16,7 +16,15 @@ If an automation should not run at all while the device is off duty, for example
 
 ## Can I use it with Zigbee devices?
 
-Yes, but they are [marked only](how-it-works.md#marked-only). The integration also runs your other Zigbee devices, so Off Duty leaves it alone. *Must stay on* works fully for them.
+Yes, but they are [marked only](how-it-works.md#marked-only). The integration also runs your other Zigbee devices, so Off Duty leaves it alone. *Must stay on* works fully for them. Zigbee2MQTT may write in its log that it cannot reach them: see [Zigbee2MQTT](zigbee-esphome-frigate.md#zigbee2mqtt).
+
+## Does an ESPHome device that sleeps need a rule?
+
+No. It says goodbye before a deep sleep, and Home Assistant keeps its entities available. See [ESPHome devices that sleep](zigbee-esphome-frigate.md#esphome-deep-sleep), also for how to hear about an empty battery.
+
+## Can it stop the errors of Frigate about a camera that is off?
+
+Not by itself, but [one automation](zigbee-esphome-frigate.md#frigate) can: it turns the camera off in Frigate while it is off duty, and on again afterwards.
 
 ## Can I keep an integration loaded and still mark the device off duty?
 
