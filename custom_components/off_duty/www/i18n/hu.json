@@ -2224,5 +2224,11 @@
     "one": "{n} mód importálva",
     "other": "{n} mód importálva"
   },
-  "none of its devices can be in a mode here": "itt egyik eszköze sem lehet módban"
+  "none of its devices can be in a mode here": "itt egyik eszköze sem lehet módban",
+  "Woken by hand around {time}, {hits} of the last {n} times": {
+    "one": "Kézzel felébresztve {time} körül, az utolsó {n} alkalomból {hits}",
+    "other": "Kézzel felébresztve {time} körül, az utolsó {n} alkalomból {hits}"
+  },
+  "change its rule?": "módosítja a szabályát?",
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Az alábbi szabály módosítva van: ezzel az eszköz akkor üzemben lett volna. Semmi sem lesz mentve, amíg meg nem nyomja a Mentés gombot."
 }

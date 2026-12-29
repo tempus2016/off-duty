@@ -300,7 +300,7 @@ class Asking:
             async_dispatcher_send(self.hass, SIGNAL_UPDATE)
             return True
         manager.log_action(state, "wake_allowed", f"Answered by {name}")
-        await manager.async_wake([request.device_id], now + WHILE if action == ASK_WHILE else None)
+        await manager.async_wake([request.device_id], now + WHILE if action == ASK_WHILE else None, person=True)
         return True
 
     # ------------------------------------------------------------------ the end

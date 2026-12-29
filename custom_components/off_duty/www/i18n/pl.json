@@ -2460,5 +2460,13 @@
     "many": "Zaimportowano {n} trybów",
     "other": "Zaimportowano {n} trybów"
   },
-  "none of its devices can be in a mode here": "żadne z jego urządzeń nie może tu być w trybie"
+  "none of its devices can be in a mode here": "żadne z jego urządzeń nie może tu być w trybie",
+  "Woken by hand around {time}, {hits} of the last {n} times": {
+    "one": "Wybudzone ręcznie około {time}, {hits} z ostatnich {n} razy",
+    "few": "Wybudzone ręcznie około {time}, {hits} z ostatnich {n} razy",
+    "many": "Wybudzone ręcznie około {time}, {hits} z ostatnich {n} razy",
+    "other": "Wybudzone ręcznie około {time}, {hits} z ostatnich {n} razy"
+  },
+  "change its rule?": "zmienić jego regułę?",
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Reguła poniżej jest zmieniona: z nią urządzenie byłoby wtedy w użyciu. Nic nie zostanie zapisane, dopóki nie naciśniesz Zapisz."
 }

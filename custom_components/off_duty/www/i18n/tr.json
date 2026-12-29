@@ -2160,5 +2160,10 @@
   "{n} modes imported": {
     "other": "{n} mod içe aktarıldı"
   },
-  "none of its devices can be in a mode here": "cihazlarından hiçbiri burada modda olamaz"
+  "none of its devices can be in a mode here": "cihazlarından hiçbiri burada modda olamaz",
+  "Woken by hand around {time}, {hits} of the last {n} times": {
+    "other": "{time} civarında elle uyandırıldı, son {n} seferin {hits} tanesinde"
+  },
+  "change its rule?": "kuralı değiştirilsin mi?",
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Aşağıdaki kural değiştirildi: bununla cihaz o zaman görevde olurdu. Kaydet’e basana kadar hiçbir şey kaydedilmez."
 }

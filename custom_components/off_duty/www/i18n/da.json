@@ -2226,5 +2226,11 @@
     "one": "{n} tilstand importeret",
     "other": "{n} tilstande importeret"
   },
-  "none of its devices can be in a mode here": "ingen af dens enheder kan være i en tilstand her"
+  "none of its devices can be in a mode here": "ingen af dens enheder kan være i en tilstand her",
+  "Woken by hand around {time}, {hits} of the last {n} times": {
+    "one": "Vækket manuelt omkring {time}, {hits} af de sidste {n} gange",
+    "other": "Vækket manuelt omkring {time}, {hits} af de sidste {n} gange"
+  },
+  "change its rule?": "skal reglen ændres?",
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Reglen nedenfor er ændret: med den ville enheden have været i drift dengang. Intet gemmes, før du trykker på Gem."
 }

@@ -256,6 +256,36 @@ Off Duty never removes a rule by itself. What counts and what does not:
 
 This needs no history either. Off Duty keeps these times since version 1.0.0. For rules you already had, it reads the last use from its own log where that still has it, and otherwise counts from the day of the update: nothing is pointed out before 60 days after it. Such a rule reads *Its rule has not been used in the last 74 days*.
 
+## A rule you correct by hand
+
+The TV is off duty every evening from 19:00, and every Friday somebody wakes it at 20:00. Then the rule is wrong on Fridays. When a device was woken by hand on **at least 3 of the last 4 same weekdays, within an hour of each other**, and its rule had it off duty then, the Overview says so:
+
+*Living room TV · Fri: woken by hand around 20:00, 4 of the last 4 times · change its rule?*
+
+**Review** opens the editor with a changed rule filled in. At the top it says what that is based on, since when it was counted, and what the rule is now. Nothing is saved until you press **Save**, and you can change the times first. **Ignore**, there as well, stops the suggestion for this rule.
+
+**What is offered** is the smallest change that would have had the device on duty each of those times:
+
+| Your rule | Woken | What the editor has filled in |
+|---|---|---|
+| Between 19:00 and 07:00 | Friday around 19:30, within an hour of the start | The same hours without Friday |
+| Between 19:00 and 07:00 | Every day around 06:00 | Ending earlier |
+| Between 17:00 and 07:00 | Friday around 20:00 | The same rule [except when](rules.md#exceptions) it is Friday, from a little before 20:00 to 07:00 |
+
+An exception starts early enough for the boot delay. When every one of those wakes was [for a while](rules.md#wake-for-a-while), it ends when they ended.
+
+**What counts as a wake by hand** is a person who woke the device while its own rule had it off duty: in the panel, with the [Wake button](entities.md#wake-button-and-switch), on the [dashboard card](dashboard-card.md), with the action as a user, by [voice](voice.md), or by [asking an administrator](the-panel.md#ask-for-a-wake) who said yes. Several times on one day count once.
+
+These do not count: an automation (also one behind a button on the wall), an [event in a calendar](rules.md#wake-it-for-an-event), a restart, the end of a wake for a while, and a wake from a holiday, from a [mode](modes.md), from something set by hand or from a time you planned once. Those say nothing about the rule. A tool that is signed in to Home Assistant with the account of a user cannot be told apart from that user.
+
+**When nothing is suggested.** Only a rule whose hours are known ahead can be changed this way: the clock, dates, the sun, and public holidays. For *Its plug is off* or *Nobody is home* nobody can say what the rule should be instead. It also does not suggest a rule for a device that must stay on, a rule [on trial](rules.md#try-a-rule-first) or one that [cannot work](troubleshooting.md#a-rule-that-cannot-work), and not when there would be nothing left of the rule or it has three exceptions already.
+
+**A rule of a label or a room** stays as it is, because its other devices need it. **Review** then makes a rule of its own for this device.
+
+**Counting starts** on the day of the update to the version that has this, because the log is too short to look back 4 weeks. So the first suggestion comes after 3 weeks. It starts again when you change the conditions, the exceptions or the wait of the rule. Off Duty keeps at most 60 wakes per device and drops them after 29 days.
+
+When somebody wakes a device says something about that person. So only administrators see the suggestion, and only as one time of day. Off Duty does not keep who it was. The times are not in an export or a notification, and the diagnostics only have how many there were. The suggestion is not counted in the weekly summary.
+
 ## A device that never comes back
 
 Most devices that are off come back. The old tablet in a drawer does not, and its rule stays for ever. When a device has been **off duty for 180 days without a break**, the Overview asks: *Off duty for 190 days without a break · do you still have it?* **Decide** gives three answers:
@@ -311,14 +341,14 @@ Create a label named **Off Duty** and give it to devices from the device list. T
 
 Under **Settings → Suggestions**:
 
-- **Suggest devices** turns suggestions on or off. Off, the Overview does not suggest a longer boot delay either; the editor still shows it. It does not point out unused rules or devices that could have one rule together, and does not ask about devices that never come back or that are new. Off Duty also stops recording which integrations cannot connect.
+- **Suggest devices** turns suggestions on or off. Off, the Overview does not suggest a longer boot delay either; the editor still shows it. It does not point out unused rules, rules you correct by hand or devices that could have one rule together, and does not ask about devices that never come back or that are new. Off Duty also stops recording which integrations cannot connect.
 - **Look now** looks through the history straight away.
-- **Suggest again** brings back the devices you ignored, new ones you said no to, the boot delays you ignored, the unused rules you kept, the devices you still have, and the rooms and labels you do not want one rule for.
+- **Suggest again** brings back the devices you ignored, new ones you said no to, the boot delays you ignored, the unused rules you kept, the better rules you ignored, the devices you still have, and the rooms and labels you do not want one rule for.
 
 ## How far back
 
 The daily look goes back 14 days, or as far as your recorder keeps history. That is 10 days unless you changed it. It needs the recorder, and entities you excluded from it cannot be matched.
 
-An [integration that cannot connect](#an-integration-that-cannot-connect), a [longer boot delay](#a-longer-boot-delay) and a [rule that is not used](#a-rule-that-is-not-used) need no recorder: Off Duty notes those itself, from the day you install it or turn suggestions on. It keeps 14 days of the first and the last 8 starts of the second.
+An [integration that cannot connect](#an-integration-that-cannot-connect), a [longer boot delay](#a-longer-boot-delay) a [rule that is not used](#a-rule-that-is-not-used) and a [rule you correct by hand](#a-rule-you-correct-by-hand) need no recorder: Off Duty notes those itself, from the day you install it or turn suggestions on. It keeps 14 days of the first and the last 8 starts of the second.
 
 Nothing is sent to the internet. The only thing that leaves Home Assistant is a ping to a device on your own network, before the [network rule](#a-device-that-is-offline-now-and-then) is suggested for it.

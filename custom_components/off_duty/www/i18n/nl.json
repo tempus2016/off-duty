@@ -2226,5 +2226,11 @@
     "one": "{n} modus geïmporteerd",
     "other": "{n} modi geïmporteerd"
   },
-  "none of its devices can be in a mode here": "geen van zijn apparaten kan hier in een modus"
+  "none of its devices can be in a mode here": "geen van zijn apparaten kan hier in een modus",
+  "Woken by hand around {time}, {hits} of the last {n} times": {
+    "one": "Handmatig gewekt rond {time}, {hits} van de laatste {n} keer",
+    "other": "Handmatig gewekt rond {time}, {hits} van de laatste {n} keer"
+  },
+  "change its rule?": "de regel aanpassen?",
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "De regel hieronder is aangepast: daarmee was het apparaat toen in dienst geweest. Er wordt niets opgeslagen tot je op Opslaan drukt."
 }

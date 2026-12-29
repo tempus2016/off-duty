@@ -20,6 +20,7 @@ from homeassistant.util import dt as dt_util
 
 from .access import async_any_reader, async_check_control, async_check_wake, async_clean_readers
 from .asking import forget as forget_requests
+from .better_rule import async_by_person
 from .buttons import buttons
 from .const import (
     ATTR_DEVICE_ID,
@@ -155,7 +156,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         await async_check_wake(hass, call.context)
         mgr = manager()
         until = end(call)
-        await mgr.async_wake(watched(mgr, call.data[ATTR_DEVICE_ID]), until)
+        await mgr.async_wake(watched(mgr, call.data[ATTR_DEVICE_ID]), until, await async_by_person(hass, call.context))
 
     async def handle_pause(call: ServiceCall) -> None:
         mgr = manager()

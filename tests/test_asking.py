@@ -219,12 +219,12 @@ async def test_the_wake_takes_the_usual_way(home: House, monkeypatch: pytest.Mon
     await home.ask()
     woken: list[Any] = []
 
-    async def wake(self: Any, devices: list[str], until: Any = None) -> None:
-        woken.append((devices, until))
+    async def wake(self: Any, devices: list[str], until: Any = None, person: bool = False) -> None:
+        woken.append((devices, until, person))
 
     monkeypatch.setattr("custom_components.off_duty.manager.OffDutyManager.async_wake", wake)
     await home.press(home.under(DAD)[RULE], home.dad)
-    assert woken == [([home.console], None)]
+    assert woken == [([home.console], None, True)]
 
 
 # ---------------------------------------------------------------------- getting round a press

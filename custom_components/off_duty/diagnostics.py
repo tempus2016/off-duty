@@ -575,6 +575,8 @@ def _device(manager: OffDutyManager, state: DeviceState, alias: Aliases, registr
         "steps": {kind: _step(step) for kind, step in state.steps.items()},
         "rule_since": _iso(state.rule_since),
         "used_at": _iso(state.used_at),
+        # How often people woke it from its rule in 4 weeks. Never when: that says something about them.
+        "wakes": {"count": len(state.wakes.at), "ignored": state.wakes.ignored},
         # The counts for its reminders to charge it and to run it: moments, seconds, and yes or no.
         **{kind: count.saved() if (count := state.reminders.get(kind)) else None for kind in REMINDERS},
         # Since when it is off duty without a break, and what was answered to "do you still have it?".

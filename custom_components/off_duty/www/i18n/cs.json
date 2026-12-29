@@ -2457,5 +2457,13 @@
     "many": "Importováno {n} režimů",
     "other": "Importováno {n} režimů"
   },
-  "none of its devices can be in a mode here": "žádné z jeho zařízení tu nemůže být v režimu"
+  "none of its devices can be in a mode here": "žádné z jeho zařízení tu nemůže být v režimu",
+  "Woken by hand around {time}, {hits} of the last {n} times": {
+    "one": "Probuzeno ručně kolem {time}, {hits} z posledních {n} případů",
+    "few": "Probuzeno ručně kolem {time}, {hits} z posledních {n} případů",
+    "many": "Probuzeno ručně kolem {time}, {hits} z posledních {n} případů",
+    "other": "Probuzeno ručně kolem {time}, {hits} z posledních {n} případů"
+  },
+  "change its rule?": "změnit jeho pravidlo?",
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Pravidlo níže je změněné: s ním by zařízení bylo tehdy v provozu. Nic se neuloží, dokud nestisknete Uložit."
 }

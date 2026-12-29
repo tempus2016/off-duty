@@ -175,7 +175,7 @@ The file is made to be posted in public. It has:
 - the version of Off Duty, and the versions its rules and its stored data are kept under;
 - the settings: boot delay, the minutes before a device counts as missing or not back, whether suggestions, the weekly summary and the reason in the name are on, and how many places alerts go to;
 - the counts of the system information block, and the last error;
-- every watched device: the shape of its rule (which kinds of conditions, joined how, with their numbers, times and dates), whether it is off duty and since when, what each condition last said, waits, tries, wakes, trials, by hand or holiday, and for a must-stay-on device its switch, battery and maintenance;
+- every watched device: the shape of its rule (which kinds of conditions, joined how, with their numbers, times and dates), whether it is off duty and since when, what each condition last said, waits, tries, wakes, how often people woke it in 4 weeks (never when), trials, by hand or holiday, and for a must-stay-on device its switch, battery and maintenance;
 - of the integration of each device: which integration it is and whether it is loaded;
 - what is wrong with a rule, as Off Duty sees it;
 - the last look for suggestions: when, how long, how many of each kind, and how many new devices are asked about;

@@ -2226,5 +2226,11 @@
     "one": "{n} modus importert",
     "other": "{n} moduser importert"
   },
-  "none of its devices can be in a mode here": "ingen av enhetene i den kan være i en modus her"
+  "none of its devices can be in a mode here": "ingen av enhetene i den kan være i en modus her",
+  "Woken by hand around {time}, {hits} of the last {n} times": {
+    "one": "Vekket for hånd rundt {time}, {hits} av de siste {n} gangene",
+    "other": "Vekket for hånd rundt {time}, {hits} av de siste {n} gangene"
+  },
+  "change its rule?": "endre regelen?",
+  "The rule below is changed: with it, the device would have been on duty then. Nothing is saved until you press Save.": "Regelen nedenfor er endret: med den ville enheten ha vært i drift da. Ingenting lagres før du trykker på Lagre."
 }

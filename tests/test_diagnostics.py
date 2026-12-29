@@ -531,8 +531,9 @@ async def test_the_download_stays_small_with_200_devices(hass: HomeAssistant) ->
     assert len(data["devices"]) == 200
     assert len(data["log"]) == LOG_LINES
     assert data["log_lines"] == 500
-    # About 340 kB when this was written. Twice that would be a sign something big got in.
-    assert size < 500_000, size
+    # About 340 kB when this was written and 515 kB with the keys that came since. Twice the first would be a
+    # sign something big got in.
+    assert size < 600_000, size
 
 
 # ---------------------------------------------------------------------- a rule, piece by piece
