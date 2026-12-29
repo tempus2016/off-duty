@@ -254,6 +254,7 @@ const CONDITIONS = {
   idle: N("When an entity was not used for a while"),
   room: N("While a room is empty"),
   follows: N("When another device is off duty"),
+  gone: N("While its access point is down"),
   away: N("While somebody is away"),
   calendar: N("During events of a calendar"),
   no_answer: N("It does not answer on the network"),
@@ -438,6 +439,9 @@ const joined = (join, answers) => {
   return answers.includes(true) ? true : answers.includes(null) ? null : false;
 };
 
+/** The devices whose answer a rule needs: those it follows, and an access point it waits for. As leans_on in rules.py. */
+const leansOn = (rule) => everything(rule).filter((condition) => ["follows", "gone"].includes(condition?.rule) && condition.device).map((condition) => condition.device);
+
 /** The devices a rule follows, by device id. As in rules.py. */
 const followed = (rule) => everything(rule).filter((condition) => condition?.rule === "follows" && condition.device).map((condition) => condition.device);
 
@@ -454,6 +458,7 @@ const NEXT_WHEN = {
   calendar: N("during an event of its calendar"),
   no_answer: N("when its host does not answer"),
   follows: N("when the device it follows is off duty"),
+  gone: N("while its access point is down"),
   template: N("when its template is true"),
   // Not a condition: the days to come that its times ask about.
   public_holidays: N("if the public holidays allow it"),
@@ -495,6 +500,14 @@ Object.assign(BROKEN, {
   room_gone: N("Its rule does not work: its room is not in Home Assistant any more"),
   room_no_sensor: N("Its rule does not work: its room has no presence or motion sensor any more"),
   room_own_sensor: N("Its rule does not work: the only presence and motion sensors in its room go away with the device"),
+});
+// Why a rule about an access point cannot work.
+Object.assign(BROKEN, {
+  gone_self: N("Its rule does not work: it waits for itself to be gone"),
+  gone_loop: N("Its rule does not work: its access point has a rule that waits for this device"),
+  gone_device: N("Its rule does not work: its access point is not in Home Assistant any more"),
+  gone_nothing: N("Its rule does not work: nothing says any more whether its access point is there"),
+  gone_own: N("Its rule does not work: only its own integration says whether its access point is there"),
 });
 // Its times work, but nobody says which days are public holidays.
 BROKEN.public_holidays_unknown = N("Its rule asks about public holidays, and nobody says which days those are: every day counts as an ordinary day");
@@ -683,6 +696,7 @@ const REASONS = [
   N("{entity} is over {limit} for {minutes} min"),
   N("{entity} was not used for {hours} h"),
   N("{room} has been empty for {minutes} min"),
+  N("{device} has been gone for {minutes} min"),
   N("{device} was not back after {minutes} min"),
   // Of a signal over the network that was sent, or not.
   N("Its rule ends soon"),
@@ -925,6 +939,11 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("That room is not in Home Assistant."),
   N("That room has no presence or motion sensor, so nobody can say that it is empty."),
   N("The only presence and motion sensors in that room go away with this device, so nobody would be seen to come in."),
+  N("A device cannot wait for itself to be gone."),
+  N("The rule of that device waits for this one, so the two would wait for each other."),
+  N("That device is not in Home Assistant."),
+  N("Nothing in Home Assistant says whether that device is there."),
+  N("Only the integration Off Duty would unload says whether that device is there, so nobody would see it come back."),
   N("That is Off Duty's own calendar: it shows what Off Duty does."),
   // Of the setting that says which days are public holidays.
   N("That entity is not in Home Assistant."),
@@ -2938,6 +2957,8 @@ class OffDutyPanel extends HTMLElement {
         return t("when {room} has been empty for {minutes} min", { room: this._roomName(rule.room), minutes: formatNumber(rule.minutes) });
       case "follows":
         return t("whenever {device} is off duty", { device: this._watchedName(rule.device) });
+      case "gone":
+        return t("when {device} has been gone for {minutes} min", { device: this._watchedName(rule.device), minutes: formatNumber(rule.minutes) });
       case "away":
         return rule.person ? t("when {person} is away", { person: this._entityName(rule.person) }) : t("while nobody is home");
       case "calendar":
@@ -2998,7 +3019,7 @@ class OffDutyPanel extends HTMLElement {
 
   /** A reason that begins with the name of an entity, a device or a room, which keeps its capital in a sentence. */
   _startsWithName(text) {
-    return !/^not: /i.test(text) && (/^[a-z_]+\.\w+(?: \([^()]+\))? (?:is|was) /.test(text) || / is (off duty|away)$/.test(text) || / has been empty for [\d.e+-]+ min$/.test(text));
+    return !/^not: /i.test(text) && (/^[a-z_]+\.\w+(?: \([^()]+\))? (?:is|was) /.test(text) || / is (off duty|away)$/.test(text) || / has been (?:empty|gone) for [\d.e+-]+ min$/.test(text));
   }
 
   _knownReason(text) {
@@ -3036,18 +3057,23 @@ class OffDutyPanel extends HTMLElement {
     if (target === id) return "follow_self";
     if (!rules.has(target) || (this._hass.devices && !this._hass.devices[target])) return "follow_gone";
     if (rules.get(target).rule === "must_stay_on") return "follow_must_stay_on";
+    return this._leadsBack(rules, id, target) ? "follow_loop" : "";
+  }
+
+  /** Whether the rule of `target` needs the answer of this device, however long the chain. As _leads_back in rules.py. */
+  _leadsBack(rules, id, target) {
     const seen = new Set([target]);
     const waiting = [target];
     while (waiting.length) {
-      for (const next of followed(rules.get(waiting.pop()))) {
-        if (next === id) return "follow_loop";
+      for (const next of leansOn(rules.get(waiting.pop()))) {
+        if (next === id) return true;
         if (!seen.has(next)) {
           seen.add(next);
           waiting.push(next);
         }
       }
     }
-    return "";
+    return false;
   }
 
   /** The persons of Home Assistant. One without a device tracker is never located. */
@@ -4988,6 +5014,7 @@ class OffDutyPanel extends HTMLElement {
       idle: t(CONDITIONS.idle),
       no_answer: t(CONDITIONS.no_answer),
       room: t(CONDITIONS.room),
+      gone: t(CONDITIONS.gone),
       template: t(CONDITIONS.template),
       nobody: t(CONDITIONS.away),
       weeks: t("Repeat"),
@@ -6173,6 +6200,7 @@ class OffDutyPanel extends HTMLElement {
     this._oldUndos();
     this._say();
     this._freshTemplates();
+    this._freshOthers();
     if (this._data && Date.now() >= this._comingDue) this._loadComing();
     // A page that stays open gets its bars again every 5 minutes.
     if (this._tlAt && Date.now() - this._tlAt > 300000 && (this._pageShown() || (this._tab === "timeline" && !this._far() && !this._dialog.open))) this._loadTimeline();
@@ -6811,7 +6839,9 @@ class OffDutyPanel extends HTMLElement {
     } catch {
       // The rule is not filled in yet.
     }
-    const loops = (other) => targets.some((target) => ["follow_self", "follow_loop"].includes(this._followProblem(rules, other, target)));
+    // Nor the access point the rule waits for.
+    const waited = this._othersChosen();
+    const loops = (other) => targets.some((target) => ["follow_self", "follow_loop"].includes(this._followProblem(rules, other, target))) || waited.some((target) => target === other || this._leadsBack(rules, other, target));
     for (const other of [...this._also]) if (loops(other)) this._also.delete(other);
     const others = this._allDevices().filter((d) => d.id !== id && rules.get(d.id)?.rule !== "must_stay_on" && !loops(d.id));
     this._dialog.querySelector("[data-others] .count").textContent = this._also.size || "";
@@ -7248,6 +7278,39 @@ class OffDutyPanel extends HTMLElement {
     if (open()) this._say();
   }
 
+  /** The access points of the conditions that are chosen in the editor. */
+  _othersChosen() {
+    if (!this._dialog.querySelector(".say[data-id]") || !this._others || this._kind() === "must_stay_on") return [];
+    return [...new Set(this._leavesNow().filter((condition) => condition.rule === "gone" && condition.device).map((condition) => condition.device))];
+  }
+
+  /** Ask the server whether an access point is there. Again every few seconds while the editor is open: only it can tell. */
+  _readOthers(id) {
+    const wanted = this._othersChosen().filter((device) => !(device in this._others));
+    if (wanted.length) this._askOthers(id, wanted);
+  }
+
+  _freshOthers() {
+    const id = this._dialog?.querySelector(".say[data-id]")?.dataset.id;
+    const old = id ? this._othersChosen().filter((device) => this._others[device] && Date.now() - this._others[device].at > TEMPLATE_AGE) : [];
+    for (const device of old) this._others[device].at = Date.now();
+    if (old.length) this._askOthers(id, old);
+  }
+
+  async _askOthers(id, wanted) {
+    const open = () => this._dialog.querySelector(".say[data-id]")?.dataset.id === id;
+    const asked = this._others;
+    // Null while one is asked for the first time.
+    for (const device of wanted) asked[device] ??= null;
+    try {
+      const found = (await this._hass.callWS({ type: "off_duty/device", device_id: id, others: wanted })).others_now;
+      for (const device of wanted) asked[device] = { ...found[device], at: Date.now() };
+    } catch (err) {
+      for (const device of wanted) if (asked[device] === null) delete asked[device];
+    }
+    if (open()) this._say();
+  }
+
   /** Why the server refuses a template, with the entity or the error it names. */
   _templateRefused(said) {
     const entity = said.refused === "template_own_domain" ? said.about : this._entityName(said.about);
@@ -7374,6 +7437,7 @@ class OffDutyPanel extends HTMLElement {
           <button class="btn soft" type="button" data-do="add-state"><ha-icon aria-hidden="true" icon="mdi:plus"></ha-icon> ${t("Add a state")}</button></span><datalist id="${prefix}idle-its-states"></datalist>
         <small>${t("Without a state, every change of the entity counts as use. An entity of the device itself cannot be chosen: it goes away with the integration.")}</small>`,
       room: this._roomFields(id, is("room") ? rule : {}, prefix),
+      gone: this._goneFields(is("gone") ? rule : {}, prefix),
     };
   }
 
@@ -7396,6 +7460,31 @@ class OffDutyPanel extends HTMLElement {
     if (room) return `${tn(room.sensors.length, "Uses the {n} presence or motion sensor in {room}.", "Uses the {n} presence and motion sensors in {room}.", { room: this._roomName(id) })} ${t("One you add later counts too.")}`;
     if (id) return `${t(this._hass.areas?.[id] ? BROKEN.room_no_sensor : BROKEN.room_gone)}.`;
     return this._rooms?.length ? "" : t("Put a presence or motion sensor in a room of Home Assistant first. A sensor of the device itself does not count.");
+  }
+
+  /**
+   * The devices something says about whether they are there, the one this device is reached through first and chosen.
+   * The server says which, and nothing is guessed from names. For the rule of a label or a room there is no such one.
+   */
+  _goneFields(rule, prefix) {
+    const all = (this._reached || []).map((one) => ({ ...one, name: this._watchedName(one.id) })).sort(byName);
+    const own = all.filter((one) => one.via !== null).sort((a, b) => a.via - b.via);
+    const chosen = rule.device || own[0]?.id || "";
+    const option = (one) => `<option value="${esc(one.id)}" ${one.id === chosen ? "selected" : ""}>${esc(one.name)}</option>`;
+    const group = (label, some) => (some.length ? `<optgroup label="${label}">${some.map(option).join("")}</optgroup>` : "");
+    const lost = chosen && !all.some((one) => one.id === chosen) ? option({ id: chosen, name: t("{name} (not found)", { name: this._watchedName(chosen) }) }) : "";
+    const none = all.length ? t("Choose…") : t("No other device says whether it is there");
+    const rest = all.filter((one) => one.via === null);
+    return `<select class="field wide" name="${prefix}gone_device" aria-label="${t("Access point")}">${chosen ? "" : `<option value="">${none}</option>`}${lost}${group(t("It is reached through"), own)}${group(t("Other devices are reached through"), rest.filter((one) => one.hub))}${group(t("Other devices"), rest.filter((one) => !one.hub))}</select>
+        <span class="unit">${t("for")} <input class="field" type="number" inputmode="decimal" name="${prefix}gone_minutes" min="1" max="240" step="any" value="${rule.minutes ?? 10}" aria-label="${t("Minutes")}"> ${t("min")}</span>
+        <small data-behind="${prefix}gone_device"></small>
+        <small>${t("An access point, a switch or a repeater. Home Assistant needs to have a device for it, with something that says whether it is there. It needs no rule of its own.")}</small>`;
+  }
+
+  /** How many watched devices are gone with it. */
+  _behindSaid(id) {
+    const { behind = 0 } = this._reached?.find((one) => one.id === id) || {};
+    return behind ? tn(behind, "{n} watched device is reached through it.", "{n} watched devices are reached through it.") : "";
   }
 
   /** The attributes an entity has now that a condition can go by, each with what it says. `numbers`: only those that are a number. */
@@ -7651,6 +7740,8 @@ class OffDutyPanel extends HTMLElement {
         return [t(CONDITIONS.room), `${this._roomName(c.room)} · ${formatNumber(c.minutes)} ${t("min")}`];
       case "follows":
         return [t(CONDITIONS.follows), this._watchedName(c.device)];
+      case "gone":
+        return [t(CONDITIONS.gone), `${this._watchedName(c.device)} · ${formatNumber(c.minutes)} ${t("min")}`];
       case "away":
         return [t(CONDITIONS.away), c.person ? name(c.person) : t("Everybody")];
       case "calendar":
@@ -7675,11 +7766,13 @@ class OffDutyPanel extends HTMLElement {
   _ways() {
     if (this._group) return [];
     const states = Object.values(this._hass.states);
+    const through = this._reached?.find((one) => one.via === 0);
     return [
       states.some(isSwitch) && [t("You switch it off with a smart plug"), t("The surest way: the plug says so itself."), { rule: "plug_off" }],
       states.some((s) => s.entity_id.startsWith("sensor.") && s.attributes.device_class === "power") && [t("It is on a plug that measures power"), t("In standby it draws next to nothing. Also for a TV that still answers on the network in standby."), { rule: "plug_power" }],
       !this._behindHub && [t("You switch it off at the wall, or on the device itself"), t("Off Duty asks the device on your network whether it is there. It cannot tell a fault from off."), { rule: "no_answer", host: this._host }],
       this._tracker && [t("Your router sees when it leaves the network"), t("Goes by {entity}. A router can take some minutes to notice.", { entity: this._entityName(this._tracker) }), { rule: "entity", entity: this._tracker, state: "not_home" }],
+      !this._behindHub && through && [t("Its access point is switched off with it"), t("Goes by {device}, which it is reached through.", { device: this._watchedName(through.id) }), { rule: "gone", device: through.id, minutes: 10 }],
       [t("Another integration knows whether it is on"), t("Choose an entity that keeps working while this device is off, not one of its own."), { rule: "entity", entity: "", state: "off" }],
     ].filter(Boolean);
   }
@@ -7898,6 +7991,7 @@ class OffDutyPanel extends HTMLElement {
     this._readCalendars(id);
     this._readPings(id);
     this._readTemplates(id);
+    this._readOthers(id);
     // As high as its text. One that is not shown has no height to measure.
     for (const el of this._dialog.querySelectorAll("textarea.code, textarea.note")) {
       if (!el.offsetParent) continue;
@@ -7909,6 +8003,7 @@ class OffDutyPanel extends HTMLElement {
       el.textContent = tn(minutes, "Uses the people and zones of Home Assistant. Away for less than {n} minute does not count.", "Uses the people and zones of Home Assistant. Away for less than {n} minutes does not count.");
     }
     for (const el of this._dialog.querySelectorAll("[data-room]")) el.textContent = this._roomSaid(find(`[name=${el.dataset.room}]`).value);
+    for (const el of this._dialog.querySelectorAll("[data-behind]")) el.textContent = this._behindSaid(find(`[name=${el.dataset.behind}]`).value);
     // By hand has no other condition; with a switch there can be one more, as ever. Otherwise up to the limits.
     const first = this._at?.length === 1 && !this._at[0] ? this._formKind() : this._items[0].rule;
     const hand = first === "manual" || first === "switch";
@@ -8493,6 +8588,7 @@ class OffDutyPanel extends HTMLElement {
       if (now.occupied) return `${t("Somebody is in {room} now", { room })} (${this._entityName(now.entity)})`;
       return now.empty_since ? t("{room} has been empty since {time}", { room, time: this._when(now.empty_since) }) : "";
     }
+    if ("reached" in now) return this._goneSaid(now.reached, now);
     if ("degrees" in now) return t("The sun is at {degrees}° now", { degrees: formatNumber(now.degrees) });
     if ("away" in now) {
       const person = now.person && this._entityName(now.person);
@@ -8518,6 +8614,14 @@ class OffDutyPanel extends HTMLElement {
     const state = this._hass.states[now.entity];
     const says = t("{entity} is {state} now", { entity, state: (state && this._hass.formatEntityState?.(state, now.state)) ?? now.state });
     return now.unused ? `${says} · ${t("No use seen since {time}", { time: this._when(now.unused) })}` : says;
+  }
+
+  /** Whether an access point is there: `gone` is null when nobody can tell. */
+  _goneSaid(id, { gone, since }) {
+    const device = this._watchedName(id);
+    if (gone === null) return t("Nobody can tell now whether {device} is there", { device });
+    if (!gone) return t("{device} is there now", { device });
+    return since ? t("{device} has been gone since {time}", { device, time: this._when(since) }) : t("{device} is gone now", { device });
   }
 
   /** What decides besides the conditions. */
@@ -8977,6 +9081,14 @@ class OffDutyPanel extends HTMLElement {
       if (!reason) return { off: true, fact: t("{device} is off duty now", { device }) };
       return { off: true, fact: t("{device} is off duty now: {reason}", { device, reason: this._startsWithName(other.reason) ? reason : lower(reason) }) };
     }
+    if (rule.rule === "gone") {
+      const said = this._others?.[rule.device];
+      // Being asked, or the server could not be reached.
+      if (!said) return { off: null, fact: "" };
+      if (said.problem) return { off: false, broken: true, fact: t(BROKEN[said.problem]) };
+      const wait = said.gone && Date.now() - new Date(said.since) < rule.minutes * 60000 && rule.minutes;
+      return { off: said.gone, fact: this._goneSaid(rule.device, said), wait };
+    }
     if (rule.rule === "away") {
       const problem = this._awayProblem(rule);
       if (problem) return { off: false, broken: true, fact: t(BROKEN[problem]) };
@@ -9211,6 +9323,8 @@ class OffDutyPanel extends HTMLElement {
     this._host = (!group && info.host) || "";
     this._tracker = info.tracker;
     this._rooms = info.rooms || [];
+    this._reached = info.reached || [];
+    this._others = {};
     // A device behind a hub, such as a Zigbee lamp, has no address of its own.
     this._behindHub = info.never_unloaded;
     this._calendars = { ...info.calendars };
@@ -9452,6 +9566,11 @@ class OffDutyPanel extends HTMLElement {
     if (kind === "follows") {
       rule.device = value("follows_device");
       if (!rule.device) throw mistake(t("Choose the device to follow."), field("follows_device"));
+    }
+    if (kind === "gone") {
+      rule.device = value("gone_device");
+      if (!rule.device) throw mistake(t("Choose the access point."), field("gone_device"));
+      rule.minutes = number("gone_minutes", t("Minutes"));
     }
     if (kind === "away") {
       if (value("away_person")) rule.person = value("away_person");

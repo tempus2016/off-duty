@@ -169,6 +169,7 @@ def test_the_fixtures_have_every_kind_of_rule_and_state() -> None:
         "number",
         "idle",
         "room",
+        "gone",
     }
     assert {rule["join"] for rule in rules.values() if "second" in rule} == {"and", "or"}
     for key in ("boot_delay", "days", "whole_integration", "turn_on", "watts", "minutes", "state"):

@@ -18,6 +18,7 @@ from datetime import datetime, timedelta
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.helpers.start import async_at_started
@@ -25,6 +26,7 @@ from homeassistant.util import dt as dt_util
 
 from . import OffDutyConfigEntry
 from .calendars import async_fetch
+from .devices import device_name
 from .entity import OffDutyEntity
 from .manager import OffDutyManager
 from .planned import (
@@ -39,6 +41,7 @@ from .planned import (
     stretches,
     sunny,
 )
+from .reached import gone_targets
 from .rules import Planned
 from .sun import SunEvents, sun_events
 from .trial import on_trial
@@ -218,6 +221,11 @@ class OffDutyCalendar(OffDutyEntity, CalendarEntity):
                 planned[entity_id] = events
         for state in self.hass.states.async_all("person"):
             names[state.entity_id] = state.name
+        registry = dr.async_get(self.hass)
+        for device_id in {other for rule in rules for other in gone_targets(rule)}:
+            # An access point needs no rule of its own.
+            if device := registry.async_get(device_id):
+                names[device_id] = device_name(device)
         for area in ar.async_get(self.hass).async_list_areas():
             names[f"room:{area.id}"] = area.name
         return devices, start, end, zone, sun, planned, names, self.manager.public_holidays.days

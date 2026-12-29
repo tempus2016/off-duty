@@ -162,6 +162,8 @@ from .const import (
     EVENT_SWITCH_MINUTES,
     EVENT_SWITCHED_OFF,
     EVENT_VALUE,
+    GONE_LOOP,
+    GONE_SELF,
     LOG_SIZE,
     MAINTENANCE_REMIND_HOURS,
     MAX_WAIT,
@@ -177,6 +179,7 @@ from .const import (
     RULE_CALENDAR,
     RULE_ENTITY,
     RULE_FOLLOWS,
+    RULE_GONE,
     RULE_IDLE,
     RULE_MUST_STAY_ON,
     RULE_NO_ANSWER,
@@ -237,6 +240,8 @@ from .pings import Arrival, Pings
 from .planned_off import PlannedOff
 from .power import Power, async_power
 from .public_holidays import PublicHolidays
+from .reached import Seen, gone_targets, look, refused_gone, sources
+from .reached import choices as reached_choices
 from .rooms import RoomTrack, refused_room, room_name, room_track, sensors_in
 from .rooms import choices as room_choices
 from .rule_health import (
@@ -267,9 +272,9 @@ from .rules import (
     exception_holds,
     exceptions,
     follow_order,
-    followed,
     holding,
     last_stands,
+    leans_on,
     not_told,
     parts,
     reads_of,
@@ -338,6 +343,8 @@ class Check:
     known: bool = False
     # What the last pass did with it: ANSWERED, LAST_STANDS (there was nothing to go by) or CANNOT_WORK. Never stored.
     how: str = LAST_STANDS
+    # Of a gone rule: since when nothing says whether its access point is there, which may be only for a moment. Never stored.
+    without: datetime | None = None
 
     def answer(self, off: bool, reason: str, now: datetime) -> None:
         """It could be judged."""
@@ -1100,7 +1107,8 @@ class OffDutyManager:
         self.power = Power(hass, "")
         # The conditions that wait for an entity nobody uses, with their count, by that entity. See idle.py.
         self._idles: dict[str, list[tuple[dict, IdleTrack]]] = {}
-        # The sensors of the rooms the rules go by, and what stops listening to them. See rooms.py.
+        # The sensors of the rooms and the access points the rules go by, and what stops listening to them. See rooms.py
+        # and reached.py.
         self._room_sensors: set[str] = set()
         self._unsub_rooms: CALLBACK_TYPE | None = None
         self.pings = Pings(hass, entry, self._calendar_changed, self._save)
@@ -1568,7 +1576,8 @@ class OffDutyManager:
 
     @callback
     def _look_rooms(self) -> None:
-        """Look up which sensors each room has now: one was added, moved, disabled or removed, or got another id.
+        """Look up which sensors each room has now: one was added, moved, disabled or removed, or got another id. And what
+        says whether an access point is there.
 
         On every pass, which is every 15 seconds at least. Nothing is read or written for it but the registries.
         """
@@ -1578,6 +1587,9 @@ class OffDutyManager:
         found: set[str] = set()
         changed = False
         for device_id in self.devices:
+            for other in gone_targets(self._rules[device_id]):
+                # What says whether an access point is there: a change of that is looked at now, not in the next pass.
+                found.update(sources(self.hass, device_id, other))
             for condition, track in self._rooms_of(device_id):
                 sensors = sensors_in(self.hass, device_id, condition.get(CONF_ROOM, ""), resting)
                 changed |= sensors != track.sensors
@@ -2267,6 +2279,62 @@ class OffDutyManager:
                 state.health.append(Problem(wrong[0], index, sensor, wrong[1]))
         return track.look_in(self.hass, now)
 
+    def _look_at_other(
+        self, state: DeviceState, condition: dict, check: Check, index: int, now: datetime
+    ) -> bool | None:
+        """Whether the access point a gone rule looks at is there. None when the last answer stands, or it cannot work."""
+        if not self._started or self._stopping:
+            seen = Seen(None)
+        elif problem := refused_gone(self.hass, self._rules, state.device_id, condition.get(CONF_FOLLOWED, "")):
+            check.without = check.without or now
+            # Perhaps only for a moment: MQTT discovery deletes an entity and makes it again.
+            if problem in (GONE_SELF, GONE_LOOP) or now - check.without >= gone_wait(self._delay(state)):
+                state.problem = state.problem or problem
+                state.health.append(Problem(problem, index))
+                check.fail(now)
+                return None
+            seen = Seen(None)
+        else:
+            check.without = None
+            seen = self._other_now(state.device_id, condition[CONF_FOLLOWED])
+        if seen.gone is None and not check.off:
+            # It may have been there meanwhile, so its minutes begin again.
+            check.track.reset()
+        return None if seen.gone is None else not seen.gone
+
+    def _name_of(self, device_id: str) -> str:
+        device = dr.async_get(self.hass).async_get(device_id)
+        return device_name(device) if device else device_id
+
+    def _other_now(self, device_id: str, target: str) -> Seen:
+        """Whether `target` is there, for a rule of this device."""
+        other = self.devices.get(target)
+        # During a pause: what it would be, so that this rule holds on as well.
+        off = other is not None and not other.must_stay_on and (other.off_duty or other.paused_off)
+        return look(self.hass, device_id, target, unloaded_entries(self.hass), off)
+
+    def others_now(self, device_id: str, wanted: list[str]) -> dict[str, dict[str, Any]]:
+        """Whether these devices are there now, for the rule editor. `since` is from when on that counts for this device."""
+        state = self.devices.get(device_id)
+        tracks = {}
+        if state:
+            pairs = zip(everything(state.rule), state.checks, strict=True)
+            tracks = {c.get(CONF_FOLLOWED): check.track for c, check in pairs if c.get(CONF_RULE) == RULE_GONE}
+        found: dict[str, dict[str, Any]] = {}
+        for other in wanted:
+            problem = refused_gone(self.hass, self._rules, device_id, other) or ""
+            seen = Seen(None) if problem else self._other_now(device_id, other)
+            since = tracks[other].below_since if other in tracks and seen.gone else None
+            if seen.gone and since is None and (said := self.hass.states.get(seen.entity or "")):
+                since = said.last_changed
+            found[other] = {
+                "gone": seen.gone,
+                "entity": seen.entity,
+                "problem": problem,
+                "since": _iso(since),
+            }
+        return found
+
     def group_health(self, key: str) -> list[Problem]:
         """What is wrong with what the rule of a label or a room reads. The same for each of its devices."""
         for state in self.devices.values():
@@ -2352,6 +2420,10 @@ class OffDutyManager:
         no permission) leaves the device on duty, so a typing mistake unloads nothing; once a ping has been
         sent, one that cannot be sent changes nothing. Nor does one that fails because Home Assistant has no
         network.
+
+        A gone rule reads whether the access point it names is there (reached.py). While nobody can tell, the last
+        answer stands. One that is not in Home Assistant any more, or that nothing says anything about, leaves the
+        device on duty once that lasted a while (`gone_wait`).
 
         A template rule reads what its template last said (`templates`). An answer only counts when nothing
         is in its way: while the template has an error, or an entity it names is not there, unavailable or
@@ -2451,6 +2523,8 @@ class OffDutyManager:
                     continue
                 look_at(check.track, condition, self.hass.states.get(entity) if entity else None, now)
             answers: bool | None = None
+            if kind == RULE_GONE and (answers := self._look_at_other(state, condition, check, index, now)) is None:
+                continue
             if kind == RULE_NO_ANSWER:
                 if (answer := self.pings.answer(condition.get(CONF_HOST, ""))) is None:
                     continue
@@ -2519,6 +2593,7 @@ class OffDutyManager:
                 events=events,
                 calendar_name=calendar.name if kind == RULE_CALENDAR and calendar else "",
                 room_name=room_name(self.hass, condition.get(CONF_ROOM)) if kind == RULE_ROOM else "",
+                gone_name=self._name_of(condition.get(CONF_FOLLOWED, "")) if kind == RULE_GONE else "",
                 answers=answers,
                 template_true=template_true,
                 unit=condition_unit(self.hass, condition) if kind == RULE_NUMBER else "",
@@ -4078,7 +4153,7 @@ class OffDutyManager:
 
         A PC that is off duty while its plug draws little, and that plug follows the PC: with the plug's
         integration unloaded nobody sees the power come back, so both would stay unloaded for good. Found by
-        going from the devices of this entry to what their rules read, on to the devices those rules follow, and
+        going from the devices of this entry to what their rules read, on to the devices those rules follow or look at, and
         to the devices of any other integration Off Duty may unload that is read on the way.
 
         A room has several sensors. With one that Off Duty never unloads, somebody who comes in is always seen: two
@@ -4101,7 +4176,7 @@ class OffDutyManager:
             if device_id in seen or device_id not in self.devices:
                 continue
             seen.add(device_id)
-            todo.extend(followed(self._rules[device_id]))
+            todo.extend(leans_on(self._rules[device_id]))
             for entity_id in self._needed_by(device_id):
                 entity = ent_reg.async_get(entity_id)
                 if entity is None or entity.config_entry_id is None:
@@ -4114,7 +4189,7 @@ class OffDutyManager:
         return False
 
     def _needed_by(self, device_id: str) -> set[str]:
-        """The entities the rule of this device cannot do without. As `_read_by`, but for its rooms."""
+        """The entities the rule of this device cannot do without. As `_read_by`, but for its rooms and access points."""
         ent_reg = er.async_get(self.hass)
         unloads = {s.entry_id for s in self.devices.values() if not s.must_stay_on and not s.mark_only}
 
@@ -4128,6 +4203,10 @@ class OffDutyManager:
             # Also the ones that rest now: what is asked is whether they may.
             every = sensors_in(self.hass, device_id, condition.get(CONF_ROOM, ""))
             if not any(stays(sensor) for sensor in every):
+                found.update(every)
+        for other in gone_targets(self._rules[device_id]):
+            every = sources(self.hass, device_id, other)
+            if not any(stays(entity) for entity in every):
                 found.update(every)
         return found
 
@@ -5524,6 +5603,8 @@ class OffDutyManager:
             "wake_lan": bool(wake_lan.addresses(self.hass, device_id)),
             # The rooms with a sensor that says whether somebody is there, for the room rule.
             "rooms": room_choices(self.hass, device_id),
+            # The devices it can wait for, for the rule about an access point.
+            "reached": reached_choices(self.hass, self._rules, device_id),
             # A router that sees it: one of the ways to tell that it is off, in the editor's help.
             "tracker": find_tracker(self.hass, device_id),
             # For the two warnings of a must-stay-on device: its battery now (None: it has no battery sensor),

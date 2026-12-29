@@ -434,7 +434,7 @@ def _some_rule(pick: random.Random) -> dict:
         return f"{pick.randrange(24):02}:{pick.choice((0, 15, 30, 45)):02}"
 
     def condition() -> dict:
-        kind = pick.choice(("times", "times", "dates", "plug", "state", "on_duty", "room"))
+        kind = pick.choice(("times", "times", "dates", "plug", "state", "on_duty", "room", "gone"))
         if kind in ("times", "on_duty"):
             days = pick.sample(["mon", "tue", "wed", "thu", "fri", "sat", "sun"], pick.randint(1, 7))
             own = {"on_duty": True} if kind == "on_duty" else {}
@@ -444,6 +444,8 @@ def _some_rule(pick: random.Random) -> dict:
             return {"rule": "dates", "start": first, "end": last}
         if kind == "room":
             return {"rule": "room", "room": "study", "minutes": pick.choice((10, 30))}
+        if kind == "gone":
+            return {"rule": "gone", "device": "ap", "minutes": pick.choice((10, 30))}
         return PLUG if kind == "plug" else state("switch.plug", pick.choice(("on", "off")))
 
     rule = both(*(condition() for _ in range(pick.randint(2, 3))), join=pick.choice(("and", "or")))
@@ -475,7 +477,7 @@ def test_what_is_found_is_so() -> None:
                     else plug == "off"
                     if member["rule"] == "plug_off"
                     else empty >= member["minutes"]
-                    if member["rule"] == "room"
+                    if member["rule"] in ("room", "gone")
                     else (member["state"] == plug) != bool(member.get("negate"))
                     for judge, member in zip(judges, members, strict=True)
                 ]

@@ -102,6 +102,7 @@ from .const import (
     DEFAULT_AWAY_MINUTES,
     DEFAULT_BOOT_DELAY,
     DEFAULT_ESCALATE_MINUTES,
+    DEFAULT_GONE_MINUTES,
     DEFAULT_IDLE_HOURS,
     DEFAULT_MINUTES,
     DEFAULT_MISSING_MINUTES,
@@ -122,6 +123,7 @@ from .const import (
     MAX_CHARGE_DAYS,
     MAX_CYCLE_DAYS,
     MAX_ESCALATE_MINUTES,
+    MAX_GONE_MINUTES,
     MAX_IDLE_HOURS,
     MAX_NO_ANSWER_MINUTES,
     MAX_NOTE_LENGTH,
@@ -158,6 +160,7 @@ from .const import (
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
+    RULE_GONE,
     RULE_IDLE,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
@@ -186,6 +189,7 @@ from .groups import members
 from .health import battery, quiet_problem
 from .hosts import find_host
 from .pings import clean_host, refused_host
+from .reached import refused_gone
 from .rooms import refused_room
 from .rules import (
     UNSEEN,
@@ -205,6 +209,8 @@ from .templates import async_check, refused_template
 from .wake_lan import addresses
 
 CONF_DEVICE = "device"
+# The other device of a gone rule. The rule keeps it as device, whose label is about a device to follow.
+_REACHED = "reached"
 # The rule keeps these as start and end. The form needs its own names: their labels are about dates.
 CYCLE_FIELDS = {CYCLE_ON: "cycle_on", CYCLE_OFF: "cycle_off", CYCLE_FROM: "cycle_from"}
 TIME_FIELDS = {CONF_START: "start_time", CONF_END: "end_time"}
@@ -432,6 +438,12 @@ class OffDutyOptionsFlow(OptionsFlow):
                     self.hass, self.config_entry.options.get(CONF_DEVICES, {}), self._device_id, rule[CONF_FOLLOWED]
                 ):
                     errors[CONF_FOLLOWED] = refused
+            if self._rule == RULE_GONE:
+                rule[CONF_FOLLOWED] = user_input[_REACHED]
+                rule[CONF_MINUTES] = float(user_input[CONF_MINUTES])
+                rules = self.config_entry.options.get(CONF_DEVICES, {})
+                if refused := refused_gone(self.hass, rules, self._device_id, rule[CONF_FOLLOWED]):
+                    errors[_REACHED] = refused
             if self._rule == RULE_AWAY:
                 if user_input.get(CONF_PERSON):
                     rule[CONF_PERSON] = user_input[CONF_PERSON]
@@ -671,6 +683,16 @@ class OffDutyOptionsFlow(OptionsFlow):
             ]
             fields[vol.Required(CONF_FOLLOWED)] = selector.SelectSelector(
                 selector.SelectSelectorConfig(options=choices, mode="dropdown")
+            )
+        elif self._rule == RULE_GONE:
+            # The device this one is reached through, when Home Assistant knows it.
+            device = dr.async_get(self.hass).async_get(self._device_id)
+            via = {"suggested_value": device.via_device_id} if device else {}
+            fields[vol.Required(_REACHED, description=via)] = selector.DeviceSelector()
+            fields[vol.Required(CONF_MINUTES, default=DEFAULT_GONE_MINUTES)] = selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=1, max=MAX_GONE_MINUTES, step=1, unit_of_measurement="min", mode="box"
+                )
             )
         elif self._rule == RULE_AWAY:
             fields[vol.Optional(CONF_PERSON)] = selector.EntitySelector(

@@ -65,6 +65,9 @@ from .const import (
     CONF_WAKE_SWITCH,
     FOLLOW_LOOP,
     FOLLOW_SELF,
+    GONE_LOOP,
+    GONE_OWN,
+    GONE_SELF,
     ROOM_OWN_SENSOR,
     RULE_AWAY,
     RULE_CALENDAR,
@@ -115,6 +118,9 @@ OF_THE_DEVICE = frozenset(
         TEMPLATE_OWN_ENTITY,
         TEMPLATE_OWN_DOMAIN,
         ROOM_OWN_SENSOR,
+        GONE_SELF,
+        GONE_LOOP,
+        GONE_OWN,
     }
 )
 

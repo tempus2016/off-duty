@@ -37,6 +37,7 @@ from .const import (
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
+    RULE_GONE,
     RULE_IDLE,
     RULE_NO_ANSWER,
     RULE_NUMBER,
@@ -106,6 +107,10 @@ async def _text(
         device = dr.async_get(hass).async_get(condition[CONF_FOLLOWED])
         name = device_name(device) if device else condition[CONF_FOLLOWED]
         return await message_text(hass, "why_follows", language, device=name)
+    if kind == RULE_GONE:
+        device = dr.async_get(hass).async_get(condition[CONF_FOLLOWED])
+        name = device_name(device) if device else condition[CONF_FOLLOWED]
+        return await message_text(hass, "why_gone", language, device=name)
     if kind == RULE_CALENDAR:
         state = hass.states.get(condition[CONF_ENTITY])
         name = state.name if state else condition[CONF_ENTITY]

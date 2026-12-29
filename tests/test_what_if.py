@@ -105,6 +105,13 @@ def test_a_room_depends_on_who_is_in_it() -> None:
     assert said(combined(NIGHT, room, join="or"), utc("23:30")) == OFF
 
 
+def test_an_access_point_depends_on_whether_it_is_there() -> None:
+    gone = {"rule": "gone", "device": "ap", "minutes": 10}
+    assert said(gone, utc("23:30"), off=True, held_since=NOON) == (None, "rule", [0])
+    assert said(combined(NIGHT, gone), utc("23:30")) == (None, "rule", [1])
+    assert said(combined(NIGHT, gone), utc("12:00", 13)) == ON
+
+
 def test_the_wait_of_a_rule() -> None:
     waits = {**NIGHT, "wait": 45}
     assert said(waits, utc("23:30")) == (False, "wait", [])

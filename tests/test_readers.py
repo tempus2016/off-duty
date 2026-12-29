@@ -917,6 +917,7 @@ async def test_the_parts_of_a_full_house_are_all_decided(
         {"rule": "number", "entity": "sensor.outside", "above": 25},
         {"rule": "idle", "entity": "sensor.mode", "hours": 3, "states": ["home"]},
         {"rule": "room", "room": "study", "minutes": 30},
+        {"rule": "gone", "device": ids["printer"], "minutes": 10},
         {"rule": "entity", "entity": "sensor.mode", "states": ["away", "asleep"]},
         {"rule": "attribute", "entity": "sensor.mode", "attribute": "guest", "state": "private"},
         {"rule": "not", "condition": {"rule": "calendar", "entity": "calendar.rota", "word": "private"}},

@@ -61,6 +61,7 @@ from .const import (
     CYCLE_OFF,
     CYCLE_ON,
     DEFAULT_AWAY_MINUTES,
+    DEFAULT_GONE_MINUTES,
     DEFAULT_IDLE_HOURS,
     DEFAULT_MINUTES,
     DEFAULT_NUMBER_MINUTES,
@@ -71,6 +72,8 @@ from .const import (
     FOLLOW_LOOP,
     FOLLOW_MUST_STAY_ON,
     FOLLOW_SELF,
+    GONE_LOOP,
+    GONE_SELF,
     JOIN_AND,
     JOIN_OR,
     MAX_CONDITIONS,
@@ -90,6 +93,7 @@ from .const import (
     RULE_DATES,
     RULE_ENTITY,
     RULE_FOLLOWS,
+    RULE_GONE,
     RULE_IDLE,
     RULE_MANUAL,
     RULE_MUST_STAY_ON,
@@ -356,7 +360,8 @@ class PowerTrack:
     """When the plug's power first went under the threshold, for the plug_power rule.
 
     The away rule keeps the moment somebody was first seen to be away in it too, the no_answer rule the
-    moment its host first did not answer, and the number rule the moment its number first passed the limit.
+    moment its host first did not answer, the gone rule the moment its access point was first gone, and the
+    number rule the moment its number first passed the limit.
     The idle rule and the room rule have more to remember than that: see idle.py and rooms.py.
     """
 
@@ -447,6 +452,7 @@ def minutes_of(rule: dict) -> float:
         RULE_AWAY: DEFAULT_AWAY_MINUTES,
         RULE_NO_ANSWER: DEFAULT_MINUTES,
         RULE_ROOM: DEFAULT_ROOM_MINUTES,
+        RULE_GONE: DEFAULT_GONE_MINUTES,
     }
     return float(rule.get(CONF_MINUTES, usual[kind])) if kind in usual else 0.0
 
@@ -515,7 +521,7 @@ def away_long(people: list[str | None], minutes: float, track: PowerTrack, now: 
 
 
 def silent_long(answers: bool | None, minutes: float, track: PowerTrack, now: datetime) -> bool:
-    """True once a host has not answered for `minutes`. Updates `track`.
+    """True once a host has not answered for `minutes`, or an access point was gone that long. Updates `track`.
 
     `answers` is what the last ping said, or None while no ping could be sent: then the wait neither
     starts nor ends. One answer ends it at once.
@@ -766,7 +772,7 @@ def _named(condition: dict) -> bool:
     if condition.get(CONF_NEGATE):
         return False
     kind = condition.get(CONF_RULE)
-    return kind in (RULE_FOLLOWS, RULE_ROOM) or (kind == RULE_AWAY and bool(condition.get(CONF_PERSON)))
+    return kind in (RULE_FOLLOWS, RULE_GONE, RULE_ROOM) or (kind == RULE_AWAY and bool(condition.get(CONF_PERSON)))
 
 
 def _joined(join: str, answers: list[tuple[bool, list]]) -> tuple[bool, list]:
@@ -1019,6 +1025,39 @@ def followed(rule: dict) -> list[str]:
     ]
 
 
+def leans_on(rule: dict) -> list[str]:
+    """The devices whose answer this rule needs: those it follows, and an access point it waits for."""
+    return [
+        condition[CONF_FOLLOWED]
+        for condition in everything(rule)
+        if condition.get(CONF_RULE) in (RULE_FOLLOWS, RULE_GONE) and condition.get(CONF_FOLLOWED)
+    ]
+
+
+def _leads_back(rules: dict[str, dict], device_id: str, target: str) -> bool:
+    """Whether the rule of `target` needs the answer of this device, however long the chain."""
+    seen, waiting = {target}, [target]
+    while waiting:
+        for nxt in leans_on(rules.get(waiting.pop(), {})):
+            if nxt == device_id:
+                return True
+            if nxt not in seen:
+                seen.add(nxt)
+                waiting.append(nxt)
+    return False
+
+
+def gone_problem(rules: dict[str, dict], device_id: str, target: str) -> str | None:
+    """Why the device cannot wait for `target` to be gone, as an error key, or None. `target` needs no rule.
+
+    An access point can have a rule itself, and counts as gone while that has it off duty. So the two may not wait for
+    each other, as with a device that is followed.
+    """
+    if target == device_id:
+        return GONE_SELF
+    return GONE_LOOP if _leads_back(rules, device_id, target) else None
+
+
 def follow_problem(rules: dict[str, dict], device_id: str, target: str) -> str | None:
     """Why the device cannot follow `target`, as an error key, or None. `rules` has the rule of every watched device.
 
@@ -1030,19 +1069,11 @@ def follow_problem(rules: dict[str, dict], device_id: str, target: str) -> str |
         return FOLLOW_GONE
     if rules[target].get("rule") == RULE_MUST_STAY_ON:
         return FOLLOW_MUST_STAY_ON
-    seen, waiting = {target}, [target]
-    while waiting:
-        for nxt in followed(rules.get(waiting.pop(), {})):
-            if nxt == device_id:
-                return FOLLOW_LOOP
-            if nxt not in seen:
-                seen.add(nxt)
-                waiting.append(nxt)
-    return None
+    return FOLLOW_LOOP if _leads_back(rules, device_id, target) else None
 
 
 def follow_order(rules: dict[str, dict]) -> list[str]:
-    """Every watched device once, each after the devices it follows, so one pass settles a whole chain.
+    """Every watched device once, each after the devices it follows or waits for, so one pass settles a whole chain.
 
     No recursion, and a loop (which is refused when a rule is saved, but could be in edited storage) ends
     it: the devices of the loop come in some order.
@@ -1052,7 +1083,7 @@ def follow_order(rules: dict[str, dict]) -> list[str]:
         path = [start]
         while path:
             current = path[-1]
-            first = next((t for t in followed(rules[current]) if t in rules and t not in done and t not in path), None)
+            first = next((t for t in leans_on(rules[current]) if t in rules and t not in done and t not in path), None)
             if first is None or current in done:
                 done.setdefault(path.pop())
             else:
@@ -1088,6 +1119,7 @@ def rule_says_off(
     unit: str = "",
     public: PublicDays | None = None,
     room_name: str = "",
+    gone_name: str = "",
 ) -> tuple[bool, str]:
     """(off duty, reason) for one device's rule. The reason is shown in the log and attributes.
 
@@ -1103,6 +1135,7 @@ def rule_says_off(
     `unit` is for a number rule: the unit of its entity, for the reason. `entity_state` is what the condition reads:
     of one that looks at an attribute, what `attribute_says` makes of that. `public` tells the public holidays, for
     times that treat those in their own way. `room_name` is the name of the room of a room rule.
+    `gone_name` is the name of the device a gone rule looks at, and `answers` whether that one is there.
 
     A condition that is turned round gives the opposite of this, in `_said`. Its minutes are those of the condition
     itself: "not nobody is home for 5 min" ends 5 minutes after the last one left, and holds again as
@@ -1177,6 +1210,11 @@ def rule_says_off(
     if kind == RULE_FOLLOWS:
         is_off, name = followed_off
         return _said(rule, is_off, f"{name} is off duty")
+    if kind == RULE_GONE:
+        minutes = minutes_of(rule)
+        if silent_long(answers, minutes, track, now):
+            return True, f"{gone_name or rule.get(CONF_FOLLOWED)} has been gone for {minutes:g} min"
+        return False, ""
     if kind == RULE_AWAY:
         minutes = minutes_of(rule)
         away = away_long(people or [], minutes, track, now)
@@ -1257,7 +1295,7 @@ def _judge_plain(
     """What tells whether a condition holds at a moment to come, or None when nobody can know that.
 
     The clock, the calendar and the sunsets are known ahead. A plug, an entity, a number, a room, a person, an event, a host,
-    another device and a template are not, and neither is how high the sun stands. The events of a calendar
+    another device, an access point and a template are not, and neither is how high the sun stands. The events of a calendar
     are only known to who has read them: `planned` has them by the entity id of the calendar, for the days
     that are asked about.
     """

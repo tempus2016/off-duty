@@ -50,6 +50,7 @@ from .const import (
     CONF_START_AFTER,
     RULE_AWAY,
     RULE_FOLLOWS,
+    RULE_GONE,
     RULE_MUST_STAY_ON,
     RULE_SUN_DOWN,
     RULE_TEMPLATE,
@@ -157,7 +158,7 @@ def _of_rule(hass: HomeAssistant, rule: dict, user: tuple[str, str]) -> Iterator
         kind = condition.get(CONF_RULE)
         if kind == RULE_SUN_DOWN:
             yield ENTITY, SUN_ENTITY, CONDITION, index
-        elif kind == RULE_FOLLOWS and condition.get(CONF_FOLLOWED):
+        elif kind in (RULE_FOLLOWS, RULE_GONE) and condition.get(CONF_FOLLOWED):
             yield DEVICE, condition[CONF_FOLLOWED], CONDITION, index
         elif kind == RULE_AWAY and not condition.get(CONF_PERSON):
             for person in away_people(hass, condition):

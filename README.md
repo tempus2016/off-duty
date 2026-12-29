@@ -64,6 +64,7 @@ Each watched device has a rule:
 | An entity was not used for a number of hours | The TV in a study where the motion sensor saw nobody for 3 h |
 | A room has been empty for a number of minutes, as all its presence and motion sensors say | A TV that an automation switches off when nobody is in the living room |
 | Another device is off duty | A monitor that is off whenever the PC is |
+| Its access point, switch or repeater is down | The plugs and the camera in a shed whose access point has no power |
 | Somebody is away, or nobody is home | A games console while Alex is away, an office printer while the house is empty |
 | During events of a calendar | A work laptop during the *Nights* events of a shift rota, the TV of a holiday let between bookings |
 | It does not answer on the network | A printer at `192.168.1.40` that has not answered a ping for 2 min. Best together with *its plug is off*, so a real fault is not hidden |
