@@ -1120,6 +1120,11 @@ const REASON_PATTERNS = REASONS.map((text) => {
   N("That entity is not in Home Assistant."),
   N("That calendar shows the days that are worked, not the public holidays. Choose the Workday sensor instead."),
   N("Choose a Workday sensor that is about today and does not count holidays as workdays."),
+  // Of the address of the outside watchdog. See watchdog.py.
+  N("Enter a whole address that begins with https:// or http://."),
+  N("That address has a user name or a password in it. Off Duty does not send those."),
+  N("An address can have 500 characters at most."),
+  N("There is no address to call."),
   // Of the setting that says whether the internet is there.
   N("Choose a sensor that is on while there is a connection."),
   N("That sensor needs the internet itself, so it could never say that it is down."),
@@ -2434,6 +2439,7 @@ class OffDutyPanel extends HTMLElement {
       if (modes) this._drawModes(modes);
       const saved = this._main.querySelector("#savedsaid");
       if (saved) this._drawSaved(saved);
+      this._drawWatchdog();
     } else this._render();
     // A panel that was built anew on Settings: its users are asked for as when the tab is opened.
     if (this._tab === "settings" && !this._users && !this._usersError) this._loadUsers();
@@ -6472,6 +6478,7 @@ class OffDutyPanel extends HTMLElement {
       ${this._data.saved_conditions ? card("s-saved", t("Saved conditions"), this._savedRows()) : ""}
       ${this._data.public_holidays ? card("s-public", t("Public holidays"), this._publicRows()) : ""}
       ${part("s-week", t("Weekly summary"), `<section class="card" id="s-week" tabindex="-1" aria-label="${t("Weekly summary")}">${this._weekly()}</section>`)}
+      ${this._data.watchdog ? card("s-watchdog", t("Outside watchdog"), this._watchdogRows()) : ""}
       ${this._data.energy ? card("s-energy", t("Energy that was not used"), number("price", "energy_price", t("Price of a kWh"), `${t("For the money next to the kWh in the overview. 0 shows no money.")}${counted ? "" : `<br>${t("No device has a figure this month yet. It takes a rule with a plug that measures power, and some hours measured on duty and off duty.")}`}`, this._data.energy_price ?? this._data.energy.price ?? 0, esc(this._data.energy.currency || ""), `${decimal} min="0" max="1000"`)) : ""}
       ${card("s-suggest", t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule.")}</small></span>
         <input id="suggest" name="suggestions" type="checkbox" role="switch" ${suggestions.enabled ? "checked" : ""}></label>${this._history()}`)}
@@ -6488,6 +6495,89 @@ class OffDutyPanel extends HTMLElement {
       <div class="unsaved" hidden><span role="status"></span><button class="btn" type="button" data-do="discard">${t("Discard")}</button><button class="btn fill" type="button" data-do="save-settings">${t("Save")}</button></div>
     </form>`;
     return `<div class="sections"><div><nav aria-label="${t("Settings")}">${parts.map(([id, title]) => `<button type="button" data-do="jump" data-id="${id}">${title}</button>`).join("")}</nav>${form}</div></div>`;
+  }
+
+  /** The address a service outside the house gave, by its host: that is all the server tells of it. See watchdog.py. */
+  _watchdogRows() {
+    const { host } = this._data.watchdog;
+    const button = (what, label, more = "") => `<button class="btn ${more}" type="button" data-do="watchdog-${what}">${label}</button>`;
+    return `<div id="watchdog"><div class="set"><div><b>${t("Hear about it when Home Assistant itself is down")}</b><small>${t("Off Duty calls an address every 5 minutes while all is well. When the calls stop, the service behind that address warns you, for example Healthchecks or Uptime Kuma. The warning comes from that service, not from Off Duty.")}</small></div>${host ? "" : button("ask", t("Set up"), "soft")}</div>
+      ${host ? `<div class="set one"><div><b dir="ltr">${esc(host)}</b><small id="watchdogsaid" role="status">${esc(this._watchdogSaid())}</small></div><div class="adds">${button("test", t("Test"))}${button("ask", t("Change"))}${button("off", t("Remove"))}</div></div>` : ""}</div>`;
+  }
+
+  /** What came of the last call: "The last call arrived. Today 12:03", or why not and when one last did. */
+  _watchdogSaid() {
+    const { code, status, called, arrived } = this._data.watchdog;
+    if (!called) return t("Not called yet.");
+    if (code === "arrived") return t("The last call arrived: {when}", { when: this._when(arrived) });
+    const why =
+      {
+        timeout: N("The last call did not arrive: no answer within 10 seconds."),
+        not_found: N("The last call did not arrive: that server was not found."),
+        no_connection: N("The last call did not arrive: that server cannot be reached."),
+        certificate: N("The last call did not arrive: the certificate of that server is not trusted."),
+        elsewhere: N("The last call did not arrive: the address sends on to another server."),
+        status: N("The last call did not arrive: the answer had status {status}."),
+        offline: N("The last call did not arrive: the internet is down."),
+      }[code] || N("The last call did not arrive.");
+    return [t(why, { status }), arrived && t("One last arrived: {when}", { when: this._when(arrived) })].filter(Boolean).join(" ");
+  }
+
+  /** An update while Settings is open. The buttons only change when there is an address or no longer one. */
+  _drawWatchdog() {
+    const box = this._main.querySelector("#watchdog");
+    if (!box || !this._data.watchdog) return;
+    const said = box.querySelector("#watchdogsaid");
+    if (said && said.previousElementSibling.textContent === this._data.watchdog.host) {
+      const text = this._watchdogSaid();
+      if (said.textContent !== text) said.textContent = text;
+      return;
+    }
+    const focused = box.contains(this.shadowRoot.activeElement);
+    box.outerHTML = this._watchdogRows();
+    if (focused) this._main.querySelector("#watchdog button").focus({ preventScroll: true });
+  }
+
+  _askWatchdog() {
+    this._open(`<h2 id="title" tabindex="-1">${t("Outside watchdog")}</h2>
+      <div class="body"><div class="wakes todo"><label for="watchdog-address"><b>${t("Address to call")}</b></label>
+        <input class="field" id="watchdog-address" name="watchdog_address" type="text" inputmode="url" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="500" placeholder="https://…" aria-describedby="watchdog-private">
+        <small id="watchdog-private">${t("The service gives you this address. Keep it private: whoever has it can say that all is well. After you save it, only the name of its server is shown.")}</small></div>
+        <p>${t("Set the check at the service to a call every 5 minutes, with 10 minutes of grace. Then a restart gives no warning.")}</p></div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        <button class="btn fill" type="button" data-do="watchdog-save">${t("Save")}</button></div>`);
+    // A closed dialog keeps its fields until the next one: not this one.
+    const field = this._dialog.querySelector("[name=watchdog_address]");
+    this._dialog.addEventListener("close", () => (field.value = ""), { once: true });
+  }
+
+  async _saveWatchdog(button) {
+    const field = this._dialog.querySelector("[name=watchdog_address]");
+    await this._run(button, async () => {
+      if (!field.value.trim()) throw mistake(t("Enter a whole address that begins with https:// or http://."), field);
+      try {
+        await this._hass.callWS({ type: "off_duty/watchdog/set", address: field.value });
+      } catch (err) {
+        throw Object.assign(new Error(problem(err)), { field });
+      }
+    });
+  }
+
+  /** Call now, and say what came of it. */
+  async _testWatchdog(button) {
+    const said = this._main.querySelector("#watchdogsaid");
+    button.disabled = true;
+    said.textContent = t("Calling…");
+    let failed = "";
+    try {
+      this._data.watchdog = await this._hass.callWS({ type: "off_duty/watchdog/test" });
+    } catch (err) {
+      failed = t(problem(err));
+    }
+    button.disabled = false;
+    if (!said.isConnected) return;
+    said.textContent = failed || this._watchdogSaid();
+    if (!this._dialog.open) button.focus({ preventScroll: true });
   }
 
   /** The sensor that says whether the internet is there, and what it says now. */
@@ -11505,6 +11595,18 @@ class OffDutyPanel extends HTMLElement {
       }
       case "mode-turn":
         await this._turnMode(id, el.checked);
+        return;
+      case "watchdog-ask":
+        this._askWatchdog();
+        return;
+      case "watchdog-save":
+        await this._saveWatchdog(el);
+        return;
+      case "watchdog-test":
+        await this._testWatchdog(el);
+        return;
+      case "watchdog-off":
+        await this._run(el, () => send("watchdog/set", { address: "" }));
         return;
       case "saved":
       case "saved-new":

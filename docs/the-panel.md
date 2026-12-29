@@ -640,6 +640,7 @@ The list of sections beside the page stays in view and marks where you are. Choo
 | Show the reason in the integration's name | Off | On or off |
 | Energy that was not used: price of a kWh | 0 (no money shown) | 0 to 1000, in the currency of Home Assistant |
 | Sensor for the internet | Not set | A binary sensor that is on while there is a connection |
+| Outside watchdog | Not set | An address that Off Duty calls every 5 minutes |
 | Who sees the panel | Administrators only | For each other user: *Not shown* or *Can look* |
 | Who may control it | Everybody | *Everybody* or *Administrators only* |
 
@@ -648,6 +649,8 @@ The list of sections beside the page stays in view and marks where you are. Choo
 **One alert for one cause** sends one alert that names the hub or the integration when its must-stay-on devices go missing together, not one for each device. [When alerts are grouped, and when not](alerts-and-notifications.md#one-alert-for-one-cause).
 
 **Sensor for the internet** is for devices that work through the cloud. While it is off, they share the alert *The internet is down* when they go missing. Under the field you read what it says now. It is about this house, so it is not in a [file of rules](#rules-as-a-file). [Which sensor to choose, and what it changes](alerts-and-notifications.md#the-internet-is-down).
+
+**Outside watchdog** calls an address every 5 minutes while Home Assistant and Off Duty work, so that a service outside can warn you when that stops. It is saved at once, and the address is not shown again. [How to set it up](alerts-and-notifications.md#outside-watchdog).
 
 **When nobody reacts** sends an alert about a must-stay-on device to other places too, when nobody has reacted to it for a number of minutes. The places are of this house, so they are not in a [file of rules](#rules-as-a-file). [Which alerts, and what counts as a reaction](alerts-and-notifications.md#when-nobody-reacts).
 
@@ -750,7 +753,7 @@ At the bottom of the Settings tab: **Export** and **Import**. For a backup befor
 | --- | --- |
 | Every rule of a device as it is saved, with its [note](rules.md#a-note-and-where-the-device-is-kept) | Where a device is kept, and its serial numbers, MAC and IP addresses |
 | Of each device: its name, the integration it is of, its manufacturer and model, and its ID in this Home Assistant | Anything of an integration's own configuration: passwords, tokens, keys |
-| The rules for labels and rooms, with the name of the label or room | Where alerts are sent (your phones), [who sees the panel](#who-sees-the-panel), [where public holidays come from](#where-public-holidays-come-from) and the [sensor for the internet](alerts-and-notifications.md#the-internet-is-down) |
+| The rules for labels and rooms, with the name of the label or room | Where alerts are sent (your phones), [who sees the panel](#who-sees-the-panel), [where public holidays come from](#where-public-holidays-come-from) , the [sensor for the internet](alerts-and-notifications.md#the-internet-is-down) and the address of the [outside watchdog](alerts-and-notifications.md#outside-watchdog) |
 | Your [modes](modes.md): name, picture, what each does, and its devices | Which of them are on, and the persons, the zone, the calendar and the hours with which one [starts by itself](modes.md#start-by-itself) |
 | Your [saved conditions](rules.md#saved-conditions), with their names | |
 | The settings: boot delay, alert times, the weekly summary, suggestions, and the rest of this tab | The log, and what Off Duty knows about each device (since when, tries, uptime, outages and your notes on them), and [earlier rules](#earlier-rules) |
