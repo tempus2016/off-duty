@@ -12,6 +12,16 @@ While it is unloaded:
 
 A rule can [wait before unloading](rules.md#wait-before-unloading): it then has to hold for a number of minutes first, so a plug that drops out for a moment changes nothing. It can also [run a script first](rules.md#scripts-before-and-after): the integration then stays loaded until the script is done, for at most 10 seconds.
 
+### While an update is being installed
+
+Unloading an integration in the middle of a firmware update could break the installation off. So when an [update entity](https://www.home-assistant.io/integrations/update/) of an integration says that it is installing, Off Duty does not unload that integration. The device is off duty as always, and its row says *kept loaded while an update is being installed*. When the installation is done, the integration is unloaded within a minute.
+
+- **At most 2 hours.** An entity that says "installing" for longer probably hangs, and the integration is unloaded anyway.
+- **A device that restarts** in the middle is unavailable for a while. That counts as installing for 10 minutes.
+- A [script that runs before](rules.md#scripts-before-and-after) the device goes off duty waits as well, because it could cut the power. So does [reloading the integration of a switch that hangs](must-stay-on.md).
+- Off Duty only knows of an installation that Home Assistant shows. It does not see one that you started on the device or in the app of its maker, unless the integration reports it.
+- It cannot help when you switch the plug of the device off yourself.
+
 ## Coming back
 
 When the rule no longer applies, Off Duty waits for the **boot delay** and then sets the integration up. The delay gives the device time to start and join the network. It is 60 seconds by default, and each device can have its own under **More options** in the editor. The highest value is 900 seconds.

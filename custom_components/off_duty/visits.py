@@ -256,6 +256,10 @@ class Visits:
         if ours and not visit.noted and entry.disabled_by is None:
             self._note(entry, states, now - visit.began)
         visit.noted = True
+        if self.manager.updating.holds(entry.entry_id):
+            # Somebody installs one of its updates right now: looked at again after another while.
+            visit.began = now
+            return False
         await self._unload(entry)
         if entry.state in (ConfigEntryState.NOT_LOADED, ConfigEntryState.FAILED_UNLOAD):
             if entry.state is ConfigEntryState.FAILED_UNLOAD:

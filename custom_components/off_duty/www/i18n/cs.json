@@ -2543,5 +2543,9 @@
   "Its devices are parts of one thing and go off together": "Jeho zařízení jsou části jednoho celku a vypínají se společně",
   "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "S volbou „Zahrnout všechna zařízení této integrace“ se jeho integrace uvolní i pro tato: {names}.",
   "Its documentation says that it can take {seconds} s to start": "Podle dokumentace může jeho spuštění trvat {seconds} s",
-  "Source: {site}": "Zdroj: {site}"
+  "Source: {site}": "Zdroj: {site}",
+  "Kept loaded while an update is being installed": "Zůstává načtené, dokud se instaluje aktualizace",
+  "Update waiting, as of {date}: {versions}": "Čeká aktualizace, stav k {date}: {versions}",
+  "Updates": "Aktualizace",
+  "Version {version}": "Verze {version}"
 }

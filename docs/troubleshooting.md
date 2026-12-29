@@ -19,6 +19,7 @@ It is probably [marked only](how-it-works.md#marked-only). Open the device and l
 | *Kept loaded so it can be seen again* | Choose *Set off* again, with a date or *until I wake it* |
 | *Kept loaded for another device* | Another device of the same integration is off *until it is seen again*, or its rule says *Only mark it* |
 | *Kept loaded because a rule reads it* | Nothing. The rule that brings the device back reads an entity of this integration, so without it the device would stay unloaded for ever |
+| *Kept loaded while an update is being installed* | Nothing. It is unloaded when [the update is done](how-it-works.md#while-an-update-is-being-installed), or after 2 hours |
 | *Marked only, integration stays loaded* | The rule says **Only mark it**. Turn that off if you want the integration unloaded |
 
 ## The device stays unavailable although it is on

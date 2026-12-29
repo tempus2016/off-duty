@@ -2300,5 +2300,9 @@
   "Its devices are parts of one thing and go off together": "De apparaten zijn delen van één geheel en gaan samen uit",
   "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "Met ‘Alle apparaten van deze integratie meenemen’ wordt de integratie ook voor deze ontladen: {names}.",
   "Its documentation says that it can take {seconds} s to start": "Volgens de documentatie kan het opstarten {seconds} s duren",
-  "Source: {site}": "Bron: {site}"
+  "Source: {site}": "Bron: {site}",
+  "Kept loaded while an update is being installed": "Blijft geladen zolang een update wordt geïnstalleerd",
+  "Update waiting, as of {date}: {versions}": "Update beschikbaar, gezien op {date}: {versions}",
+  "Updates": "Updates",
+  "Version {version}": "Versie {version}"
 }

@@ -1017,7 +1017,7 @@ An integration that is unloaded all winter does nothing at all. Two things can g
 | Setting | When | What for |
 | --- | --- | --- |
 | **Keep its login alive** | After so many days, 7 to 60, in which the integration did not run | Many cloud services forget a login that is not used for some weeks. Using it for a minute renews it. A login that has expired is found now, and not on the first warm day |
-| **Look for updates** | Once a month | The row of the device in the Overview says *update waiting: 2.1.0*. Off Duty only reads that. It never installs anything |
+| **Look for updates** | Once a month | The row of the device in the Overview says which version waited and on which day that was: *update waiting, as of Mon 7 Dec: 2.1.0*. Off Duty only reads that. It never installs anything |
 
 ### What happens in that minute
 

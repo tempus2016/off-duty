@@ -2546,5 +2546,9 @@
   "Its devices are parts of one thing and go off together": "Его устройства — части одного целого и выключаются вместе",
   "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "С «Включить все устройства этой интеграции» интеграция выгружается и для этих: {names}.",
   "Its documentation says that it can take {seconds} s to start": "По документации запуск может занять {seconds} с",
-  "Source: {site}": "Источник: {site}"
+  "Source: {site}": "Источник: {site}",
+  "Kept loaded while an update is being installed": "Остаётся загруженным, пока устанавливается обновление",
+  "Update waiting, as of {date}: {versions}": "Доступно обновление, по данным на {date}: {versions}",
+  "Updates": "Обновления",
+  "Version {version}": "Версия {version}"
 }

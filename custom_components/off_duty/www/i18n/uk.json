@@ -2546,5 +2546,9 @@
   "Its devices are parts of one thing and go off together": "Його пристрої є частинами одного цілого й вимикаються разом",
   "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "З «Включити всі пристрої цієї інтеграції» інтеграція вивантажується і для цих: {names}.",
   "Its documentation says that it can take {seconds} s to start": "За документацією запуск може тривати {seconds} с",
-  "Source: {site}": "Джерело: {site}"
+  "Source: {site}": "Джерело: {site}",
+  "Kept loaded while an update is being installed": "Лишається завантаженим, доки встановлюється оновлення",
+  "Update waiting, as of {date}: {versions}": "Доступне оновлення, станом на {date}: {versions}",
+  "Updates": "Оновлення",
+  "Version {version}": "Версія {version}"
 }

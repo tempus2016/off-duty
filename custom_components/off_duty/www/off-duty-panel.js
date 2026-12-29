@@ -944,6 +944,7 @@ const REASONS = [
   N("Kept loaded for another device: marked only"),
   N("Kept loaded because a rule reads it: marked only"),
   N(MARKED_ONLY),
+  N("Kept loaded while an update is being installed"),
   N("{count} switched off: {automations}"),
   N("{count} switched on again: {automations}"),
   N("Could not switch off {entity}"),
@@ -5313,6 +5314,21 @@ class OffDutyPanel extends HTMLElement {
     return said ? `<small class="about">${esc(said)}</small>` : "";
   }
 
+  /** "Update waiting: 8.1", as the entities of a device that is loaded say now. The versions are texts of its integration. */
+  _updateLine(device) {
+    const found = device.updates_now || [];
+    return found.length ? `<small class="about">${esc(t("Update waiting: {versions}", { versions: `\u2068${found.map((one) => one.version).join(", ")}\u2069` }))}</small>` : "";
+  }
+
+  /** On the page of a device: each update that waits, with the way to Home Assistant's own dialog for it. */
+  _updatesPart(d) {
+    const rows = (d.updates_now || []).map(({ entity, version }) => {
+      const name = this._entityName(entity);
+      return `<div class="row"><div class="what"><span><b>${esc(name)}</b><small>${esc(t("Version {version}", { version: `\u2068${version}\u2069` }))}</small></span></div><button class="btn" type="button" data-do="more-info" data-id="${esc(entity)}" aria-label="${t("Open")}: ${esc(name)}">${t("Open")}</button></div>`;
+    });
+    return rows.length ? `<h3 tabindex="-1">${t("Updates")}</h3>${rows.join("")}` : "";
+  }
+
   /** The row of a device, or of a suggestion. A device can be pinned from it: see _pinMenu. */
   _row(device, text, button = "", kind = "", under = "") {
     const watched = device.off_duty !== undefined;
@@ -5324,7 +5340,7 @@ class OffDutyPanel extends HTMLElement {
     if (this._onPage) return `<div class="row ${kind}"><div class="what"><span><b>${this._onPage}</b>${said}${this._planLine(device)}${under}</span></div>${button}</div>`;
     return `<div class="row ${kind}" ${watched ? `data-row="${esc(device.id)}"` : ""}>${this._pickBox(device)}<button class="open" data-do="${watched ? "device" : device.kind === "better" ? "better" : "edit"}" data-id="${esc(device.id)}"${this._within()}>
       <span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon>${dots}</span>
-      <span><b>${esc(this._name(device.id, device.name))}</b>${said}${device.from ? "" : this._noteLine(device.rule)}${this._planLine(device)}${under}</span></button>${menu ? `<span class="side pins">${button}${menu}</span>` : button}</div>`;
+      <span><b>${esc(this._name(device.id, device.name))}</b>${said}${device.from ? "" : this._noteLine(device.rule)}${this._planLine(device)}${watched ? this._updateLine(device) : ""}${under}</span></button>${menu ? `<span class="side pins">${button}${menu}</span>` : button}</div>`;
   }
 
   /** What tells the controls of the row in Pinned from the same ones in the section of the device. */
@@ -5346,7 +5362,8 @@ class OffDutyPanel extends HTMLElement {
     const kept = place ? `<small class="about">${t("Kept in: {place}", { place: `<bdi>${esc(place)}</bdi>` })}</small>` : "";
     if (d.lent) return this._row(d, [this._lentSaid(d.lent), note, autos, this._from(d)].filter(Boolean).join(" · "), this._button("lent-back", d, t("It is back")), "", kept);
     // What waited for it at the last look. The versions are texts of its integration.
-    const update = d.updates?.length ? lower(t("Update waiting: {versions}", { versions: `\u2068${d.updates.join(", ")}\u2069` })) : "";
+    const versions = `\u2068${(d.updates || []).join(", ")}\u2069`;
+    const update = !d.updates?.length ? "" : lower(d.updates_at ? t("Update waiting, as of {date}: {versions}", { date: this._dayAt(d.updates_at, false), versions }) : t("Update waiting: {versions}", { versions }));
     return this._row(d, [this._reason(d.reason), since, note, update, autos, this._from(d), this._askSaid(d)].filter(Boolean).join(" · "), this._onlyLooks() ? this._askButton(d) : this._button("wake", d, t("Wake"), t("Wake now")), "", kept);
   }
 
@@ -9464,7 +9481,7 @@ class OffDutyPanel extends HTMLElement {
       const where = [this._area(d.id), d.integration].filter(Boolean).join(" · ");
       this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button>
           <h2 id="title" tabindex="-1">${esc(this._name(d.id, d.name))}<small>${esc(where)}</small></h2>${this._pinButton(d.id)}</div>
-        <div class="body" data-page>${["state", "why", "uptime", "rule", "outages", "months", "week", "log"].map((part) => `<section data-part="${part}"></section>`).join("")}</div>
+        <div class="body" data-page>${["state", "updates", "why", "uptime", "rule", "outages", "months", "week", "log"].map((part) => `<section data-part="${part}"></section>`).join("")}</div>
         <div class="acts"><button class="btn" type="button" data-do="close">${t("Close")}</button><span class="gap"></span>${this._onlyLooks() ? "" : `<button class="btn fill" type="button" data-do="edit" data-id="${esc(d.id)}">${t("Change rule")}</button>`}</div>`, "full device");
     }
     const parts = this._pageParts(d);
@@ -9519,6 +9536,7 @@ class OffDutyPanel extends HTMLElement {
     const outages = looks ? "" : this._outagesFold(d);
     return {
       state: { html: state },
+      updates: { html: this._updatesPart(d) },
       why: { html: why, key: String(Boolean(why)) },
       uptime: { html: figure ? `${head(t("Uptime"))}<div class="up">${figure}${days}</div>` : "" },
       rule: { html: rule },
@@ -11062,6 +11080,10 @@ class OffDutyPanel extends HTMLElement {
           await send("suggestions/ignore", { device_id: id, about: "rule" });
           this._toast(t("Ignored. Settings can suggest it again."));
         });
+        return;
+      case "more-info":
+        // Home Assistant's own dialog, as every card opens it. Whatever is installed is installed there.
+        this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: id } }));
         return;
       case "noisy-ignore":
         await this._run(el, async () => {

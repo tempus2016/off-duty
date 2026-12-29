@@ -2186,5 +2186,9 @@
   "Its devices are parts of one thing and go off together": "它的设备是同一个整体的部件，会一起关闭",
   "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "启用“包括此集成的所有设备”后，以下设备的集成也会被卸载：{names}。",
   "Its documentation says that it can take {seconds} s to start": "其文档称启动可能需要 {seconds} 秒",
-  "Source: {site}": "来源：{site}"
+  "Source: {site}": "来源：{site}",
+  "Kept loaded while an update is being installed": "正在安装更新，因此保持加载",
+  "Update waiting, as of {date}: {versions}": "有可用更新（截至 {date}）：{versions}",
+  "Updates": "更新",
+  "Version {version}": "版本 {version}"
 }

@@ -2300,5 +2300,9 @@
   "Its devices are parts of one thing and go off together": "Os dispositivos são partes de uma só coisa e desligam-se juntos",
   "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "Com «Incluir todos os dispositivos desta integração», a integração também é descarregada para estes: {names}.",
   "Its documentation says that it can take {seconds} s to start": "Segundo a documentação, pode demorar {seconds} s a arrancar",
-  "Source: {site}": "Fonte: {site}"
+  "Source: {site}": "Fonte: {site}",
+  "Kept loaded while an update is being installed": "Fica carregada enquanto uma atualização é instalada",
+  "Update waiting, as of {date}: {versions}": "Atualização à espera, vista em {date}: {versions}",
+  "Updates": "Atualizações",
+  "Version {version}": "Versão {version}"
 }

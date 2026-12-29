@@ -2231,5 +2231,9 @@
   "Its devices are parts of one thing and go off together": "Cihazları tek bir bütünün parçalarıdır ve birlikte kapanır",
   "With “Include all devices of this integration”, its integration is unloaded for these too: {names}.": "“Bu entegrasyonun tüm cihazlarını dahil et” ile entegrasyonu şunlar için de kaldırılır: {names}.",
   "Its documentation says that it can take {seconds} s to start": "Belgelerine göre başlaması {seconds} sn sürebilir",
-  "Source: {site}": "Kaynak: {site}"
+  "Source: {site}": "Kaynak: {site}",
+  "Kept loaded while an update is being installed": "Bir güncelleme kurulurken yüklü kalıyor",
+  "Update waiting, as of {date}: {versions}": "Bekleyen güncelleme, {date} itibarıyla: {versions}",
+  "Updates": "Güncellemeler",
+  "Version {version}": "Sürüm {version}"
 }

@@ -676,3 +676,6 @@ ATTR_UNTIL: Final = "until"
 ATTR_UNTIL_SEEN: Final = "until_seen"
 ATTR_MINUTES: Final = "minutes"
 ATTR_UNTIL_TIME: Final = "until_time"
+
+# Why an integration stays loaded for now. Not for readers: see access.py and update_guard.py.
+NOTE_INSTALLING = "Kept loaded while an update is being installed"
