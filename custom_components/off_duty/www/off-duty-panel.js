@@ -3777,7 +3777,7 @@ class OffDutyPanel extends HTMLElement {
     const said = new Set([...slow, ...wrong, ...dated, ...idle, ...gone].map((d) => d.id));
     const loud = this._loud().filter((d) => !said.has(d.id));
     // Suggestions are things to decide: not for somebody who may only look.
-    const suggestions = this._onlyLooks() ? "" : this._suggestions([...this._data.suggestions.items, ...slow, ...wrong, ...dated, ...loud, ...idle, ...gone, ...this._tidy(), ...this._newOnes()]);
+    const suggestions = this._onlyLooks() ? "" : this._suggestions([...this._data.suggestions.items, ...slow, ...wrong, ...dated, ...loud, ...idle, ...gone, ...this._tidy(), ...this._newOnes(), ...this._wholes()]);
     if (!devices.length && !this._data.groups.length) {
       if (this._onlyLooks()) return `<div class="card big"><h2>${t("No devices yet")}</h2><p>${t("An administrator has not added a device yet.")}</p></div>`;
       return `${suggestions}<div class="card big"><h2>${t("No devices yet")}</h2>
@@ -5285,7 +5285,8 @@ class OffDutyPanel extends HTMLElement {
     const rank = (d) => Object.keys(WATCH).indexOf(d.signal);
     // A rule to tidy away is the least urgent of all: last.
     const later = ["watch", "unused", "forgotten", "tidy", "new"];
-    const sorted = [...items.filter((d) => !later.includes(d.kind)).sort(byName), ...items.filter((d) => d.kind === "watch").sort((a, b) => rank(a) - rank(b) || byName(a, b)), ...items.filter((d) => ["unused", "forgotten"].includes(d.kind)).sort(byName), ...items.filter((d) => d.kind === "tidy")];
+    // An integration that is gone as a whole is a fault, and stands for many devices: first.
+    const sorted = [...items.filter((d) => d.kind === "cause").sort(byName), ...items.filter((d) => d.kind !== "cause" && !later.includes(d.kind)).sort(byName), ...items.filter((d) => d.kind === "watch").sort((a, b) => rank(a) - rank(b) || byName(a, b)), ...items.filter((d) => ["unused", "forgotten"].includes(d.kind)).sort(byName), ...items.filter((d) => d.kind === "tidy")];
     // And after all of them what is only a question, about a device that is new: the newest first, as the server has them.
     const few = [...sorted.slice(0, FEW), ...items.filter((d) => d.kind === "new").slice(0, FEW_NEW)].slice(0, FEW);
     sorted.push(...items.filter((d) => d.kind === "new"));
@@ -5304,6 +5305,38 @@ class OffDutyPanel extends HTMLElement {
   _tidy() {
     // An Off Duty from before this, until Home Assistant has restarted, does not have them.
     return (this._data.suggestions.tidy || []).map((advice) => ({ kind: "tidy", advice }));
+  }
+
+  /** The integrations most of whose devices went away together (scanner.py), one line each. */
+  _wholes() {
+    // An Off Duty from before this, until Home Assistant has restarted, does not have them.
+    return (this._data.suggestions.causes || []).map((d) => ({ ...d, kind: "cause" }));
+  }
+
+  /** "TP-Link Router: 150 devices are unavailable". */
+  _wholeTitle({ devices, integration }) {
+    return tn(devices, "", "{name}: {n} devices are unavailable", { name: integration });
+  }
+
+  _wholeRow(d) {
+    const act = `data-do="cause" data-id="${esc(d.id)}"`;
+    return `<div class="row"><button class="open" ${act}>
+      <span class="ico"><ha-icon aria-hidden="true" icon="mdi:lan-disconnect"></ha-icon></span>
+      <span><b>${esc(this._wholeTitle(d))}</b><small>${esc(t("Since {when}, all at once · is the integration still working?", { when: this._when(d.since) }))}</small></span></button>
+      <button class="btn" ${act} aria-label="${t("Review")}: ${esc(this._wholeTitle(d))}">${t("Review")}</button></div>`;
+  }
+
+  /** An integration that is gone as a whole: look at it, or say that it is off on purpose. */
+  _askWhole(id) {
+    const line = this._wholes().find((d) => d.id === id);
+    if (!line) return;
+    const link = `/config/integrations/integration/${encodeURIComponent(line.domain)}`;
+    this._open(`<h2 id="title" tabindex="-1">${esc(this._wholeTitle(line))}<small class="whose">${esc(t("since {when}", { when: this._when(line.since) }))}</small></h2>
+      <div class="body"><p>${t("They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.")}</p>
+        ${line.domain ? `<p><a class="goes" href="${esc(link)}">${t("Open the integration in Home Assistant")}</a></p>` : ""}
+        ${line.rule ? `<p>${esc(t("Is {name} off on purpose? Then choose a rule for it.", { name: this._name(line.id, line.name) }))}</p>` : ""}</div>
+      <div class="acts"><button class="btn" type="button" data-do="cause-ignore" data-id="${esc(id)}">${t("Ignore until it is back")}</button><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Close")}</button>
+        ${line.rule ? `<button class="btn fill" type="button" data-do="edit" data-id="${esc(id)}">${t("Choose a rule")}</button>` : ""}</div>`);
   }
 
   /** The devices that are new in Home Assistant (new_devices.py): one, or a line for several. */
@@ -5433,6 +5466,7 @@ class OffDutyPanel extends HTMLElement {
 
   _suggestionRow(d) {
     if (d.kind === "tidy") return this._tidyRow(d);
+    if (d.kind === "cause") return this._wholeRow(d);
     if (d.kind === "new") return this._newRow(d);
     const [text, more] = this._evidence(d);
     if (d.kind === "watch") return this._row(d, text, this._button("watch", d, t("Watch it")));
@@ -7625,7 +7659,8 @@ class OffDutyPanel extends HTMLElement {
 
   /** The part of Settings about suggestions that is not a setting. */
   _history() {
-    const { enabled, at, ignored, items, tidy_ignored: places } = this._data.suggestions;
+    const { enabled, at, ignored, tidy_ignored: places } = this._data.suggestions;
+    const items = [...this._data.suggestions.items, ...this._wholes()];
     if (!enabled) return `<div id="history" hidden></div>`;
     const result = this._looking ? t("Looking…") : t(this._lookFailed) || (at ? tn(items.length, "Last looked {when}: {n} suggestion", "Last looked {when}: {n} suggestions", { when: this._when(at) }) : t("Looks for the first time 2 minutes after a start"));
     const busy = this._looking ? "disabled" : "";
@@ -12136,6 +12171,15 @@ class OffDutyPanel extends HTMLElement {
       }
       case "look":
         await this._look("scan");
+        return;
+      case "cause":
+        this._askWhole(id);
+        return;
+      case "cause-ignore":
+        await this._run(el, async () => {
+          await send("suggestions/ignore", { device_id: id, about: "cause" });
+          this._toast(t("Ignored. Settings can suggest it again."));
+        });
         return;
       case "new":
         this._askNew(id);

@@ -2703,5 +2703,16 @@
   "Token": "Token",
   "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "S http:// může token přečíst kdokoli po cestě. Používejte ho jen ve vlastní síti nebo přes VPN.",
   "pointless connection attempts avoided today (about)": "zbytečných pokusů o připojení, kterým se dnes předešlo (přibližně)",
-  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Ušetřené pokusy o připojení: když je zařízení vypnuté, Home Assistant se k němu běžně pokouší připojit stále znovu a každý pokus selže. Off Duty tomu zabrání, dokud je zařízení vypnuté. Pokusy, které neproběhly, nelze spočítat. Počítá se z doby, po kterou byla každá integrace dnes uvolněná, a z toho, jak Home Assistant zkouší znovu, když se integrace nemůže připojit: po 5, 10, 20 sekundách a tak dále, pak každých 10 minut. Integrace, která zůstává načtená, to může zkoušet častěji i méně často. O půlnoci začíná od 0."
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Ušetřené pokusy o připojení: když je zařízení vypnuté, Home Assistant se k němu běžně pokouší připojit stále znovu a každý pokus selže. Off Duty tomu zabrání, dokud je zařízení vypnuté. Pokusy, které neproběhly, nelze spočítat. Počítá se z doby, po kterou byla každá integrace dnes uvolněná, a z toho, jak Home Assistant zkouší znovu, když se integrace nemůže připojit: po 5, 10, 20 sekundách a tak dále, pak každých 10 minut. Integrace, která zůstává načtená, to může zkoušet častěji i méně často. O půlnoci začíná od 0.",
+  "{name}: {n} devices are unavailable": {
+    "one": "{name}: {n} zařízení je nedostupné",
+    "few": "{name}: {n} zařízení jsou nedostupná",
+    "many": "{name}: {n} zařízení je nedostupných",
+    "other": "{name}: {n} zařízení je nedostupných"
+  },
+  "Since {when}, all at once · is the integration still working?": "Od {when}, všechna najednou · funguje integrace ještě?",
+  "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "Všechna zmizela ve stejný okamžik, takže příčina je nejspíš jedna: integrace, nebo zařízení, přes které se připojuje.",
+  "Open the integration in Home Assistant": "Otevřít integraci v Home Assistantu",
+  "Is {name} off on purpose? Then choose a rule for it.": "Je {name} vypnuto záměrně? Pak pro něj vyberte pravidlo.",
+  "Ignore until it is back": "Ignorovat, dokud se nevrátí"
 }

@@ -2706,5 +2706,16 @@
   "Token": "Token",
   "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "Z http:// każdy po drodze może odczytać token. Używaj go tylko we własnej sieci lub przez VPN.",
   "pointless connection attempts avoided today (about)": "zbędne próby połączenia, których dziś uniknięto (około)",
-  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Uniknięte próby połączenia: gdy urządzenie jest wyłączone, Home Assistant zwykle wciąż próbuje się z nim połączyć i każda próba się nie udaje. Off Duty zapobiega temu, dopóki urządzenie jest wyłączone. Prób, których nie było, nie da się policzyć. Liczba jest wyliczona z czasu, przez który każda integracja była dziś wyładowana, i z tego, jak Home Assistant ponawia próby, gdy integracja nie może się połączyć: po 5, 10, 20 sekundach i tak dalej, potem co 10 minut. Integracja, która pozostaje załadowana, może próbować częściej lub rzadziej. O północy liczenie zaczyna się od 0."
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Uniknięte próby połączenia: gdy urządzenie jest wyłączone, Home Assistant zwykle wciąż próbuje się z nim połączyć i każda próba się nie udaje. Off Duty zapobiega temu, dopóki urządzenie jest wyłączone. Prób, których nie było, nie da się policzyć. Liczba jest wyliczona z czasu, przez który każda integracja była dziś wyładowana, i z tego, jak Home Assistant ponawia próby, gdy integracja nie może się połączyć: po 5, 10, 20 sekundach i tak dalej, potem co 10 minut. Integracja, która pozostaje załadowana, może próbować częściej lub rzadziej. O północy liczenie zaczyna się od 0.",
+  "{name}: {n} devices are unavailable": {
+    "one": "{name}: {n} urządzenie jest niedostępne",
+    "few": "{name}: {n} urządzenia są niedostępne",
+    "many": "{name}: {n} urządzeń jest niedostępnych",
+    "other": "{name}: {n} urządzeń jest niedostępnych"
+  },
+  "Since {when}, all at once · is the integration still working?": "Od {when}, wszystkie naraz · czy integracja nadal działa?",
+  "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "Wszystkie zniknęły w tej samej chwili, więc przyczyna jest pewnie jedna: integracja albo urządzenie, przez które się łączy.",
+  "Open the integration in Home Assistant": "Otwórz integrację w Home Assistant",
+  "Is {name} off on purpose? Then choose a rule for it.": "Czy {name} jest celowo wyłączone? Wybierz wtedy regułę.",
+  "Ignore until it is back": "Ignoruj, dopóki nie wróci"
 }

@@ -7,7 +7,7 @@ import logging
 import re
 import time
 from collections.abc import Callable
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.light import ATTR_SUPPORTED_COLOR_MODES, ColorMode
@@ -24,13 +24,14 @@ from homeassistant.util import dt as dt_util
 
 from .companions import Companions
 from .const import CONF_SUGGESTIONS, DOMAIN, NEVER_UNLOAD, SUGGESTION_LABEL, SUN_ENTITY
-from .devices import device_entities, device_name, is_own_entity, telling_entities
+from .devices import above, device_entities, device_name, is_own_entity, telling_entities
 from .groups import name_of
 from .hosts import find_host
 from .seasonal import look as look_seasons
 from .suggestions import (
     HISTORY_DAYS,
     MIN_MATCHES,
+    MIN_TOGETHER,
     OFFLINE_DAYS,
     WATCH_CLASSES,
     WATCH_SIGNALS,
@@ -41,6 +42,7 @@ from .suggestions import (
     read_power,
     rule_for,
     suggest,
+    together,
 )
 from .sun import sun_events
 
@@ -82,6 +84,10 @@ class SuggestionScanner:
         self.manager = manager
         self.at: datetime | None = None
         self.items: list[dict[str, Any]] = []
+        # The integrations most of whose devices went away together: config entry id -> since and device ids.
+        self.causes: dict[str, dict[str, Any]] = {}
+        # The ones of those somebody ignored, until they are back.
+        self.ignored_causes: set[str] = set()
         # How long the last look took, in seconds. None for one from before this was kept.
         self.took: float | None = None
         self.ignored: set[str] = set()
@@ -108,6 +114,16 @@ class SuggestionScanner:
     def restore(self, saved: dict[str, Any]) -> None:
         self.at = dt_util.parse_datetime(saved["at"]) if saved.get("at") else None
         self.items = list(saved.get("items", []))
+        causes = saved.get("causes")
+        self.causes = {
+            entry_id: cause
+            for entry_id, cause in (causes.items() if isinstance(causes, dict) else ())
+            if isinstance(cause, dict)
+            and isinstance(cause.get("since"), (int, float))
+            and isinstance(cause.get("devices"), list)
+        }
+        quiet = saved.get("ignored_causes")
+        self.ignored_causes = {i for i in quiet if isinstance(i, str)} if isinstance(quiet, list) else set()
         took = saved.get("took")
         self.took = float(took) if isinstance(took, (int, float)) and not isinstance(took, bool) else None
         self.ignored = set(saved.get("ignored", []))
@@ -134,6 +150,8 @@ class SuggestionScanner:
                 if self._ignored_gone
                 else {}
             ),
+            **({"causes": self.causes} if self.causes else {}),
+            **({"ignored_causes": sorted(self.ignored_causes)} if self.ignored_causes else {}),
             **({"ignored_tidy": sorted(self.ignored_tidy)} if self.ignored_tidy else {}),
             **({"ignored_seasons": sorted(self.ignored_seasons)} if self.ignored_seasons else {}),
         }
@@ -209,6 +227,7 @@ class SuggestionScanner:
             c.device_id: sensors
             for c in candidates
             if not c.only_watch
+            and not c.only_tracked
             and None not in c.entities.values()
             and (sensors := [e.entity_id for e in telling_entities(self.hass, c.device_id) if _counted(e)])
         }
@@ -219,7 +238,7 @@ class SuggestionScanner:
         # Without the sun of Home Assistant there is no rule to suggest.
         sun = sun_events(self.hass, now, back=days + 1) if self.hass.states.get(SUN_ENTITY) else ([], [])
 
-        def look() -> list[dict[str, Any]]:
+        def look() -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
             history = read_history(self.hass, entities, plugs, start, unknown=True)
             # Only for devices that went offline often enough: most never do.
             meters = {
@@ -238,15 +257,16 @@ class SuggestionScanner:
             # Apart: of an entity that is judged itself, the history above has only the outages.
             said = read_history(self.hass, [], sorted(others), start) if others else {}
             found = suggest(candidates, history, now.timestamp(), days, power, tz, sun, said)
+            found, causes = together(candidates, found, now.timestamp())
             seasons = look_seasons(self.hass, away, witnesses, now.timestamp(), tz) if away else []
             # Dates say more than "it is offline". A plug or the like says why, so that goes first.
             told = {item["device_id"] for item in found if item["kind"] not in ("offline", "network")}
             seasons = [item for item in seasons if item["device_id"] not in told]
             seasonal = {item["device_id"] for item in seasons}
-            return [item for item in found if item["device_id"] not in seasonal] + seasons
+            return [item for item in found if item["device_id"] not in seasonal] + seasons, causes
 
         try:
-            items = await recorder.async_add_executor_job(look)
+            items, causes = await recorder.async_add_executor_job(look)
         except Exception as err:
             _LOGGER.warning("Could not read the history for suggestions: %s", err)
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="history_failed") from err
@@ -258,6 +278,13 @@ class SuggestionScanner:
         # A restart writes every state again, so a long outage can look new. A device that was
         # suggested for being offline stays suggested until it is back.
         gone = {c.device_id for c in candidates if None not in c.entities.values()}
+        # The same goes for an integration that is gone as a whole.
+        for entry_id, cause in self.causes.items():
+            still = [device_id for device_id in cause["devices"] if device_id in gone]
+            if entry_id not in causes and len(still) >= MIN_TOGETHER:
+                causes[entry_id] = {**cause, "devices": still}
+        gone -= {device_id for cause in causes.values() for device_id in cause["devices"]}
+        gone -= {c.device_id for c in candidates if c.only_tracked}
         gone -= {item["device_id"] for item in items}
         # Without its chart: that one ended at the time of the scan that made it.
         items += [
@@ -268,6 +295,8 @@ class SuggestionScanner:
         self.at = now
         self.took = round(time.monotonic() - began, 2)
         self.items = items
+        self.causes = causes
+        self.ignored_causes &= {*causes, *self._entries_that_fail()}
         self._changed()
 
     async def _that_answer(self, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -331,9 +360,24 @@ class SuggestionScanner:
                     seen=seen,
                     has_host=not hub and find_host(self.hass, device.id) is not None,
                     sources=() if hub else companions.of(device.id),
+                    only_tracked=not hub and self._only_tracked(device.id),
+                    entry_id=entry.entry_id,
                 )
             )
         return found
+
+    def _only_tracked(self, device_id: str) -> bool:
+        """True for a device that only has a tracker, such as each phone a router ever saw. A rule does nothing there."""
+        # Home Assistant adds the tracker of a device it does not know as disabled, and then there is nothing else.
+        entities = telling_entities(self.hass, device_id) or device_entities(
+            er.async_get(self.hass), device_id, disabled=True
+        )
+        return bool(entities) and all(entity.domain == "device_tracker" for entity in entities)
+
+    def _entries_that_fail(self) -> set[str]:
+        """The config entries that cannot connect now."""
+        found = (self.manager.integration(item["device_id"])[1] for item in self.manager.failing.items())
+        return {entry.entry_id for entry in found if entry}
 
     def _witnesses(self) -> list[str]:
         """Sensors that have a number now: their statistics tell when Home Assistant was running."""
@@ -438,6 +482,7 @@ class SuggestionScanner:
     def snapshot(self) -> dict[str, Any]:
         """What the panel shows. Labels are looked up here, so a new one shows up without a scan."""
         items: dict[str, dict[str, Any]] = {}
+        causes: list[dict[str, Any]] = []
         if self.enabled:
             dev_reg = dr.async_get(self.hass)
             for device in dr.async_entries_for_label(dev_reg, SUGGESTION_LABEL):
@@ -454,6 +499,9 @@ class SuggestionScanner:
                 if item["kind"] not in ("offline", "network") or item["device_id"] not in failing:
                     items[item["device_id"]] = item
             items = {k: v for k, v in items.items() if (d := dev_reg.async_get(k)) and self._open(d)}
+            # A look from before this was known can still have clients of a router.
+            items = {k: v for k, v in items.items() if v["kind"] != "offline" or not self._only_tracked(k)}
+            items, causes = self._one_line_each(items)
             # The device it would follow is not watched any more.
             items = {k: v for k, v in items.items() if v["kind"] != "follows" or v["device"] in self.manager.devices}
             # Advice comes after what saves noise now, strongest first. The panel shows a few at a time.
@@ -475,8 +523,11 @@ class SuggestionScanner:
             + self.manager.better_ignored
             + self.manager.season_ignored
             + self.manager.new_devices.left_out
-            + self.manager.noisy.left_out,
+            + self.manager.noisy.left_out
+            + len(self.ignored_causes),
             "items": [self._describe(item) for item in items.values()],
+            # Integrations that are gone as a whole, one line each. Not in `items`: it is a fault, not a rule to make.
+            "causes": causes,
             # New devices to ask about. Not in `items`: the summary counts those, and tells them.
             "new": self.manager.new_devices.lines({*items, *(item["id"] for item in noisy)}) if self.enabled else [],
             # Integrations that fill the log while their device is away. Not in `items` either: the count is an estimate.
@@ -485,6 +536,54 @@ class SuggestionScanner:
             "tidy": self._tell_tidy(),
             "tidy_ignored": sum(name_of(self.hass, *key.split(":", 1)) is not None for key in self.ignored_tidy),
         }
+
+    def _one_line_each(
+        self, items: dict[str, dict[str, Any]]
+    ) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
+        """Take the devices out whose whole integration is gone, and give one line for each such integration."""
+        dev_reg = dr.async_get(self.hass)
+        causes = {}
+        for entry_id, cause in self.causes.items():
+            there = [d for i in cause["devices"] if (d := dev_reg.async_get(i)) and self._open(d)]
+            if len(there) >= MIN_TOGETHER and self._still_gone(there):
+                causes[entry_id] = (datetime.fromtimestamp(cause["since"], UTC).isoformat(), there)
+        # One that cannot connect says so itself, without any history.
+        failing: dict[str, list[dict[str, Any]]] = {}
+        for item in items.values():
+            if item["kind"] == "failing" and (device := dev_reg.async_get(item["device_id"])):
+                failing.setdefault(device.config_entry_id, []).append(item)
+        for entry_id, found in failing.items():
+            if len(found) >= MIN_TOGETHER:
+                there = [d for item in found if (d := dev_reg.async_get(item["device_id"]))]
+                causes[entry_id] = (found[0]["since"], there)
+        explained = {device.id for _, there in causes.values() for device in there}
+        left = {k: v for k, v in items.items() if k not in explained or v["kind"] not in ("failing", "offline")}
+        lines = []
+        for entry_id, (since, there) in causes.items():
+            if entry_id in self.ignored_causes:
+                continue
+            # The one the others are connected through stands for them, else the first by name.
+            hubs = [above(device) for device in there]
+            things = [device for device in there if not self._only_tracked(device.id)]
+            main = min(things or there, key=lambda d: (-hubs.count(d.id), device_name(d)))
+            integration, entry = self.manager.integration(main.id)
+            lines.append(
+                {
+                    "id": main.id,
+                    "name": device_name(main),
+                    "integration": integration,
+                    "domain": entry.domain if entry else "",
+                    "devices": len(there),
+                    "since": since,
+                    # Clients of a router get no rule.
+                    "rule": bool(things),
+                }
+            )
+        return left, lines
+
+    def _still_gone(self, devices: list[dr.DeviceEntry]) -> bool:
+        """The history is read once a day: an integration that is back since then needs no line any more."""
+        return any(judged and None not in judged.values() for d in devices[:3] if (judged := self.judged_by(d.id)))
 
     def _describe(self, item: dict[str, Any]) -> dict[str, Any]:
         device = dr.async_get(self.hass).async_get(item["device_id"])
@@ -528,6 +627,13 @@ class SuggestionScanner:
         self._changed()
 
     @callback
+    def async_ignore_cause(self, device_id: str) -> None:
+        """Say no more about the integration of this device being gone, until it is back."""
+        if device := dr.async_get(self.hass).async_get(device_id):
+            self.ignored_causes.add(device.config_entry_id)
+            self._changed()
+
+    @callback
     def async_ignore_tidy(self, key: str) -> None:
         self.ignored_tidy.add(key)
         self._changed()
@@ -546,6 +652,7 @@ class SuggestionScanner:
     def async_forget_ignored(self) -> None:
         self.ignored.clear()
         self.ignored_tidy.clear()
+        self.ignored_causes.clear()
         self.manager.forget_boot_ignored()
         self.manager.forget_unused_kept()
         self.manager.forget_forgotten_kept()

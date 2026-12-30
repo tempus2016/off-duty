@@ -551,7 +551,7 @@ export const createHouse = ({ panel, changed = () => {}, say = () => {}, now = D
       never_unload: ["mqtt", "zha", "zwave_js"], week: { unloaded: count("unloaded"), set_up: count("set_up"), failed: 0, cut_at: null },
       figures: { tries: unloadedToday.reduce((sum, one) => sum + tries(((one.end ?? at - (at % MINUTE)) - one.start) / 1000) - (one.start < today ? tries((today - one.start) / 1000) : 0), 0), unloaded: count("unloaded"), set_up: count("set_up"), since: null },
       energy: energy(), log_size: LOG_SIZE, guide,
-      suggestions: { enabled: more.suggestions.enabled, at: iso(looked), ignored: ignored.size, items: items(), new: [], noisy: [], tidy: [], tidy_ignored: 0 },
+      suggestions: { enabled: more.suggestions.enabled, at: iso(looked), ignored: ignored.size, items: items(), causes: [], new: [], noisy: [], tidy: [], tidy_ignored: 0 },
       groups: kept.groups.map(({ kind, id, rule }) => ({ kind, id, name: AREAS[id], rule, health: [], devices: [...list].filter(([, one]) => one.from?.id === id).map(([member]) => member), earlier: 0 })),
       saved_conditions: kept.saved,
       pause: { on: Boolean(pause), until: iso(pause?.until), count: pause ? [...list.keys()].filter((id) => about(id).paused).length : 0, entity: "switch.off_duty_paused" },
