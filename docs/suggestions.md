@@ -368,6 +368,18 @@ Off Duty does not ask about:
 
 You are not asked about one device twice in a week. The question keeps a week away from the reminders to [charge its battery](rules.md#remind-me-to-charge-its-battery) and to [run it](rules.md#remind-me-to-run-it), and pressing *Done* there counts as an answer. With a reminder every 14 days or more often there is no room for it. A [rule that is not used](#a-rule-that-is-not-used) is pointed out a week after this question at the earliest.
 
+## A whole integration that is gone
+
+When most devices of one integration become unavailable at the same moment, something is wrong with the integration or with the device it connects through. The Overview then has one line for all of them, at the top of the list:
+
+*TP-Link Router: 150 devices are unavailable · Since 24 Dec, 14:20, all at once · is the integration still working?*
+
+**Review** has a link to the integration in Home Assistant. If the device is off on purpose, **Choose a rule** there opens the editor for it. **Ignore until it is back** takes the line away until the integration works again.
+
+You see this line when at least 5 devices of the integration went away within 5 minutes of each other, and they are at least 3 out of 4 of its devices. It comes with the daily look, once they have been [mostly offline](#what-it-looks-for), or after 10 minutes when the integration [cannot connect](#an-integration-that-cannot-connect). The [weekly summary](alerts-and-notifications.md) does not count it.
+
+**Devices that only have a tracker**, such as each phone your router ever saw, are never suggested one by one from the history: a rule would do nothing for them. They count in the line only while the router itself is gone too.
+
 ## One rule instead of many
 
 You gave the lamp in the studio a rule, then the speakers, then four more devices, and all of them say the same. When at least **4 devices in one room, or with one label, have exactly the same rule**, the Overview says so at the end of the list:
@@ -406,7 +418,7 @@ Under **Settings → Suggestions**:
 
 - **Suggest devices** turns suggestions on or off. Off, the Overview does not suggest a longer boot delay either; the editor still shows it. It does not point out unused rules, rules you correct by hand, seasons or devices that could have one rule together, and does not ask about devices that never come back or that are new. Off Duty also stops recording which integrations cannot connect or fill the log.
 - **Look now** looks through the history straight away.
-- **Suggest again** brings back the devices you ignored, new ones you said no to, the boot delays you ignored, the unused rules you kept, the better rules you ignored, the seasons you ignored, the integrations that fill the log, the devices you still have, and the rooms and labels you do not want one rule for.
+- **Suggest again** brings back the devices you ignored, new ones you said no to, the boot delays you ignored, the unused rules you kept, the better rules you ignored, the seasons you ignored, the integrations that fill the log or are gone as a whole, the devices you still have, and the rooms and labels you do not want one rule for.
 
 ## How far back
 

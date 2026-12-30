@@ -2706,5 +2706,16 @@
   "Token": "Токен",
   "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "З http:// токен може прочитати будь-хто на шляху. Використовуйте його лише у власній мережі або через VPN.",
   "pointless connection attempts avoided today (about)": "марних спроб під’єднання, яких сьогодні вдалося уникнути (приблизно)",
-  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Відвернені спроби під’єднання: коли пристрій вимкнено, Home Assistant зазвичай знову і знову намагається під’єднатися до нього, і кожна спроба невдала. Off Duty запобігає цьому, поки пристрій вимкнено. Спроби, яких не було, неможливо порахувати. Число обчислюється з часу, який кожна інтеграція була вивантажена сьогодні, і з того, як Home Assistant повторює спроби, коли інтеграція не може під’єднатися: через 5, 10, 20 секунд і так далі, потім кожні 10 хвилин. Інтеграція, що лишається завантаженою, може пробувати частіше або рідше. Опівночі відлік починається з 0."
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Відвернені спроби під’єднання: коли пристрій вимкнено, Home Assistant зазвичай знову і знову намагається під’єднатися до нього, і кожна спроба невдала. Off Duty запобігає цьому, поки пристрій вимкнено. Спроби, яких не було, неможливо порахувати. Число обчислюється з часу, який кожна інтеграція була вивантажена сьогодні, і з того, як Home Assistant повторює спроби, коли інтеграція не може під’єднатися: через 5, 10, 20 секунд і так далі, потім кожні 10 хвилин. Інтеграція, що лишається завантаженою, може пробувати частіше або рідше. Опівночі відлік починається з 0.",
+  "{name}: {n} devices are unavailable": {
+    "one": "{name}: {n} пристрій недоступний",
+    "few": "{name}: {n} пристрої недоступні",
+    "many": "{name}: {n} пристроїв недоступні",
+    "other": "{name}: {n} пристроїв недоступні"
+  },
+  "Since {when}, all at once · is the integration still working?": "З {when}, усі одразу · чи інтеграція ще працює?",
+  "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "Усі вони зникли в одну мить, тож причина, ймовірно, одна: інтеграція або пристрій, через який вона під’єднується.",
+  "Open the integration in Home Assistant": "Відкрити інтеграцію в Home Assistant",
+  "Is {name} off on purpose? Then choose a rule for it.": "Пристрій {name} вимкнено навмисно? Тоді виберіть для нього правило.",
+  "Ignore until it is back": "Ігнорувати, доки не повернеться"
 }

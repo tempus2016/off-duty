@@ -2346,5 +2346,13 @@
   "Token": "令牌",
   "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "使用 http:// 时，途中的任何人都能读取令牌。请只在自己的网络中或通过 VPN 使用。",
   "pointless connection attempts avoided today (about)": "今天避免的无用连接尝试（约数）",
-  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "避免的连接尝试：设备关闭时，Home Assistant 通常会不断尝试连接它，而每次都会失败。在设备关闭期间，Off Duty 会阻止这种情况。从未发生的尝试无法计数，所以这个数字是估算的。它是根据每个集成今天被卸载的时间，以及 Home Assistant 在集成无法连接时的重试方式计算出来的：5 秒、10 秒、20 秒后，依此类推，之后每 10 分钟一次。保持加载的集成尝试的次数可能更多或更少。午夜从 0 重新开始。"
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "避免的连接尝试：设备关闭时，Home Assistant 通常会不断尝试连接它，而每次都会失败。在设备关闭期间，Off Duty 会阻止这种情况。从未发生的尝试无法计数，所以这个数字是估算的。它是根据每个集成今天被卸载的时间，以及 Home Assistant 在集成无法连接时的重试方式计算出来的：5 秒、10 秒、20 秒后，依此类推，之后每 10 分钟一次。保持加载的集成尝试的次数可能更多或更少。午夜从 0 重新开始。",
+  "{name}: {n} devices are unavailable": {
+    "other": "{name}: {n} 个设备不可用"
+  },
+  "Since {when}, all at once · is the integration still working?": "自 {when} 起同时发生 · 集成还在正常工作吗？",
+  "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "它们在同一时刻全部离线，所以原因很可能只有一个：集成，或它连接所经过的设备。",
+  "Open the integration in Home Assistant": "在 Home Assistant 中打开集成",
+  "Is {name} off on purpose? Then choose a rule for it.": "{name} 是有意关闭的吗？那就为它选择一条规则。",
+  "Ignore until it is back": "忽略，直到恢复"
 }
