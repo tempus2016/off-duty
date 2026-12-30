@@ -451,7 +451,7 @@ itself. See [A rule that cannot work](https://tempus2016.github.io/off-duty/trou
   top of its rule. *Turn on* switches the plug of a must-stay-on device back on. *Working on it* silences one must-stay-on device while you work on it. *Pause* stops all unloading while you are fault finding.
 - **Pinned**: up to 12 devices you want at the top, chosen by each user for themselves.
 - **Coming up**: the next changes Off Duty is certain of, up to 7 days ahead: which device goes off duty or is back on duty, and when a holiday, a trial or a loan ends.
-- **Figures at the top**: about how many failed tries to connect were not made today (worked out from the time integrations were unloaded, not measured), how often devices were unloaded and set up again in the last 7 days, and how many must-stay-on devices have a problem.
+- **Figures at the top**: about how many pointless connection attempts were avoided today (worked out from the time integrations were unloaded, not measured), how often devices were unloaded and set up again in the last 7 days, and how many must-stay-on devices have a problem.
 - **Saved this month**: about how many kWh each device did not use while it was off duty, for devices behind a plug that measures power. An estimate from the plug's own figures (the least the device draws while on, times the hours it was off), with the watts and hours shown, and money only when you give a price. Off Duty switches nothing off, so it does not claim to have saved it.
 - **Search and filter**: the field above the lists finds devices by name, room, integration, rule or state, and the filters under it
   show one list, one room or one kind of rule. A line says how many devices are shown, such as *9 of 46 devices*.

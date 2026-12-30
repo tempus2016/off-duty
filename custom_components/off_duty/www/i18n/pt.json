@@ -1009,7 +1009,6 @@
   "when the sun is low enough": "quando o sol está suficientemente baixo",
   "Figures": "Números",
   "How these are counted": "Como são contados",
-  "failed tries to connect that were not made today (about)": "tentativas de ligação falhadas que não foram feitas hoje (cerca de)",
   "unloaded in the last 7 days, {n} set up again": "descarregadas nos últimos 7 dias, {n} configuradas de novo",
   "unloaded since {when}, {n} set up again": "descarregadas desde {when}, {n} configuradas de novo",
   "with a problem, of {n} devices that must stay on": {
@@ -1017,7 +1016,6 @@
     "other": "com um problema, de {n} dispositivos que têm de ficar ligados"
   },
   "These are of the whole house, not only of the devices the search shows.": "São da casa toda, não apenas dos dispositivos que a procura mostra.",
-  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Tentativas de ligação: uma integração descarregada não escreve nada, por isso ninguém pode medir isto. É calculado a partir do tempo em que cada integração esteve descarregada hoje e da forma como o Home Assistant volta a tentar quando uma integração não consegue ligar-se: após 5, 10, 20 segundos e assim por diante, depois a cada 10 minutos. Uma integração que fica carregada pode tentar mais ou menos vezes. Começa em 0 à meia-noite.",
   "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Descarregadas: quantas vezes um dispositivo ficou em repouso e a sua integração foi descarregada, e quantas dessas foram configuradas de novo. Contado como no resumo semanal. O registo tem uma linha por cada descarregamento, também após um reinício, por isso os seus números podem ser mais altos.",
   "Boot delay…": "Atraso de arranque…",
   "Chosen devices": "Dispositivos escolhidos",
@@ -2460,5 +2458,7 @@
   "There is no Home Assistant at that address.": "Não há nenhum Home Assistant nesse endereço.",
   "This token belongs to an administrator. Use one of a user who can only look at the panel there.": "Este token é de um administrador. Use o de um utilizador que lá só possa ver o painel.",
   "Token": "Token",
-  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "Com http://, qualquer pessoa no caminho pode ler o token. Use-o apenas na sua própria rede ou através de uma VPN."
+  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "Com http://, qualquer pessoa no caminho pode ler o token. Use-o apenas na sua própria rede ou através de uma VPN.",
+  "pointless connection attempts avoided today (about)": "tentativas de ligação inúteis evitadas hoje (cerca de)",
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Tentativas de ligação evitadas: quando um dispositivo está desligado, o Home Assistant normalmente continua a tentar ligar-se a ele, e todas as tentativas falham. O Off Duty evita isso enquanto o dispositivo está desligado. Tentativas que nunca aconteceram não podem ser contadas. É calculado a partir do tempo em que cada integração esteve descarregada hoje e da forma como o Home Assistant volta a tentar quando uma integração não consegue ligar-se: após 5, 10, 20 segundos e assim por diante, depois a cada 10 minutos. Uma integração que fica carregada pode tentar mais ou menos vezes. Começa em 0 à meia-noite."
 }

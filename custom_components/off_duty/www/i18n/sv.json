@@ -1009,7 +1009,6 @@
   "when the sun is low enough": "när solen står tillräckligt lågt",
   "Figures": "Siffror",
   "How these are counted": "Så räknas de",
-  "failed tries to connect that were not made today (about)": "misslyckade anslutningsförsök som inte gjordes i dag (ungefär)",
   "unloaded in the last 7 days, {n} set up again": "urladdade de senaste 7 dagarna, {n} konfigurerade igen",
   "unloaded since {when}, {n} set up again": "urladdade sedan {when}, {n} konfigurerade igen",
   "with a problem, of {n} devices that must stay on": {
@@ -1017,7 +1016,6 @@
     "other": "med ett problem, av {n} enheter som måste vara på"
   },
   "These are of the whole house, not only of the devices the search shows.": "De gäller hela huset, inte bara enheterna som sökningen visar.",
-  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Anslutningsförsök: en urladdad integration skriver ingenting, så ingen kan mäta detta. Det räknas ut från tiden varje integration var urladdad i dag, och från hur Home Assistant försöker igen när en integration inte kan ansluta: efter 5, 10, 20 sekunder och så vidare, sedan var 10:e minut. En integration som förblir laddad kan försöka oftare eller mer sällan. Det börjar på 0 vid midnatt.",
   "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Urladdade: hur ofta en enhet gick i vila och dess integration laddades ur, och hur många av dem som konfigurerades igen. Räknat, som i veckosammanfattningen. Loggen har en rad för varje urladdning, även efter en omstart, så dess siffror kan vara högre.",
   "Boot delay…": "Startfördröjning…",
   "Chosen devices": "Valda enheter",
@@ -2460,5 +2458,7 @@
   "There is no Home Assistant at that address.": "Det finns ingen Home Assistant på den adressen.",
   "This token belongs to an administrator. Use one of a user who can only look at the panel there.": "Denna token tillhör en administratör. Använd en från en användare som bara får titta på panelen där.",
   "Token": "Token",
-  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "Med http:// kan vem som helst på vägen läsa token. Använd det bara i ditt eget nätverk eller över en VPN."
+  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "Med http:// kan vem som helst på vägen läsa token. Använd det bara i ditt eget nätverk eller över en VPN.",
+  "pointless connection attempts avoided today (about)": "meningslösa anslutningsförsök undvikna i dag (ungefär)",
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Undvikna anslutningsförsök: när en enhet är avstängd fortsätter Home Assistant normalt att försöka nå den, och varje försök misslyckas. Off Duty stoppar det medan enheten är avstängd. Försök som aldrig gjordes går inte att räkna. Det räknas ut från tiden varje integration var urladdad i dag, och från hur Home Assistant försöker igen när en integration inte kan ansluta: efter 5, 10, 20 sekunder och så vidare, sedan var 10:e minut. En integration som förblir laddad kan försöka oftare eller mer sällan. Det börjar på 0 vid midnatt."
 }

@@ -1118,7 +1118,6 @@
   "when the sun is low enough": "коли сонце досить низько",
   "Figures": "Цифри",
   "How these are counted": "Як це підраховано",
-  "failed tries to connect that were not made today (about)": "невдалих спроб під’єднання, яких сьогодні не було зроблено (приблизно)",
   "unloaded in the last 7 days, {n} set up again": "вивантажено за останні 7 днів, {n} знову налаштовано",
   "unloaded since {when}, {n} set up again": "вивантажено з {when}, {n} знову налаштовано",
   "with a problem, of {n} devices that must stay on": {
@@ -1128,7 +1127,6 @@
     "other": "з проблемою, з {n} пристроїв, що мають бути ввімкнені"
   },
   "These are of the whole house, not only of the devices the search shows.": "Вони стосуються всього дому, а не лише пристроїв, які показує пошук.",
-  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Спроби під’єднання: вивантажена інтеграція нічого не записує, тож цього ніхто не може виміряти. Число обчислюється з часу, який кожна інтеграція була вивантажена сьогодні, і з того, як Home Assistant повторює спроби, коли інтеграція не може під’єднатися: через 5, 10, 20 секунд і так далі, потім кожні 10 хвилин. Інтеграція, що лишається завантаженою, може пробувати частіше або рідше. Опівночі відлік починається з 0.",
   "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Вивантажено: скільки разів пристрій переходив у спокій і його інтеграцію вивантажували, і скільки з них налаштовано знову. Підраховано, як у тижневому підсумку. У журналі є рядок на кожне вивантаження, також після перезапуску, тож його числа можуть бути більшими.",
   "Boot delay…": "Затримка запуску…",
   "Chosen devices": "Вибрані пристрої",
@@ -2706,5 +2704,7 @@
   "There is no Home Assistant at that address.": "За цією адресою немає Home Assistant.",
   "This token belongs to an administrator. Use one of a user who can only look at the panel there.": "Цей токен належить адміністратору. Візьміть токен користувача, який може там лише дивитися панель.",
   "Token": "Токен",
-  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "З http:// токен може прочитати будь-хто на шляху. Використовуйте його лише у власній мережі або через VPN."
+  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "З http:// токен може прочитати будь-хто на шляху. Використовуйте його лише у власній мережі або через VPN.",
+  "pointless connection attempts avoided today (about)": "марних спроб під’єднання, яких сьогодні вдалося уникнути (приблизно)",
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Відвернені спроби під’єднання: коли пристрій вимкнено, Home Assistant зазвичай знову і знову намагається під’єднатися до нього, і кожна спроба невдала. Off Duty запобігає цьому, поки пристрій вимкнено. Спроби, яких не було, неможливо порахувати. Число обчислюється з часу, який кожна інтеграція була вивантажена сьогодні, і з того, як Home Assistant повторює спроби, коли інтеграція не може під’єднатися: через 5, 10, 20 секунд і так далі, потім кожні 10 хвилин. Інтеграція, що лишається завантаженою, може пробувати частіше або рідше. Опівночі відлік починається з 0."
 }

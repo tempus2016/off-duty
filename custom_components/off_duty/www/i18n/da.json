@@ -1010,7 +1010,6 @@
   "when the sun is low enough": "når solen står lavt nok",
   "Figures": "Tal",
   "How these are counted": "Sådan tælles de",
-  "failed tries to connect that were not made today (about)": "mislykkede forbindelsesforsøg, der ikke blev gjort i dag (cirka)",
   "unloaded in the last 7 days, {n} set up again": "afindlæst de seneste 7 dage, {n} sat op igen",
   "unloaded since {when}, {n} set up again": "afindlæst siden {when}, {n} sat op igen",
   "with a problem, of {n} devices that must stay on": {
@@ -1018,7 +1017,6 @@
     "other": "med et problem, af {n} enheder, der skal være tændt"
   },
   "These are of the whole house, not only of the devices the search shows.": "De gælder hele huset, ikke kun de enheder, søgningen viser.",
-  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Forbindelsesforsøg: en afindlæst integration skriver intet, så ingen kan måle dette. Det beregnes ud fra den tid, hver integration var afindlæst i dag, og ud fra, hvordan Home Assistant prøver igen, når en integration ikke kan oprette forbindelse: efter 5, 10, 20 sekunder og så videre, derefter hvert 10. minut. En integration, der forbliver indlæst, kan prøve oftere eller sjældnere. Det starter på 0 ved midnat.",
   "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Afindlæst: hvor ofte en enhed gik i hvile, og dens integration blev afindlæst, og hvor mange af dem der blev sat op igen. Talt, som i den ugentlige oversigt. Loggen har en linje for hver afindlæsning, også efter en genstart, så dens tal kan være højere.",
   "Boot delay…": "Opstartsforsinkelse…",
   "Chosen devices": "Valgte enheder",
@@ -2460,5 +2458,7 @@
   "There is no Home Assistant at that address.": "Der er ingen Home Assistant på den adresse.",
   "This token belongs to an administrator. Use one of a user who can only look at the panel there.": "Dette token tilhører en administrator. Brug et fra en bruger, der kun må se panelet dér.",
   "Token": "Token",
-  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "Med http:// kan alle undervejs læse tokenet. Brug det kun på dit eget netværk eller gennem en VPN."
+  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "Med http:// kan alle undervejs læse tokenet. Brug det kun på dit eget netværk eller gennem en VPN.",
+  "pointless connection attempts avoided today (about)": "nytteløse forbindelsesforsøg undgået i dag (cirka)",
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Undgåede forbindelsesforsøg: når en enhed er slukket, bliver Home Assistant normalt ved med at prøve at få forbindelse til den, og hvert forsøg mislykkes. Off Duty stopper det, mens enheden er slukket. Forsøg, der aldrig er sket, kan ikke tælles. Det beregnes ud fra den tid, hver integration var afindlæst i dag, og ud fra, hvordan Home Assistant prøver igen, når en integration ikke kan oprette forbindelse: efter 5, 10, 20 sekunder og så videre, derefter hvert 10. minut. En integration, der forbliver indlæst, kan prøve oftere eller sjældnere. Det starter på 0 ved midnat."
 }

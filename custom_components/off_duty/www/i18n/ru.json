@@ -1118,7 +1118,6 @@
   "when the sun is low enough": "когда солнце достаточно низко",
   "Figures": "Цифры",
   "How these are counted": "Как это считается",
-  "failed tries to connect that were not made today (about)": "неудачных попыток подключения, которых сегодня не было (примерно)",
   "unloaded in the last 7 days, {n} set up again": "выгружено за последние 7 дней, снова настроено: {n}",
   "unloaded since {when}, {n} set up again": "выгружено с {when}, снова настроено: {n}",
   "with a problem, of {n} devices that must stay on": {
@@ -1128,7 +1127,6 @@
     "other": "с проблемой, из {n} устройств, которые должны оставаться включёнными"
   },
   "These are of the whole house, not only of the devices the search shows.": "Эти цифры относятся ко всему дому, а не только к устройствам, которые показывает поиск.",
-  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Попытки подключения: выгруженная интеграция ничего не пишет, поэтому измерить это нельзя. Число рассчитано по времени, в течение которого каждая интеграция была сегодня выгружена, и по тому, как Home Assistant повторяет попытки, когда интеграция не может подключиться: через 5, 10, 20 секунд и так далее, затем каждые 10 минут. Интеграция, которая остаётся загруженной, может пытаться чаще или реже. В полночь счёт начинается с 0.",
   "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Выгружено: сколько раз устройство уходило в покой и его интеграция выгружалась, и сколько из них было снова настроено. Подсчитано, как в сводке за неделю. В журнале есть строка для каждой выгрузки, в том числе после перезапуска, поэтому его числа могут быть больше.",
   "Boot delay…": "Задержка запуска…",
   "Chosen devices": "Выбранные устройства",
@@ -2706,5 +2704,7 @@
   "There is no Home Assistant at that address.": "По этому адресу нет Home Assistant.",
   "This token belongs to an administrator. Use one of a user who can only look at the panel there.": "Этот токен принадлежит администратору. Возьмите токен пользователя, который может там только смотреть панель.",
   "Token": "Токен",
-  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "С http:// токен может прочитать любой на пути. Используйте его только в своей сети или через VPN."
+  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "С http:// токен может прочитать любой на пути. Используйте его только в своей сети или через VPN.",
+  "pointless connection attempts avoided today (about)": "бесполезных попыток подключения, которых удалось избежать сегодня (примерно)",
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Предотвращённые попытки: Home Assistant обычно снова и снова пытается подключиться к выключенному устройству, и каждый раз неудачно. Off Duty не допускает этого, пока устройство выключено. Попытки, которых не было, нельзя подсчитать. Число рассчитано по времени, когда каждая интеграция была сегодня выгружена, и по тому, как Home Assistant повторяет попытки: через 5, 10, 20 секунд и так далее, затем каждые 10 минут. Интеграция, которая остаётся загруженной, может пытаться чаще или реже. В полночь счёт начинается с 0."
 }

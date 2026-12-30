@@ -956,14 +956,12 @@
   "when the sun is low enough": "태양이 충분히 낮을 때",
   "Figures": "수치",
   "How these are counted": "세는 방법",
-  "failed tries to connect that were not made today (about)": "오늘 하지 않게 된 연결 실패 시도 (대략)",
   "unloaded in the last 7 days, {n} set up again": "최근 7일 동안 언로드, {n}개 다시 설정",
   "unloaded since {when}, {n} set up again": "{when} 이후 언로드, {n}개 다시 설정",
   "with a problem, of {n} devices that must stay on": {
     "other": "문제 있음, 항상 켜짐 기기 {n}개 중"
   },
   "These are of the whole house, not only of the devices the search shows.": "검색에 표시된 기기만이 아니라 집 전체의 수치입니다.",
-  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "연결 시도: 언로드된 통합구성요소는 아무것도 기록하지 않으므로 누구도 측정할 수 없습니다. 오늘 각 통합구성요소가 언로드되어 있던 시간과, 연결하지 못할 때 Home Assistant가 재시도하는 방식(5초, 10초, 20초… 뒤, 그다음에는 10분마다)으로 계산합니다. 로드된 채로 있는 통합구성요소는 더 자주 또는 덜 자주 시도할 수 있습니다. 자정에 0부터 다시 시작합니다.",
   "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "언로드: 기기가 휴식에 들어가 통합구성요소가 언로드된 횟수와 그중 다시 설정된 수입니다. 주간 요약과 같은 방식으로 셉니다. 로그에는 다시 시작한 뒤를 포함해 언로드마다 한 줄이 있으므로 로그의 숫자가 더 클 수 있습니다.",
   "Boot delay…": "부팅 지연…",
   "Chosen devices": "선택한 기기",
@@ -2346,5 +2344,7 @@
   "There is no Home Assistant at that address.": "그 주소에 Home Assistant가 없습니다.",
   "This token belongs to an administrator. Use one of a user who can only look at the panel there.": "이 토큰은 관리자의 것입니다. 그곳의 패널을 보기만 할 수 있는 사용자의 토큰을 사용하세요.",
   "Token": "토큰",
-  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "http://를 쓰면 중간에 있는 누구나 토큰을 읽을 수 있습니다. 자신의 네트워크 안이나 VPN을 통해서만 사용하세요."
+  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "http://를 쓰면 중간에 있는 누구나 토큰을 읽을 수 있습니다. 자신의 네트워크 안이나 VPN을 통해서만 사용하세요.",
+  "pointless connection attempts avoided today (about)": "오늘 피한 불필요한 연결 시도 (대략)",
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "피한 연결 시도: 기기가 꺼져 있으면 Home Assistant는 보통 계속 연결을 시도하고 매번 실패합니다. Off Duty는 기기가 꺼져 있는 동안 이를 막습니다. 일어나지 않은 시도는 셀 수 없으므로, 오늘 각 통합구성요소가 언로드되어 있던 시간과, 연결하지 못할 때 Home Assistant가 재시도하는 방식(5초, 10초, 20초… 뒤, 그다음에는 10분마다)으로 계산합니다. 로드된 채로 있는 통합구성요소는 더 자주 또는 덜 자주 시도할 수 있습니다. 자정에 0부터 다시 시작합니다."
 }
