@@ -17,7 +17,8 @@ updates:
           - 'github/codeql-action*'
 
   # Test requirements. habluetooth must match the version Home Assistant pins, which moves with
-  # pytest-homeassistant-custom-component: bump them together by hand, never alone.
+  # pytest-homeassistant-custom-component: bump them together by hand, never alone. The packages of Home
+  # Assistant's own assistant follow what the latest Home Assistant pins, by hand as well.
   - package-ecosystem: 'pip'
     directory: '/'
     schedule:
@@ -28,3 +29,6 @@ updates:
       default-days: 7
     ignore:
       - dependency-name: 'habluetooth'
+      - dependency-name: 'hassil'
+      - dependency-name: 'home-assistant-intents'
+      - dependency-name: 'gazetteer-matcher'

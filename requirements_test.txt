@@ -1,6 +1,7 @@
 pytest-homeassistant-custom-component==0.13.375
 habluetooth==7.1.2
-# Home Assistant's own assistant, for the tests of the voice sentences. The versions Home Assistant pins.
-hassil==3.12.1
-home-assistant-intents==2026.10.6
+# Home Assistant's own assistant, for the tests of the voice sentences. The versions the latest Home Assistant pins
+# (package_constraints.txt): change them by hand when that does.
+hassil==3.13.1
+home-assistant-intents==2026.12.1
 gazetteer-matcher==1.1.0
