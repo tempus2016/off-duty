@@ -40,6 +40,8 @@ the integration up again after a short boot delay, or as soon as the device answ
 It also does the reverse: mark a device **must stay on** (a freezer plug, a leak sensor) and Off Duty
 raises a Repairs issue when it goes missing, and can tell your phone.
 
+**[Try the panel in your browser](https://tempus2016.github.io/off-duty/try-it/)**, with an invented house and nothing to install.
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/tempus2016/off-duty/main/docs/images/overview.png" alt="The Off Duty panel: a freezer that needs attention, two devices off on purpose, one waking up, and four on duty" width="760">
 </p>
