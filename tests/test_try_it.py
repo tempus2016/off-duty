@@ -91,6 +91,11 @@ const {{ CANNOT, createHouse, spansOf }} = await import("./house.mjs");
 const {{ ICONS }} = await import("./icons.mjs");
 const given = JSON.parse(readFileSync("{tmp_path}/given.json", "utf8"));
 const clock = {{ at: {int(NOW.timestamp() * 1000)} }};
+// The panel reads the time by itself: without this a rule with times goes by the hour the tests run at.
+globalThis.Date = class extends Date {{
+  constructor(...from) {{ super(...(from.length ? from : [clock.at])); }}
+  static now() {{ return clock.at; }}
+}};
 const said = [];
 const house = createHouse({{ panel: Panel, now: () => clock.at, say: (text) => said.push(text) }});
 const ask = (type, data = {{}}) => house.hass.callWS({{ type: `off_duty/${{type}}`, ...data }});
