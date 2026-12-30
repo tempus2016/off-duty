@@ -4478,13 +4478,13 @@ class OffDutyPanel extends HTMLElement {
     const gone = wrong.some((d) => d.missing || d.switched_off || d.value_wrong || d.stuck);
     const again = { n: figures.set_up, when: figures.since ? this._when(figures.since) : "" };
     const tiles = [
-      [figures.tries, t("failed tries to connect that were not made today (about)")],
+      [figures.tries, t("pointless connection attempts avoided today (about)")],
       [figures.unloaded, figures.since ? t("unloaded since {when}, {n} set up again", again) : t("unloaded in the last 7 days, {n} set up again", again)],
       must ? [ill, tn(must, "with a problem, of {n} device that must stay on", "with a problem, of {n} devices that must stay on"), gone ? "bad" : ""] : null,
     ].filter(Boolean);
     const whole = finding ? `<p class="whole">${t("These are of the whole house, not only of the devices the search shows.")}</p>` : "";
     const said = [
-      t("Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight."),
+      t("Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight."),
       t("Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher."),
     ];
     return `<div class="stats" role="group" aria-label="${t("Figures")}">${tiles.map(([n, text, kind = ""]) => `<div><b class="${kind}">${esc(formatNumber(Number(n) || 0))}</b><small>${esc(text)}</small></div>`).join("")}</div>${whole}

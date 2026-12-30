@@ -956,14 +956,12 @@
   "when the sun is low enough": "太陽が十分に低いとき",
   "Figures": "数値",
   "How these are counted": "数え方",
-  "failed tries to connect that were not made today (about)": "今日行われずに済んだ接続失敗の回数 (概算)",
   "unloaded in the last 7 days, {n} set up again": "過去 7 日間のアンロード数、うち {n} 件を再セットアップ",
   "unloaded since {when}, {n} set up again": "{when} 以降のアンロード数、うち {n} 件を再セットアップ",
   "with a problem, of {n} devices that must stay on": {
     "other": "問題あり (常時オンのデバイス {n} 台中)"
   },
   "These are of the whole house, not only of the devices the search shows.": "これらは家全体の数値で、検索で表示中のデバイスだけのものではありません。",
-  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "接続試行: アンロードされた統合は何も記録しないため、だれにも計測できません。今日それぞれの統合がアンロードされていた時間と、統合が接続できないときの Home Assistant の再試行間隔 (5 秒、10 秒、20 秒…、その後は 10 分ごと) から算出しています。ロードされたままの統合は、これより多くも少なくも試行することがあります。午前 0 時に 0 に戻ります。",
   "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "アンロード: デバイスが休止して統合がアンロードされた回数と、そのうち再セットアップされた数です。週次サマリーと同じ数え方です。ログには再起動後も含めアンロードごとに 1 行あるため、ログの数のほうが多くなることがあります。",
   "Boot delay…": "起動待ち時間…",
   "Chosen devices": "選択したデバイス",
@@ -2346,5 +2344,7 @@
   "There is no Home Assistant at that address.": "このアドレスに Home Assistant はありません。",
   "This token belongs to an administrator. Use one of a user who can only look at the panel there.": "このトークンは管理者のものです。そちらのパネルを見ることだけができるユーザーのものを使ってください。",
   "Token": "トークン",
-  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "http:// では、途中の誰でもトークンを読み取れます。自宅のネットワーク内か VPN 経由でのみ使ってください。"
+  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "http:// では、途中の誰でもトークンを読み取れます。自宅のネットワーク内か VPN 経由でのみ使ってください。",
+  "pointless connection attempts avoided today (about)": "今日避けられた無駄な接続試行の回数 (概算)",
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "避けられた接続試行: デバイスの電源が切れていると、Home Assistant は通常、接続を何度も試み、そのたびに失敗します。Off Duty は、デバイスの電源が切れている間、これを止めます。行われなかった試行は数えられないため、今日それぞれの統合がアンロードされていた時間と、統合が接続できないときの Home Assistant の再試行間隔 (5 秒、10 秒、20 秒…、その後は 10 分ごと) から算出しています。ロードされたままの統合は、これより多くも少なくも試行することがあります。午前 0 時に 0 に戻ります。"
 }

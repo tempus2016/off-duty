@@ -1116,7 +1116,6 @@
   "when the sun is low enough": "když je slunce dost nízko",
   "Figures": "Čísla",
   "How these are counted": "Jak se počítají",
-  "failed tries to connect that were not made today (about)": "neúspěšných pokusů o připojení, které dnes neproběhly (přibližně)",
   "unloaded in the last 7 days, {n} set up again": "uvolněno za posledních 7 dní, {n} znovu nastaveno",
   "unloaded since {when}, {n} set up again": "uvolněno od {when}, {n} znovu nastaveno",
   "with a problem, of {n} devices that must stay on": {
@@ -1126,7 +1125,6 @@
     "other": "s problémem, z {n} zařízení, která musí zůstat zapnutá"
   },
   "These are of the whole house, not only of the devices the search shows.": "Platí pro celý dům, nejen pro zařízení, která ukazuje hledání.",
-  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Pokusy o připojení: uvolněná integrace nic nezapisuje, takže to nikdo nemůže změřit. Počítá se z doby, po kterou byla každá integrace dnes uvolněná, a z toho, jak Home Assistant zkouší znovu, když se integrace nemůže připojit: po 5, 10, 20 sekundách a tak dále, pak každých 10 minut. Integrace, která zůstává načtená, to může zkoušet častěji i méně často. O půlnoci začíná od 0.",
   "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Uvolněno: kolikrát zařízení přešlo do klidu a jeho integrace byla uvolněna, a kolik z nich bylo znovu nastaveno. Počítáno jako v týdenním souhrnu. Protokol má řádek pro každé uvolnění, i po restartu, takže jeho čísla mohou být vyšší.",
   "Boot delay…": "Prodleva po startu…",
   "Chosen devices": "Vybraná zařízení",
@@ -2703,5 +2701,7 @@
   "There is no Home Assistant at that address.": "Na této adrese žádný Home Assistant není.",
   "This token belongs to an administrator. Use one of a user who can only look at the panel there.": "Tento token patří správci. Použijte token uživatele, který se tam na panel může jen dívat.",
   "Token": "Token",
-  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "S http:// může token přečíst kdokoli po cestě. Používejte ho jen ve vlastní síti nebo přes VPN."
+  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "S http:// může token přečíst kdokoli po cestě. Používejte ho jen ve vlastní síti nebo přes VPN.",
+  "pointless connection attempts avoided today (about)": "zbytečných pokusů o připojení, kterým se dnes předešlo (přibližně)",
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Ušetřené pokusy o připojení: když je zařízení vypnuté, Home Assistant se k němu běžně pokouší připojit stále znovu a každý pokus selže. Off Duty tomu zabrání, dokud je zařízení vypnuté. Pokusy, které neproběhly, nelze spočítat. Počítá se z doby, po kterou byla každá integrace dnes uvolněná, a z toho, jak Home Assistant zkouší znovu, když se integrace nemůže připojit: po 5, 10, 20 sekundách a tak dále, pak každých 10 minut. Integrace, která zůstává načtená, to může zkoušet častěji i méně často. O půlnoci začíná od 0."
 }

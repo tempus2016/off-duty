@@ -1118,7 +1118,6 @@
   "when the sun is low enough": "gdy słońce jest wystarczająco nisko",
   "Figures": "Liczby",
   "How these are counted": "Jak to jest liczone",
-  "failed tries to connect that were not made today (about)": "nieudane próby połączenia, których dziś nie wykonano (około)",
   "unloaded in the last 7 days, {n} set up again": "wyładowano w ostatnich 7 dniach, skonfigurowano ponownie: {n}",
   "unloaded since {when}, {n} set up again": "wyładowano od {when}, skonfigurowano ponownie: {n}",
   "with a problem, of {n} devices that must stay on": {
@@ -1128,7 +1127,6 @@
     "other": "z problemem, z {n} urządzeń, które muszą być włączone"
   },
   "These are of the whole house, not only of the devices the search shows.": "Te liczby dotyczą całego domu, nie tylko urządzeń pokazanych przez wyszukiwanie.",
-  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Próby połączenia: wyładowana integracja niczego nie zapisuje, więc nikt nie może tego zmierzyć. Liczba jest wyliczona z czasu, przez który każda integracja była dziś wyładowana, i z tego, jak Home Assistant ponawia próby, gdy integracja nie może się połączyć: po 5, 10, 20 sekundach i tak dalej, potem co 10 minut. Integracja, która pozostaje załadowana, może próbować częściej lub rzadziej. O północy liczenie zaczyna się od 0.",
   "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Wyładowano: ile razy urządzenie przeszło w spoczynek, a jego integracja została wyładowana, i ile z nich skonfigurowano ponownie. Policzone, tak jak w podsumowaniu tygodnia. Dziennik ma wiersz dla każdego wyładowania, także po ponownym uruchomieniu, więc jego liczby mogą być wyższe.",
   "Boot delay…": "Opóźnienie startu…",
   "Chosen devices": "Wybrane urządzenia",
@@ -2706,5 +2704,7 @@
   "There is no Home Assistant at that address.": "Pod tym adresem nie ma Home Assistanta.",
   "This token belongs to an administrator. Use one of a user who can only look at the panel there.": "Ten token należy do administratora. Użyj tokenu użytkownika, który może tam tylko oglądać panel.",
   "Token": "Token",
-  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "Z http:// każdy po drodze może odczytać token. Używaj go tylko we własnej sieci lub przez VPN."
+  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "Z http:// każdy po drodze może odczytać token. Używaj go tylko we własnej sieci lub przez VPN.",
+  "pointless connection attempts avoided today (about)": "zbędne próby połączenia, których dziś uniknięto (około)",
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Uniknięte próby połączenia: gdy urządzenie jest wyłączone, Home Assistant zwykle wciąż próbuje się z nim połączyć i każda próba się nie udaje. Off Duty zapobiega temu, dopóki urządzenie jest wyłączone. Prób, których nie było, nie da się policzyć. Liczba jest wyliczona z czasu, przez który każda integracja była dziś wyładowana, i z tego, jak Home Assistant ponawia próby, gdy integracja nie może się połączyć: po 5, 10, 20 sekundach i tak dalej, potem co 10 minut. Integracja, która pozostaje załadowana, może próbować częściej lub rzadziej. O północy liczenie zaczyna się od 0."
 }

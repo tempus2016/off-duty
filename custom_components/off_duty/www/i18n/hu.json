@@ -1010,7 +1010,6 @@
   "when the sun is low enough": "amikor a nap elég alacsonyan áll",
   "Figures": "Számok",
   "How these are counted": "Hogyan számoljuk ezeket",
-  "failed tries to connect that were not made today (about)": "sikertelen csatlakozási kísérlet, amely ma nem történt meg (körülbelül)",
   "unloaded in the last 7 days, {n} set up again": "leállítva az elmúlt 7 napban, {n} újra beállítva",
   "unloaded since {when}, {n} set up again": "leállítva {when} óta, {n} újra beállítva",
   "with a problem, of {n} devices that must stay on": {
@@ -1018,7 +1017,6 @@
     "other": "problémás, a(z) {n} bekapcsolva tartandó eszközből"
   },
   "These are of the whole house, not only of the devices the search shows.": "Ezek az egész házra vonatkoznak, nem csak a keresés által mutatott eszközökre.",
-  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Csatlakozási kísérletek: a leállított integráció semmit sem ír, így ezt senki sem tudja mérni. A szám abból adódik, mennyi ideig volt ma leállítva az egyes integráció, és abból, hogyan próbálkozik újra a Home Assistant, ha egy integráció nem tud csatlakozni: 5, 10, 20 másodperc után és így tovább, majd 10 percenként. A betöltve maradó integráció próbálkozhat gyakrabban vagy ritkábban. Éjfélkor 0-ról indul.",
   "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Leállítva: hányszor ment pihenőbe egy eszköz és állt le az integrációja, és ezek közül hány lett újra beállítva. Számolva, ahogy a heti összefoglalóban. A naplóban minden leállításról van egy sor, újraindítás után is, ezért ott a számok nagyobbak lehetnek.",
   "Boot delay…": "Indulási késleltetés…",
   "Chosen devices": "Kiválasztott eszközök",
@@ -2458,5 +2456,7 @@
   "There is no Home Assistant at that address.": "Ezen a címen nincs Home Assistant.",
   "This token belongs to an administrator. Use one of a user who can only look at the panel there.": "Ez a token egy adminisztrátoré. Olyan felhasználóét használja, aki ott csak megnézheti a panelt.",
   "Token": "Token",
-  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "A http:// használatakor útközben bárki elolvashatja a tokent. Csak a saját hálózatán vagy VPN-en keresztül használja."
+  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "A http:// használatakor útközben bárki elolvashatja a tokent. Csak a saját hálózatán vagy VPN-en keresztül használja.",
+  "pointless connection attempts avoided today (about)": "felesleges csatlakozási kísérlet elkerülve ma (körülbelül)",
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Elkerült csatlakozási kísérletek: ha egy eszköz ki van kapcsolva, a Home Assistant általában újra és újra megpróbálja elérni, és minden kísérlet sikertelen. Az Off Duty ezt megakadályozza, amíg az eszköz ki van kapcsolva. A meg nem történt kísérleteket nem lehet megszámolni. A szám abból adódik, mennyi ideig volt ma leállítva az egyes integráció, és abból, hogyan próbálkozik újra a Home Assistant, ha egy integráció nem tud csatlakozni: 5, 10, 20 másodperc után és így tovább, majd 10 percenként. A betöltve maradó integráció próbálkozhat gyakrabban vagy ritkábban. Éjfélkor 0-ról indul."
 }

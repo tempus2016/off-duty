@@ -1010,7 +1010,6 @@
   "when the sun is low enough": "kun aurinko on tarpeeksi matalalla",
   "Figures": "Luvut",
   "How these are counted": "Miten nämä lasketaan",
-  "failed tries to connect that were not made today (about)": "epäonnistunutta yhteysyritystä, joita ei tehty tänään (noin)",
   "unloaded in the last 7 days, {n} set up again": "purettu viimeisten 7 päivän aikana, {n} määritetty uudelleen",
   "unloaded since {when}, {n} set up again": "purettu alkaen {when}, {n} määritetty uudelleen",
   "with a problem, of {n} devices that must stay on": {
@@ -1018,7 +1017,6 @@
     "other": "ongelmallista, {n} päällä pidettävästä laitteesta"
   },
   "These are of the whole house, not only of the devices the search shows.": "Nämä koskevat koko taloa, eivät vain haun näyttämiä laitteita.",
-  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Yhteysyritykset: purettu integraatio ei kirjoita mitään, joten tätä ei voi kukaan mitata. Luku lasketaan siitä, kuinka kauan kukin integraatio oli tänään purettuna, ja siitä, miten Home Assistant yrittää uudelleen, kun integraatio ei saa yhteyttä: 5, 10, 20 sekunnin kuluttua ja niin edelleen, sitten 10 minuutin välein. Ladattuna pysyvä integraatio voi yrittää useammin tai harvemmin. Luku alkaa nollasta keskiyöllä.",
   "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Purettu: kuinka usein laite meni lepoon ja sen integraation lataus purettiin, ja kuinka moni niistä määritettiin uudelleen. Laskettu kuten viikkoyhteenvedossa. Lokissa on rivi jokaisesta purusta, myös uudelleenkäynnistyksen jälkeen, joten sen luvut voivat olla suurempia.",
   "Boot delay…": "Käynnistysviive…",
   "Chosen devices": "Valitut laitteet",
@@ -2460,5 +2458,7 @@
   "There is no Home Assistant at that address.": "Osoitteessa ei ole Home Assistantia.",
   "This token belongs to an administrator. Use one of a user who can only look at the panel there.": "Tämä tunniste kuuluu järjestelmänvalvojalle. Käytä sellaisen käyttäjän tunnistetta, joka saa siellä vain katsoa paneelia.",
   "Token": "Tunniste",
-  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "Kun osoite alkaa http://, kuka tahansa matkan varrella voi lukea tunnisteen. Käytä sitä vain omassa verkossasi tai VPN-yhteydellä."
+  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "Kun osoite alkaa http://, kuka tahansa matkan varrella voi lukea tunnisteen. Käytä sitä vain omassa verkossasi tai VPN-yhteydellä.",
+  "pointless connection attempts avoided today (about)": "turhaa yhteysyritystä vältetty tänään (noin)",
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Vältetyt yhteysyritykset: kun laite on sammutettu, Home Assistant yrittää tavallisesti yhä uudelleen saada siihen yhteyden, ja jokainen yritys epäonnistuu. Off Duty estää tämän, kun laite on pois päältä. Yrityksiä, joita ei koskaan tehty, ei voi laskea suoraan. Luku lasketaan siitä, kuinka kauan kukin integraatio oli tänään purettuna, ja siitä, miten Home Assistant yrittää uudelleen, kun integraatio ei saa yhteyttä: 5, 10, 20 sekunnin kuluttua ja niin edelleen, sitten 10 minuutin välein. Ladattuna pysyvä integraatio voi yrittää useammin tai harvemmin. Luku alkaa nollasta keskiyöllä."
 }

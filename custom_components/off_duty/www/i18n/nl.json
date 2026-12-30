@@ -1009,7 +1009,6 @@
   "when the sun is low enough": "als de zon laag genoeg staat",
   "Figures": "Cijfers",
   "How these are counted": "Zo wordt dit geteld",
-  "failed tries to connect that were not made today (about)": "mislukte verbindingspogingen die vandaag niet zijn gedaan (ongeveer)",
   "unloaded in the last 7 days, {n} set up again": "ontladen in de laatste 7 dagen, {n} weer ingesteld",
   "unloaded since {when}, {n} set up again": "ontladen sinds {when}, {n} weer ingesteld",
   "with a problem, of {n} devices that must stay on": {
@@ -1017,7 +1016,6 @@
     "other": "met een probleem, van {n} apparaten die aan moeten blijven"
   },
   "These are of the whole house, not only of the devices the search shows.": "Deze cijfers gelden voor het hele huis, niet alleen voor de apparaten die de zoekopdracht toont.",
-  "Tries to connect: an integration that is unloaded writes nothing, so nobody can measure this. It is worked out from the time each integration was unloaded today, and from how Home Assistant tries again when an integration cannot connect: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Verbindingspogingen: een ontladen integratie schrijft niets, dus niemand kan dit meten. Het getal is berekend uit de tijd dat elke integratie vandaag ontladen was en uit hoe Home Assistant het opnieuw probeert als een integratie geen verbinding krijgt: na 5, 10, 20 seconden enzovoort, daarna elke 10 minuten. Een integratie die geladen blijft, kan het vaker of minder vaak proberen. Om middernacht begint het weer bij 0.",
   "Unloaded: how often a device went off duty and its integration was unloaded, and how many of those were set up again. Counted, as in the weekly summary. The log has a line for every unloading, also after a restart, so its numbers can be higher.": "Ontladen: hoe vaak een apparaat in rust ging en zijn integratie werd ontladen, en hoeveel daarvan weer zijn ingesteld. Geteld, zoals in het weekoverzicht. Het logboek heeft een regel voor elke ontlading, ook na een herstart, dus de getallen daar kunnen hoger zijn.",
   "Boot delay…": "Opstartvertraging…",
   "Chosen devices": "Gekozen apparaten",
@@ -2460,5 +2458,7 @@
   "There is no Home Assistant at that address.": "Op dat adres is geen Home Assistant.",
   "This token belongs to an administrator. Use one of a user who can only look at the panel there.": "Dit token is van een beheerder. Neem dat van een gebruiker die het paneel daar alleen mag bekijken.",
   "Token": "Token",
-  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "Met http:// kan iedereen onderweg het token lezen. Gebruik het alleen in je eigen netwerk of via een VPN."
+  "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "Met http:// kan iedereen onderweg het token lezen. Gebruik het alleen in je eigen netwerk of via een VPN.",
+  "pointless connection attempts avoided today (about)": "zinloze verbindingspogingen voorkomen vandaag (ongeveer)",
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Voorkomen verbindingspogingen: als een apparaat uit staat, blijft Home Assistant normaal proberen het te bereiken, en elke poging mislukt. Off Duty voorkomt dat zolang het apparaat uit is. Pogingen die nooit zijn gedaan, kun je niet tellen. Het getal is berekend uit de tijd dat elke integratie vandaag ontladen was en uit hoe Home Assistant het opnieuw probeert als een integratie geen verbinding krijgt: na 5, 10, 20 seconden enzovoort, daarna elke 10 minuten. Een integratie die geladen blijft, kan het vaker of minder vaak proberen. Om middernacht begint het weer bij 0."
 }
