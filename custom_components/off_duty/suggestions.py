@@ -26,6 +26,7 @@ from .const import (
 )
 
 UNAVAILABLE = "unavailable"
+UNKNOWN = "unknown"
 
 HISTORY_DAYS = 14
 OFFLINE_DAYS = 7
@@ -34,6 +35,10 @@ DAY = 86400
 # How long after its plug a device may take to be noticed as gone. Many integrations only ask
 # their device every 30 or 60 seconds, and then wait for a time-out.
 MATCH_SECONDS = 120
+# "Unknown" between two outages: shorter than this is a device that is still away...
+MIN_UNKNOWN = 60
+# ...and so is this, for an entity that does say something at other times.
+MIN_UNKNOWN_SAID = 2 * 3600
 MIN_MATCHES = 3
 # The share of the plug's switch-offs that took the device down with them...
 MIN_PLUG_SHARE = 0.75
@@ -244,9 +249,45 @@ def spans(changes: Iterable[Change], state: str, after: str | None = None) -> li
     return found
 
 
+def without_unknown(changes: Iterable[Change]) -> list[Change]:
+    """The changes as if "unknown" was never recorded: on, unknown, off is a change from on to off."""
+    kept: list[Change] = []
+    for change in changes:
+        if change.state == UNKNOWN or (kept and kept[-1].state == change.state):
+            continue
+        prev = kept[-1].state if kept else None if change.prev == UNKNOWN else change.prev
+        kept.append(Change(change.at, change.state, prev))
+    return kept
+
+
+def _there_or_away(changes: Iterable[Change]) -> list[Change]:
+    """Leave out each "unknown" that is only a moment in an outage.
+
+    A device whose entity is unknown is there: a button that was never pressed says nothing else, for months.
+    But while a device is away, a restart or a new try can make its entities unknown before they are unavailable again.
+    """
+    changes = list(changes)
+    says = any({c.state, c.prev} - {UNAVAILABLE, UNKNOWN, None} for c in changes)
+    shortest = MIN_UNKNOWN_SAID if says else MIN_UNKNOWN
+    kept: list[Change] = []
+    for change in changes:
+        if (
+            change.state == UNAVAILABLE
+            and change.prev == UNKNOWN
+            and len(kept) > 1
+            and kept[-1].state == UNKNOWN
+            and kept[-2].state == UNAVAILABLE
+            and change.at - kept[-1].at < shortest
+        ):
+            kept.pop()
+        else:
+            kept.append(change)
+    return kept
+
+
 def outages(changes: Iterable[Change], unavailable_since: float | None) -> list[Span]:
     """When an entity was unavailable. `unavailable_since` is what it is now, history or not."""
-    found = spans(changes, UNAVAILABLE)
+    found = spans(_there_or_away(changes), UNAVAILABLE)
     if unavailable_since is not None and (not found or found[-1].end is not None):
         found.append(Span(unavailable_since, None))
     return found
@@ -645,7 +686,7 @@ def suggest(
     offline_days = min(OFFLINE_DAYS, days)
     window = now - days * DAY
     offs = {
-        plug: spans(history[plug], "off", after="on")
+        plug: spans(without_unknown(history[plug]), "off", after="on")
         for plug in {p for c in candidates for p in c.plugs} & set(history)
     }
     found: list[dict[str, Any]] = []

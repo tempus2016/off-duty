@@ -647,6 +647,89 @@ async def test_unknown_states_are_left_out(hass: HomeAssistant, house: House) ->
     assert [i["kind"] for i in od.runtime_data.scanner.snapshot()["items"]] == ["plug"]
 
 
+async def test_a_plug_that_is_unknown_before_it_goes_off(hass: HomeAssistant, house: House) -> None:
+    """On, unknown, off is still a switch-off."""
+    await add_fake_entry(hass, ["lounge_tv"])
+    plug, sensor = "input_boolean.plug", house.entity("lounge_tv")
+    for _ in range(4):
+        await house.set(plug, "on", 16 * HOUR)
+        await house.set(sensor, "42", 30)
+        await house.set(plug, "unknown", 7 * HOUR)
+        await house.set(plug, "off", 120)
+        await house.set(sensor, "unavailable", 18)
+    house.freezer.tick(HOUR)
+    od = await add_off_duty(hass, {})
+    await od.runtime_data.scanner.async_scan()
+    assert [i["kind"] for i in od.runtime_data.scanner.snapshot()["items"]] == ["plug"]
+
+
+async def test_a_button_nobody_presses_is_there(hass: HomeAssistant, house: House) -> None:
+    """Such a button is unknown while the device is there, so that ends an outage. A car has three of them."""
+    await add_fake_entry(hass, ["car"])
+    buttons = [_add_entity(hass, "car", f"press_{i}", kind="button") for i in range(3)]
+    for button in buttons:
+        await house.set(button, "unknown")
+    await house.set(house.entity("car"), "42", 4 * 24 * HOUR)
+    # The integration was reloaded, and later Home Assistant restarted.
+    for wait in (HOUR, 3 * 24 * HOUR):
+        for i, button in enumerate(buttons):
+            await house.set(button, "unavailable", 0 if i else wait)
+        for i, button in enumerate(buttons):
+            await house.set(button, "unknown", 0 if i else 60)
+    house.freezer.tick(4 * 24 * HOUR)
+    od = await add_off_duty(hass, {})
+    scanner = od.runtime_data.scanner
+    assert set(scanner.judged_by(device_id(hass, "car"))) == set(buttons)
+    await scanner.async_scan()
+    assert scanner.snapshot()["items"] == []
+
+
+async def test_outages_of_a_plug_are_counted_once(hass: HomeAssistant, house: House) -> None:
+    """A switch is judged for its own device, and is a plug for the others."""
+    await add_fake_entry(hass, ["plug"])
+    await add_fake_entry(hass, ["lamp"])
+    switch = _add_entity(hass, "plug", "outlet", kind="switch")
+    er.async_get(hass).async_remove(house.entity("plug"))
+    await house.set(switch, "on")
+    # Away for a third of the last week.
+    await house.set(switch, "unavailable", 6 * 24 * HOUR)
+    await house.set(switch, "on", 56 * HOUR)
+    house.freezer.tick(3 * 24 * HOUR)
+    od = await add_off_duty(hass, {})
+    await od.runtime_data.scanner.async_scan()
+    assert od.runtime_data.scanner.snapshot()["items"] == []
+
+
+def _said(*states: tuple[float, str]) -> list[Change]:
+    """Changes at these hours, as the recorder gives them."""
+    changes: list[Change] = []
+    for at, state in states:
+        changes.append(Change(at * HOUR, state, changes[-1].state if changes else None))
+    return changes
+
+
+@pytest.mark.parametrize(
+    ("states", "expected"),
+    [
+        # A button that was never pressed, in a house where the device is off at night.
+        (((0, "unknown"), (1, "unavailable"), (2, "unknown"), (3, "unavailable"), (4, "unknown")), [(1, 2), (3, 4)]),
+        # One that has said something: a moment of unknown between two outages is not coming back...
+        (((0, "42"), (1, "unavailable"), (2, "unknown"), (3, "unavailable"), (4, "42")), [(1, 4)]),
+        # ...but a day of it is, and so is one that is still going on.
+        (((0, "42"), (1, "unavailable"), (2, "unknown"), (26, "unavailable"), (27, "42")), [(1, 2), (26, 27)]),
+        (((0, "42"), (1, "unavailable"), (2, "unknown")), [(1, 2)]),
+        # A restart while the device is away: unknown for a second, whatever kind of entity it is.
+        (((0, "unknown"), (1, "unavailable"), (2, "unknown"), (2.001, "unavailable"), (4, "unknown")), [(1, 4)]),
+    ],
+)
+def test_when_unknown_ends_an_outage(
+    states: tuple[tuple[float, str], ...], expected: list[tuple[float, float]]
+) -> None:
+    found = outages(_said(*states), None)
+    assert [(span.start / HOUR, span.end / HOUR) for span in found if span.end] == expected
+    assert len(found) == len(expected)
+
+
 # ---------------------------------------------------------------- the same time every day
 
 ZONE = ZoneInfo("Europe/London")
