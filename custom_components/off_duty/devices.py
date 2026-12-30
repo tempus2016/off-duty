@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Container
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT
 from homeassistant.core import HomeAssistant, State
@@ -29,8 +31,41 @@ from .const import (
 from .rules import UNSEEN, Said, attribute_says, follow_problem
 
 
-def device_name(device: dr.DeviceEntry) -> str:
+def device_name(device: dr.AnyDeviceEntry) -> str:
     return device.name_by_user or device.name or device.id
+
+
+# A child device is a part of another one, such as a channel of a relay. Home Assistant gives it a name, a room and
+# labels. What is about the hardware (make, network card, hub) is only on its parent, and asking the child for it
+# stops working in Home Assistant 2027.9. So ask with the next three.
+
+
+def hardware(registry: dr.DeviceRegistry, device: dr.AnyDeviceEntry | None) -> dr.DeviceEntry | None:
+    """The device itself, or for a child device the one it is a part of."""
+    if isinstance(device, dr.ChildDeviceEntry):
+        return registry.async_get(device.parent_device_id, include_child_devices=False)
+    return device
+
+
+def above(device: dr.AnyDeviceEntry) -> str | None:
+    """The device this one is reached through, by device id: its hub, or for a child device its parent."""
+    return device.parent_device_id if isinstance(device, dr.ChildDeviceEntry) else device.via_device_id
+
+
+def is_service(registry: dr.DeviceRegistry, device: dr.AnyDeviceEntry) -> bool:
+    """Whether this is no thing in the house but a service."""
+    found = hardware(registry, device)
+    return found is not None and found.entry_type is dr.DeviceEntryType.SERVICE
+
+
+def devices_of_entry(registry: dr.DeviceRegistry, entry_id: str, watched: Container[str]) -> list[dr.AnyDeviceEntry]:
+    """The devices that decide together whether this config entry may be unloaded.
+
+    `watched` are the devices with a rule. A child device with a rule of its own counts like any other device: one
+    that must stay on keeps the integration loaded. One without a rule goes with its parent, so it is left out.
+    """
+    children = dr.async_child_entries_for_config_entry(registry, entry_id)
+    return [*dr.async_entries_for_config_entry(registry, entry_id), *(d for d in children if d.id in watched)]
 
 
 def unit_of(hass: HomeAssistant, entity_id: str | None) -> str:

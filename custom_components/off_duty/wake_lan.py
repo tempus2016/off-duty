@@ -40,6 +40,7 @@ from .const import (
     RULE_TIMES,
     RULE_WEEKS,
 )
+from .devices import hardware
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -76,7 +77,8 @@ NOT_TAKEN = "The network did not take it"
 @callback
 def addresses(hass: HomeAssistant, device_id: str) -> list[bytes]:
     """The hardware addresses of the network cards of this device."""
-    device = dr.async_get(hass).async_get(device_id)
+    registry = dr.async_get(hass)
+    device = hardware(registry, registry.async_get(device_id))
     if device is None or device.entry_type is dr.DeviceEntryType.SERVICE:
         return []
     found = {_address(value) for kind, value in device.connections if kind == dr.CONNECTION_NETWORK_MAC}

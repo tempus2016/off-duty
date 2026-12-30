@@ -30,6 +30,7 @@ from homeassistant.helpers import device_registry as dr
 
 from .boot import LONGEST
 from .const import CONF_RULE, DOMAIN, NEVER_UNLOAD, RULE_MUST_STAY_ON
+from .devices import above, devices_of_entry, hardware
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -136,13 +137,15 @@ def hints(hass: HomeAssistant, device_id: str, rules: dict[str, dict[str, Any]])
     entry = hass.config_entries.async_get_entry(device.config_entry_id) if device else None
     if entry is None or entry.domain in NEVER_UNLOAD:
         return {}
-    found = facts(hass.data.get(_KEY, []), entry.domain, device.manufacturer, device.model)
+    if (thing := hardware(registry, device)) is None:
+        return {}
+    found = facts(hass.data.get(_KEY, []), entry.domain, thing.manufacturer, thing.model)
     if ONE_THING in found:
-        others = [d.id for d in dr.async_entries_for_config_entry(registry, entry.entry_id) if d.id != device_id]
+        others = [d.id for d in devices_of_entry(registry, entry.entry_id, rules) if d.id != device_id]
         # Only from the thing itself: that a probe is off says nothing about the thermometer it is plugged into. Only
         # when a device would follow, and never when that would put one that must stay on in the same boat.
         if (
-            device.via_device_id is not None
+            above(device) is not None
             or all(d in rules for d in others)
             or any(rules.get(d, {}).get(CONF_RULE) == RULE_MUST_STAY_ON for d in others)
         ):

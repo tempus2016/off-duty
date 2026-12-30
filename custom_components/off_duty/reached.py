@@ -42,7 +42,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_FOLLOWED, CONF_RULE, DOMAIN, GONE_DEVICE, GONE_NOTHING, GONE_OWN, RULE_GONE
-from .devices import device_entities, is_own_entity, refused_follow, telling_entities
+from .devices import above, device_entities, is_own_entity, refused_follow, telling_entities
 from .hosts import find_trackers
 from .rules import UNSEEN, everything, followed, gone_problem
 
@@ -128,7 +128,7 @@ def _not_yet(hass: HomeAssistant, entity_id: str) -> bool:
 def _chain(registry: dr.DeviceRegistry, device_id: str) -> Iterator[str]:
     """The devices this one is reached through, the nearest first. Each once: a registry can have a circle."""
     seen, device = {device_id}, registry.async_get(device_id)
-    while device is not None and (via := device.via_device_id) and via not in seen:
+    while device is not None and (via := above(device)) and via not in seen:
         seen.add(via)
         yield via
         device = registry.async_get(via)

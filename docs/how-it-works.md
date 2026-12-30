@@ -159,6 +159,7 @@ Some devices are marked off duty, while their integration is left alone:
 | --- | --- |
 | The integration has only this device | Unloaded while the device is off duty |
 | The integration has several devices | Unloaded only while **all** of them are off duty. Give each one a rule, or turn on [*Include all devices of this integration*](rules.md#include-all-devices-of-an-integration) in one of them. Until then they are marked only |
+| The device has parts that Home Assistant shows as devices of their own, such as the channels of a relay | A part with a rule of its own counts like any other device: one that must stay on keeps the integration loaded. A part without a rule goes with the device it belongs to |
 | The integration is a hub or a core part of Home Assistant | Never unloaded, always marked only |
 | The device is off duty *until it is seen again* | Kept loaded, or it could never be seen |
 | A rule reads an entity of this integration to know when to bring it back. For example, the PC is off duty while its plug draws little, and the plug follows the PC | Kept loaded: with the plug's integration unloaded, nothing could see the PC come on again |

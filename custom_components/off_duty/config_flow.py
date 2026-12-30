@@ -200,7 +200,7 @@ from .const import (
     WEEKS_EVEN,
     WEEKS_ODD,
 )
-from .devices import refused_away, refused_calendar, refused_entity, refused_follow, siblings
+from .devices import above, refused_away, refused_calendar, refused_entity, refused_follow, siblings
 from .groups import members
 from .health import battery, quiet_problem
 from .hosts import find_host
@@ -780,7 +780,7 @@ class OffDutyOptionsFlow(OptionsFlow):
         elif self._rule == RULE_GONE:
             # The device this one is reached through, when Home Assistant knows it.
             device = dr.async_get(self.hass).async_get(self._device_id)
-            via = {"suggested_value": device.via_device_id} if device else {}
+            via = {"suggested_value": above(device)} if device else {}
             fields[vol.Required(_REACHED, description=via)] = selector.DeviceSelector()
             fields[vol.Required(CONF_MINUTES, default=DEFAULT_GONE_MINUTES)] = selector.NumberSelector(
                 selector.NumberSelectorConfig(
