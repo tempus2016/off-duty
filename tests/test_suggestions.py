@@ -647,6 +647,22 @@ async def test_unknown_states_are_left_out(hass: HomeAssistant, house: House) ->
     assert [i["kind"] for i in od.runtime_data.scanner.snapshot()["items"]] == ["plug"]
 
 
+async def test_a_plug_that_is_unknown_before_it_goes_off(hass: HomeAssistant, house: House) -> None:
+    """On, unknown, off is still a switch-off."""
+    await add_fake_entry(hass, ["lounge_tv"])
+    plug, sensor = "input_boolean.plug", house.entity("lounge_tv")
+    for _ in range(4):
+        await house.set(plug, "on", 16 * HOUR)
+        await house.set(sensor, "42", 30)
+        await house.set(plug, "unknown", 7 * HOUR)
+        await house.set(plug, "off", 120)
+        await house.set(sensor, "unavailable", 18)
+    house.freezer.tick(HOUR)
+    od = await add_off_duty(hass, {})
+    await od.runtime_data.scanner.async_scan()
+    assert [i["kind"] for i in od.runtime_data.scanner.snapshot()["items"]] == ["plug"]
+
+
 async def test_a_button_nobody_presses_is_there(hass: HomeAssistant, house: House) -> None:
     """Such a button is unknown while the device is there, so that ends an outage. A car has three of them."""
     await add_fake_entry(hass, ["car"])
