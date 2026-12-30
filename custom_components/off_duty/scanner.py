@@ -368,7 +368,10 @@ class SuggestionScanner:
 
     def _only_tracked(self, device_id: str) -> bool:
         """True for a device that only has a tracker, such as each phone a router ever saw. A rule does nothing there."""
-        entities = telling_entities(self.hass, device_id)
+        # Home Assistant adds the tracker of a device it does not know as disabled, and then there is nothing else.
+        entities = telling_entities(self.hass, device_id) or device_entities(
+            er.async_get(self.hass), device_id, disabled=True
+        )
         return bool(entities) and all(entity.domain == "device_tracker" for entity in entities)
 
     def _entries_that_fail(self) -> set[str]:

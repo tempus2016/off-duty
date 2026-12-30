@@ -813,6 +813,24 @@ async def test_an_integration_that_cannot_connect_is_one_line(hass: HomeAssistan
     assert (scanner.snapshot()["causes"], scanner.snapshot()["items"]) == ([], [])
 
 
+async def test_the_router_stands_for_its_clients(hass: HomeAssistant, house: House) -> None:
+    """Also when their trackers are disabled, as Home Assistant adds them. The clients come first by name."""
+    keys = [f"client_{i}" for i in range(6)]
+    entry = await add_fake_entry(hass, ["router", *keys])
+    for client in _clients(hass, house, keys):
+        er.async_get(hass).async_update_entity(client, disabled_by=er.RegistryEntryDisabler.INTEGRATION)
+        hass.states.async_remove(client)
+    od = await add_off_duty(hass, {})
+    # The sensors that were left out above would come back with the integration.
+    await hass.config_entries.async_unload(entry.entry_id)
+    items = {
+        i: {"device_id": i, "kind": "failing", "since": dt_util.utcnow().isoformat()}
+        for i in (device_id(hass, key) for key in ("router", *keys))
+    }
+    left, (line,) = od.runtime_data.scanner._one_line_each(items)  # noqa: SLF001
+    assert (left, line["id"], line["devices"], line["rule"]) == ({}, device_id(hass, "router"), 7, True)
+
+
 async def test_outages_of_a_plug_are_counted_once(hass: HomeAssistant, house: House) -> None:
     """A switch is judged for its own device, and is a plug for the others."""
     await add_fake_entry(hass, ["plug"])

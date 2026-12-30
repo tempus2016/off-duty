@@ -374,7 +374,7 @@ When most devices of one integration become unavailable at the same moment, some
 
 *TP-Link Router: 150 devices are unavailable · Since 24 Dec, 14:20, all at once · is the integration still working?*
 
-**Review** has a link to the integration in Home Assistant. If the device is off on purpose, **Choose a rule** there opens the editor for it. **Ignore until it is back** takes the line away until the integration works again.
+**Review** has a link to the integration in Home Assistant. If the device is off on purpose, **Choose a rule** there opens the editor for it. **Ignore until it is back** takes the line away until a daily look finds that the integration works again.
 
 You see this line when at least 5 devices of the integration went away within 5 minutes of each other, and they are at least 3 out of 4 of its devices. It comes with the daily look, once they have been [mostly offline](#what-it-looks-for), or after 10 minutes when the integration [cannot connect](#an-integration-that-cannot-connect). The [weekly summary](alerts-and-notifications.md) does not count it.
 
