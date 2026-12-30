@@ -2,6 +2,8 @@
 
 The files in `fixtures/` are frozen copies of what a release really wrote (`.storage/off_duty` and
 Off Duty's entry in `.storage/core.config_entries`), with a name in place of each device and entry id.
+v0.3.0 wrote `store_v1_1.json` and `entry_v1_1.json`; v1.0.1 wrote `store_v1_0_1.json` and `entry_v1_0_1.json`,
+under the same version 1.1, with the kinds of rules and the settings that came in between.
 
 RULES FOR LATER CHANGES
 - Never edit a fixture so that a test passes again. A fixture that no longer loads is the bug.
@@ -17,8 +19,10 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Iterator
 from copy import deepcopy
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
@@ -26,6 +30,9 @@ import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import label_registry as lr
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -33,6 +40,8 @@ from custom_components.off_duty import migrate
 from custom_components.off_duty.config_flow import OffDutyConfigFlow
 from custom_components.off_duty.const import DOMAIN, RULES, STORAGE_MINOR_VERSION, STORAGE_VERSION
 from custom_components.off_duty.manager import OffDutyManager, unloaded_entries
+from custom_components.off_duty.rules import conditions
+from custom_components.off_duty.websocket import GROUP_RULE_SCHEMA, RULE_SCHEMA
 
 from .conftest import add_fake_entry, device_id, install_fake
 
@@ -270,6 +279,123 @@ async def test_v0_3_0_data_carries_on_where_it_was(
         missing = hass.states.get(f"binary_sensor.off_duty_{name}_missing")
         assert missing.state == "on"
         assert missing.attributes["rule"] == "must_stay_on"
+
+
+# ---------------------------------------------------------------------- loading what v1.0.1 wrote
+
+
+@pytest.fixture
+def silent_network() -> Iterator[None]:
+    """The laptop of the home of v1.0.1 does not answer."""
+    silent = SimpleNamespace(packets_sent=2, is_alive=False)
+    with (
+        patch("custom_components.off_duty.pings.async_ping", AsyncMock(return_value=silent)),
+        patch("custom_components.off_duty.pings._resolve", AsyncMock(return_value=["192.168.1.40"])),
+    ):
+        yield
+
+
+def _v1_0_1_kinds(options: dict[str, Any]) -> set[str]:
+    rules = [*options["devices"].values(), *options["groups"]]
+    return {rule["rule"] for rule in rules} | {one["rule"] for rule in rules for one in conditions(rule)}
+
+
+async def _v1_0_1(hass: HomeAssistant, hass_storage: dict[str, Any]) -> tuple[dict[str, Any], MockConfigEntry]:
+    """A home with one device for each kind of rule of v1.0.1, and what v1.0.1 stored about it."""
+    install_fake(hass)
+    raw = json.loads((FIXTURES / "store_v1_0_1.json").read_text(encoding="utf-8"))
+    ids: dict[str, str] = {}
+    for key in (device.removeprefix("DEV_") for device in raw["data"]["states"]):
+        fake = await add_fake_entry(hass, [key])
+        ids[f"ENTRY_{key}"], ids[f"DEV_{key}"] = fake.entry_id, device_id(hass, key)
+    lr.async_get(hass).async_create("Sim Seasonal")
+    ar.async_get(hass).async_create("Sim Shed")
+    dr.async_get(hass).async_update_device(ids["DEV_wreath"], labels={"sim_seasonal"})
+    dr.async_get(hass).async_update_device(ids["DEV_heat_mat"], area_id="sim_shed")
+    for entity, state in {
+        "switch.off_plug": "off",
+        "switch.on_plug": "on",
+        "switch.freezer_plug": "off",
+        "input_boolean.party": "on",
+        "person.alex": "not_home",
+        "calendar.school": "off",
+        "automation.camera": "on",
+        "automation.caravan": "on",
+    }.items():
+        hass.states.async_set(entity, state)
+    hass.states.async_set("sun.sun", "below_horizon", {"elevation": -20.0})
+    hass.states.async_set("sensor.plug_power", "1.2", {"unit_of_measurement": "W"})
+    # Off Duty had unloaded these, and put the reason behind their names. The router is missing.
+    stored = _fixture("store_v1_0_1.json", ids)
+    for entry_id, reason in stored["data"]["names"].items():
+        fake = hass.config_entries.async_get_entry(entry_id)
+        await hass.config_entries.async_unload(entry_id)
+        hass.config_entries.async_update_entry(fake, title=fake.title + reason)
+        unloaded_entries(hass)[entry_id] = {"setup_at": None}
+    await hass.config_entries.async_unload(ids["ENTRY_router"])
+    await hass.async_block_till_done()
+    hass_storage[DOMAIN] = deepcopy(stored)
+    return stored, _entry(_fixture("entry_v1_0_1.json", ids))
+
+
+def test_the_v1_0_1_fixture_has_every_kind_of_rule_of_that_version() -> None:
+    options = json.loads((FIXTURES / "entry_v1_0_1.json").read_text())["options"]
+    later = {"number", "idle", "room", "gone"}
+    assert _v1_0_1_kinds(options) == (set(RULES) - later) | {"combined"}
+    # As it is, or opened from the way it was stored: nothing in it that the editor of today would refuse.
+    for rule in options["devices"].values():
+        assert RULE_SCHEMA(deepcopy(rule)) == rule
+    for rule in options["groups"]:
+        target = {key: rule[key] for key in ("label", "area") if key in rule}
+        assert GROUP_RULE_SCHEMA({k: v for k, v in rule.items() if k not in target}) | target == rule
+
+
+@pytest.mark.usefixtures("silent_network")
+async def test_v1_0_1_data_loads_with_nothing_lost(hass: HomeAssistant, hass_storage: dict[str, Any]) -> None:
+    stored, entry = await _v1_0_1(hass, hass_storage)
+    options = deepcopy(dict(entry.options))
+    with patch.object(OffDutyManager, "async_evaluate", AsyncMock()):
+        await _setup(hass, entry)
+        assert entry.state is ConfigEntryState.LOADED
+        manager: OffDutyManager = entry.runtime_data
+        assert dict(entry.options) == options
+        assert {k: s.rule for k, s in manager.devices.items()} == {
+            k: s["rule"] for k, s in stored["data"]["states"].items()
+        }
+        assert _missing(manager._data(), stored["data"]) == []
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        await hass.async_block_till_done()
+    assert _missing(hass_storage[DOMAIN], stored) == []
+    assert _copies(hass_storage) == []
+
+
+@pytest.mark.usefixtures("silent_network")
+async def test_v1_0_1_data_carries_on_where_it_was(
+    hass: HomeAssistant, hass_storage: dict[str, Any], freezer: FrozenDateTimeFactory
+) -> None:
+    freezer.move_to("2026-12-23T12:00:15+00:00")
+    stored, entry = await _v1_0_1(hass, hass_storage)
+    await _setup(hass, entry)
+    manager: OffDutyManager = entry.runtime_data
+    now = manager._data()
+    for key in (
+        "rule",
+        "off_duty",
+        "since",
+        "reason",
+        "woken",
+        "woken_until",
+        "missing",
+        "held_since",
+        "switched_off",
+    ):
+        assert {k: s[key] for k, s in now["states"].items()} == {
+            k: s[key] for k, s in stored["data"]["states"].items()
+        }, key
+    for key in ("overrides", "holiday_devices", "switches", "names"):
+        assert now[key] == stored["data"][key], key
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
 
 
 # ---------------------------------------------------------------------- a later version of the stored data
