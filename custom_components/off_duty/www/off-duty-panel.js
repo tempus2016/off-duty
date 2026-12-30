@@ -6788,7 +6788,7 @@ class OffDutyPanel extends HTMLElement {
       ${card("s-suggest", t("Suggestions"), `<label class="set" for="suggest"><span><b>${t("Suggest devices")}</b><small>${t("Once a day, look through the history for devices that seem to need a rule.")}</small></span>
         <input id="suggest" name="suggestions" type="checkbox" role="switch" ${suggestions.enabled ? "checked" : ""}></label>${this._history()}`)}
       ${this._data.role ? card("s-who", t("Who sees the panel"), this._who()) : ""}
-      ${this._data.admins_control === undefined ? "" : card("s-control", t("Who may control it"), `<div class="set"><div><b>${t("Actions and switches")}</b><small>${t("Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty. Everybody can wake a device, and automations keep working.")} ${t("Waking also turns on the switch a rule names for it.")}</small></div>
+      ${this._data.admins_control === undefined ? "" : card("s-control", t("Who may control it"), `<div class="set"><div><b>${t("Actions and switches")}</b><small>${t("Pause, holiday mode, maintenance and setting a device off duty, with the actions and switches of Off Duty.")} <span id="who-wakes">${this._whoWakes(this._data.admins_control && this._data.ask_to_wake)}</span> ${t("Waking also turns on the switch a rule names for it.")}</small></div>
         <select class="field" name="admins_control" aria-label="${t("Who may control it")}"><option value="" ${this._data.admins_control ? "" : "selected"}>${t("Everybody")}</option><option value="admins" ${this._data.admins_control ? "selected" : ""}>${t("Administrators only")}</option></select></div>${this._data.ask_to_wake === undefined ? "" : `<label class="set" for="ask-to-wake" data-asks ${this._data.admins_control ? "" : "hidden"}><span><b>${t("Others ask before a device is woken")}</b><small>${t("Everybody else gets “Ask” instead of “Wake”. The administrators among the phones alerts go to get a message with buttons, and all administrators see it here.")}</small></span>
         <input id="ask-to-wake" name="ask_to_wake" type="checkbox" role="switch" ${this._data.ask_to_wake ? "checked" : ""}></label>`}`)}
       ${card("s-check", t("Check the rules"), this._checkRows())}
@@ -7601,12 +7601,20 @@ class OffDutyPanel extends HTMLElement {
     };
   }
 
+  /** Beside "Who may control it". `asks`: only administrators wake a device, and the others ask. */
+  _whoWakes(asks) {
+    return asks ? t("Automations keep working.") : t("Everybody can wake a device, and automations keep working.");
+  }
+
   /** Show the save bar while a setting differs from what is saved. */
   _countChanges() {
     const saved = { group_alerts: true, summary: false, summary_day: "sun", summary_time: "18:00", energy_price: this._data.energy?.price ?? 0, public_holidays_from: this._publicFrom(), internet_entity: this._data.internet?.entity || "", ...this._data, suggestions: this._data.suggestions.enabled, readers: this._readersSaved() };
     const same = (a, b) => (Array.isArray(a) ? [...a].sort().join() === [...b].sort().join() : a === b);
     const asks = this._main.querySelector("[data-asks]");
-    if (asks) asks.hidden = this._main.querySelector("form").admins_control.value !== "admins";
+    if (asks) {
+      asks.hidden = this._main.querySelector("form").admins_control.value !== "admins";
+      this._main.querySelector("#who-wakes").textContent = this._whoWakes(!asks.hidden && asks.querySelector("input").checked);
+    }
     const { do_not_disturb: disturb, do_not_disturb_from: from, do_not_disturb_to: to } = this._main.querySelector("form");
     to?.setCustomValidity(disturb.checked && from.value === to.value ? t("Choose two different times.") : "");
     this._unsaved = Object.entries(this._readSettings()).filter(([key, value]) => !same(value, saved[key])).length;
