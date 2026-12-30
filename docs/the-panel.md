@@ -214,6 +214,8 @@ Good to know:
 
 Tap a device in the Overview, in **Coming up** or in the Timeline, and one page shows what is otherwise spread over the panel:
 
+![The page of a TV: off duty because its plug is off, its rule, an NFC tag, the bar of the last 7 days and its log](images/device-page.png){ width="520" }
+
 - **Its state** and why, with the buttons it has in the Overview, such as **Wake** or **Working on it**.
 - **[Updates](#updates-that-wait)**, when one waits for it now.
 - **[Why is it on duty?](#why-is-it-on-duty)**, or why it is off duty: closed until you open it.
@@ -612,7 +614,7 @@ Your notes on outages are not in the file. The names of the columns and the word
 
 ## Settings
 
-![The Settings tab](images/settings.png)
+![The first part of the Settings tab: the list of sections, the boot delay, must-stay-on devices, where alerts go, and modes](images/settings.png)
 
 The list of sections beside the page stays in view and marks where you are. Choose one to go there. On a phone it is a row at the top that scrolls sideways.
 

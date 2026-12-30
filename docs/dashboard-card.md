@@ -83,6 +83,8 @@ The Off Duty card says nothing about a [must-stay-on](must-stay-on.md) device wh
 type: custom:off-duty-must-stay-on-card
 ```
 
+![The card Must stay on: a router that is unavailable in red, a leak sensor with a low battery in orange, and a fridge and a smoke alarm that are fine, each with its uptime and a bar for each of the last 30 days](images/must-stay-on-card.png)
+
 Each row has:
 
 - **How it is.** *Off since 00:05*, *Unavailable since 00:05*, a value that is wrong or stuck, or *Being worked on*. When all is well: *No outage*, or the day of the last outage of the last 30 days.
@@ -126,6 +128,8 @@ The bars of the [Timeline](the-panel.md#timeline) in the panel, for all your dev
 type: custom:off-duty-timeline-card
 ```
 
+![The timeline card: a week of bars for a TV, a 3D printer that is off duty every night, and a fridge that must stay on with one fault](images/timeline-card.png)
+
 Blue is on duty, grey is off duty, and red is an alert of a device that must stay on. An empty part is not known. The panel's page has [what each colour means](the-panel.md#timeline) and where the bars come from. Devices that must stay on are at the bottom, as in the panel. Press the name of a device to open what Home Assistant knows about its Off Duty sensor.
 
 | Option | Default | Meaning |
@@ -166,6 +170,8 @@ card:
   entity: media_player.living_room_tv
 ```
 
+![A media card of a TV, faint, with a line under it: Its plug is off (TV plug), since 00:01](images/wrap-card.png)
+
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `card` | needed | The card in it. Any card, also a custom one or a stack |
@@ -202,6 +208,8 @@ It reads states only, so it works for everybody who can open the dashboard.
 ## Wake from a tile { #tile }
 
 A tile card of Home Assistant can have a **Wake** button, for one device you already have on a dashboard. While the device is off duty its tile says *Unavailable*, and these buttons are under it.
+
+![A tile of a TV that is unavailable, with the buttons Wake, 30 min and 2 h](images/wake-tile.png)
 
 1. Edit the tile card of any entity of the device, and open **Features**.
 2. Choose **Add feature**, then **Off Duty (Wake)**.

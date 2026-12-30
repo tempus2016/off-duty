@@ -314,7 +314,7 @@ Work without an end is the one thing Off Duty reminds you of: after 24 hours, an
 
 ## Who gets them
 
-![The Settings tab: boot delay, alert times, where alerts go, and suggestions](images/settings.png)
+![The first part of the Settings tab: boot delay, alert times, where alerts go, and modes](images/settings.png)
 
 In **Settings → Where alerts go**, choose the phones and other notifiers that should get a message as well: **Add a place** lists the ones your Home Assistant has, with a search field when there are many. The cross behind a place takes it away. **Send a test** beside a place [sends it a sample](#send-a-test), saved or not.
 
