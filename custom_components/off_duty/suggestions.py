@@ -48,6 +48,13 @@ MIN_OUTAGE_SHARE = 0.5
 MIN_OFFLINE_SHARE = 0.5
 # With less than this on record, a normal day off looks the same as a device that is always off.
 MIN_KNOWN_DAYS = 3
+# This many devices of one integration that went away together have one cause: the integration, or what it
+# connects through. Fewer can be one printer with its parts.
+MIN_TOGETHER = 5
+# How long after each other they may go. An integration often asks its devices one by one.
+TOGETHER_SECONDS = 300
+# The share of the integration's devices that has to be gone. Clients of a router do not count for it.
+MIN_TOGETHER_SHARE = 0.75
 
 # Power is compared per 5 minutes, the way Home Assistant's own statistics keep it.
 SLOT_SECONDS = 300
@@ -659,6 +666,10 @@ class Candidate:
     has_host: bool = False
     # What else in the house could say that it is off.
     sources: tuple[Source, ...] = ()
+    # It has nothing but a tracker, such as a client of a router: a rule would do nothing for it. It is only
+    # looked at to see whether its whole integration is gone.
+    only_tracked: bool = False
+    entry_id: str = ""
 
     def down(self, history: dict[str, list[Change]]) -> list[list[Span]]:
         """When each of its entities was unavailable."""
@@ -694,6 +705,10 @@ def suggest(
         down = device.down(history)
         if device.only_watch:
             if item := _watch(device, down, history, now, days):
+                found.append(item)
+            continue
+        if device.only_tracked:
+            if device.judge_offline and (item := _offline(device, down, history, now, offline_days)):
                 found.append(item)
             continue
         # What is on record of the device. The chart begins there: before it, nothing is known.
@@ -839,7 +854,57 @@ def _offline(
         "percent": round(share * 100),
         "days": round(known_days),
         "chart": chart(now - known_days * DAY, now, least),
+        # Its longest outage: see `together`, which takes this out again.
+        "away": max(least, key=lambda gone: (gone.end or now) - gone.start),
     }
+
+
+def together(
+    candidates: Iterable[Candidate], items: list[dict[str, Any]], now: float
+) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
+    """The suggestions without the ones that have one cause, and those causes: config entry id -> since and devices.
+
+    When most devices of an integration went away at the same moment, the integration is what went wrong. Once
+    they are back there is nothing left to say about it, so then they are left out as well.
+    """
+    candidates = list(candidates)
+    known = {c.device_id: c for c in candidates}
+    judged: dict[str, list[Candidate]] = {}
+    for candidate in candidates:
+        if candidate.judge_offline and not candidate.only_watch:
+            judged.setdefault(candidate.entry_id, []).append(candidate)
+    away: dict[str, list[tuple[float, float | None, str]]] = {}
+    for item in items:
+        if item["kind"] == "offline":
+            span = item["away"]
+            away.setdefault(known[item["device_id"]].entry_id, []).append((span.start, span.end, item["device_id"]))
+
+    explained: set[str] = set()
+    causes: dict[str, dict[str, Any]] = {}
+    for entry_id, spans_of in away.items():
+        spans_of.sort(key=lambda span: span[0])
+        starts = [start for start, _, _ in spans_of]
+        # The most that went within a few minutes.
+        first, last = max(
+            ((i, bisect_right(starts, start + TOGETHER_SECONDS)) for i, start in enumerate(starts)),
+            key=lambda found: found[1] - found[0],
+        )
+        group = spans_of[first:last]
+        gone = {device_id for _, _, device_id in group}
+        # Old phones of a router stay away for ever. While the router itself is there, nothing is wrong.
+        counted = [c for c in judged[entry_id] if not c.only_tracked] or judged[entry_id]
+        if len(gone) < MIN_TOGETHER or sum(c.device_id in gone for c in counted) < MIN_TOGETHER_SHARE * len(counted):
+            continue
+        explained |= gone
+        still = [device_id for _, end, device_id in group if end is None]
+        if len(still) >= MIN_TOGETHER:
+            causes[entry_id] = {"since": starts[first], "devices": still}
+    left = [
+        {k: v for k, v in item.items() if k != "away"}
+        for item in items
+        if item["device_id"] not in explained and not known[item["device_id"]].only_tracked
+    ]
+    return left, causes
 
 
 def _network(

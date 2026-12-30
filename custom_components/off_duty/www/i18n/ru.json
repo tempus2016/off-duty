@@ -2706,5 +2706,16 @@
   "Token": "Токен",
   "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "С http:// токен может прочитать любой на пути. Используйте его только в своей сети или через VPN.",
   "pointless connection attempts avoided today (about)": "бесполезных попыток подключения, которых удалось избежать сегодня (примерно)",
-  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Предотвращённые попытки: Home Assistant обычно снова и снова пытается подключиться к выключенному устройству, и каждый раз неудачно. Off Duty не допускает этого, пока устройство выключено. Попытки, которых не было, нельзя подсчитать. Число рассчитано по времени, когда каждая интеграция была сегодня выгружена, и по тому, как Home Assistant повторяет попытки: через 5, 10, 20 секунд и так далее, затем каждые 10 минут. Интеграция, которая остаётся загруженной, может пытаться чаще или реже. В полночь счёт начинается с 0."
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "Предотвращённые попытки: Home Assistant обычно снова и снова пытается подключиться к выключенному устройству, и каждый раз неудачно. Off Duty не допускает этого, пока устройство выключено. Попытки, которых не было, нельзя подсчитать. Число рассчитано по времени, когда каждая интеграция была сегодня выгружена, и по тому, как Home Assistant повторяет попытки: через 5, 10, 20 секунд и так далее, затем каждые 10 минут. Интеграция, которая остаётся загруженной, может пытаться чаще или реже. В полночь счёт начинается с 0.",
+  "{name}: {n} devices are unavailable": {
+    "one": "{name}: {n} устройство недоступно",
+    "few": "{name}: {n} устройства недоступны",
+    "many": "{name}: {n} устройств недоступно",
+    "other": "{name}: {n} устройств недоступно"
+  },
+  "Since {when}, all at once · is the integration still working?": "С {when}, все сразу · интеграция ещё работает?",
+  "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "Все они пропали в один момент, поэтому причина, скорее всего, одна: интеграция или устройство, через которое она подключается.",
+  "Open the integration in Home Assistant": "Открыть интеграцию в Home Assistant",
+  "Is {name} off on purpose? Then choose a rule for it.": "Устройство {name} выключено намеренно? Тогда выберите для него правило.",
+  "Ignore until it is back": "Игнорировать, пока не вернётся"
 }

@@ -2346,5 +2346,13 @@
   "Token": "トークン",
   "With http:// anybody on the way can read the token. Use it only in your own network or over a VPN.": "http:// では、途中の誰でもトークンを読み取れます。自宅のネットワーク内か VPN 経由でのみ使ってください。",
   "pointless connection attempts avoided today (about)": "今日避けられた無駄な接続試行の回数 (概算)",
-  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "避けられた接続試行: デバイスの電源が切れていると、Home Assistant は通常、接続を何度も試み、そのたびに失敗します。Off Duty は、デバイスの電源が切れている間、これを止めます。行われなかった試行は数えられないため、今日それぞれの統合がアンロードされていた時間と、統合が接続できないときの Home Assistant の再試行間隔 (5 秒、10 秒、20 秒…、その後は 10 分ごと) から算出しています。ロードされたままの統合は、これより多くも少なくも試行することがあります。午前 0 時に 0 に戻ります。"
+  "Connection attempts avoided: when a device is switched off, Home Assistant normally keeps trying to reach it, and every attempt fails. Off Duty stops that while the device is off. Attempts that never happened cannot be counted, so this is worked out from how long each integration was unloaded today, and from how Home Assistant tries again: after 5, 10, 20 seconds and so on, then every 10 minutes. An integration that stays loaded can try more often or less. It starts at 0 at midnight.": "避けられた接続試行: デバイスの電源が切れていると、Home Assistant は通常、接続を何度も試み、そのたびに失敗します。Off Duty は、デバイスの電源が切れている間、これを止めます。行われなかった試行は数えられないため、今日それぞれの統合がアンロードされていた時間と、統合が接続できないときの Home Assistant の再試行間隔 (5 秒、10 秒、20 秒…、その後は 10 分ごと) から算出しています。ロードされたままの統合は、これより多くも少なくも試行することがあります。午前 0 時に 0 に戻ります。",
+  "{name}: {n} devices are unavailable": {
+    "other": "{name}: {n} 台のデバイスが利用不可"
+  },
+  "Since {when}, all at once · is the integration still working?": "{when} から一斉に · 統合はまだ動作していますか?",
+  "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "すべて同じ瞬間に利用できなくなったため、原因はおそらく 1 つです。統合か、統合が接続に使うデバイスです。",
+  "Open the integration in Home Assistant": "Home Assistant で統合を開く",
+  "Is {name} off on purpose? Then choose a rule for it.": "{name} は意図的にオフですか? それならルールを選んでください。",
+  "Ignore until it is back": "復帰するまで無視"
 }

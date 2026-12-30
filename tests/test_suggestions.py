@@ -684,6 +684,153 @@ async def test_a_button_nobody_presses_is_there(hass: HomeAssistant, house: Hous
     assert scanner.snapshot()["items"] == []
 
 
+# ---------------------------------------------------------------- a whole integration that is gone
+
+
+async def _days(hass: HomeAssistant, house: House, entities: list[str], gone: list[str], days: float = 6) -> None:
+    """Everything is there for 5 days, and then these are gone."""
+    for entity_id in entities:
+        await house.set(entity_id, "home" if entity_id.startswith("device_tracker") else "42")
+    for i, entity_id in enumerate(gone):
+        await house.set(entity_id, "unavailable", 1 if i else 5 * 24 * HOUR)
+    house.freezer.tick(days * 24 * HOUR)
+
+
+def _clients(hass: HomeAssistant, house: House, keys: list[str]) -> list[str]:
+    """Devices with nothing but a tracker, as a router has them."""
+    found = []
+    for key in keys:
+        found.append(_add_entity(hass, key, "tracker", kind="device_tracker"))
+        er.async_get(hass).async_remove(house.entity(key))
+    return found
+
+
+async def test_old_clients_of_a_router_are_not_suggested(hass: HomeAssistant, house: House) -> None:
+    """A router keeps every phone it ever saw. They went away at one restart, and the router is there."""
+    keys = [f"client_{i}" for i in range(8)]
+    await add_fake_entry(hass, ["router", *keys])
+    clients = _clients(hass, house, keys)
+    await _days(hass, house, [house.entity("router"), *clients], clients)
+    od = await add_off_duty(hass, {})
+    scanner = od.runtime_data.scanner
+    await scanner.async_scan()
+    assert scanner.items == [] and scanner.causes == {}
+    # A look from before this was known has them still.
+    scanner.items = [{"device_id": device_id(hass, k), "kind": "offline", "percent": 86, "days": 7} for k in keys]
+    assert scanner.snapshot()["items"] == []
+
+
+async def test_an_integration_that_is_gone_is_one_line(hass: HomeAssistant, house: House, connect: Any) -> None:
+    keys = [f"client_{i}" for i in range(8)]
+    entry = await add_fake_entry(hass, ["router", *keys])
+    clients = _clients(hass, house, keys)
+    everything = [house.entity("router"), *clients]
+    await _days(hass, house, everything, everything)
+    od = await add_off_duty(hass, {})
+    scanner = od.runtime_data.scanner
+    await scanner.async_scan()
+    shown = scanner.snapshot()
+    assert shown["items"] == []
+    (line,) = shown["causes"]
+    assert (line["id"], line["devices"], line["rule"], line["domain"]) == (device_id(hass, "router"), 9, True, FAKE)
+    since = datetime.fromisoformat(line["since"])
+    assert abs((dt_util.utcnow() - since).total_seconds() - 6 * 24 * HOUR) < 60
+    # It is kept, and also after the recorder lost what was before.
+    saved = scanner.saved()
+    scanner.causes = {}
+    scanner.restore(saved)
+    assert scanner.snapshot()["causes"] == [line]
+    with patch("custom_components.off_duty.scanner.read_history", return_value={}):
+        await scanner.async_scan()
+    assert scanner.snapshot()["causes"][0]["since"] == line["since"]
+
+    client = await connect()
+    await client.send_json_auto_id({"type": "off_duty/suggestions/ignore", "device_id": line["id"], "about": "cause"})
+    assert (await client.receive_json())["success"]
+    shown = scanner.snapshot()
+    assert (shown["causes"], shown["items"], shown["ignored"]) == ([], [], 1)
+    await scanner.async_scan()
+    assert scanner.ignored_causes == {entry.entry_id}
+    scanner.async_forget_ignored()
+    assert len(scanner.snapshot()["causes"]) == 1
+
+    # Back: the line goes at once, and the next look does not name the devices one by one.
+    scanner.async_ignore_cause(line["id"])
+    for entity_id in everything:
+        await house.set(entity_id, "home" if entity_id in clients else "42")
+    scanner.ignored_causes.clear()
+    assert scanner.snapshot()["causes"] == []
+    scanner.async_ignore_cause(line["id"])
+    house.freezer.tick(HOUR)
+    await scanner.async_scan()
+    assert (scanner.items, scanner.causes, scanner.ignored_causes) == ([], {}, set())
+
+
+@pytest.mark.parametrize(("there", "gone", "lines"), [(0, 5, 1), (1, 5, 1), (4, 5, 0), (0, 4, 0)])
+async def test_when_devices_count_as_a_whole_integration(
+    hass: HomeAssistant, house: House, there: int, gone: int, lines: int
+) -> None:
+    """Most of them, and enough. Otherwise each device keeps its own suggestion."""
+    keys = [f"thing_{i}" for i in range(there + gone)]
+    await add_fake_entry(hass, keys)
+    entities = [house.entity(key) for key in keys]
+    await _days(hass, house, entities, entities[:gone])
+    od = await add_off_duty(hass, {})
+    await od.runtime_data.scanner.async_scan()
+    shown = od.runtime_data.scanner.snapshot()
+    assert (len(shown["causes"]), len(shown["items"])) == (lines, 0 if lines else gone)
+
+
+async def test_devices_that_went_on_different_days_are_not_one_cause(hass: HomeAssistant, house: House) -> None:
+    keys = [f"thing_{i}" for i in range(5)]
+    await add_fake_entry(hass, keys)
+    entities = [house.entity(key) for key in keys]
+    for entity_id in entities:
+        await house.set(entity_id, "42")
+    house.freezer.tick(3 * 24 * HOUR)
+    for entity_id in entities:
+        await house.set(entity_id, "unavailable", HOUR)
+    house.freezer.tick(6 * 24 * HOUR)
+    od = await add_off_duty(hass, {})
+    await od.runtime_data.scanner.async_scan()
+    shown = od.runtime_data.scanner.snapshot()
+    assert (shown["causes"], len(shown["items"])) == ([], 5)
+
+
+async def test_an_integration_that_cannot_connect_is_one_line(hass: HomeAssistant, house: House) -> None:
+    """That needs no history."""
+    keys = [f"thing_{i}" for i in range(6)]
+    entry = await add_fake_entry(hass, keys)
+    od = await add_off_duty(hass, {})
+    hass.data[f"{FAKE}_fail"] = True
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    house.freezer.tick(HOUR)
+    scanner = od.runtime_data.scanner
+    shown = scanner.snapshot()
+    assert shown["items"] == [] and [line["devices"] for line in shown["causes"]] == [6]
+    scanner.async_ignore_cause(shown["causes"][0]["id"])
+    assert (scanner.snapshot()["causes"], scanner.snapshot()["items"]) == ([], [])
+
+
+async def test_the_router_stands_for_its_clients(hass: HomeAssistant, house: House) -> None:
+    """Also when their trackers are disabled, as Home Assistant adds them. The clients come first by name."""
+    keys = [f"client_{i}" for i in range(6)]
+    entry = await add_fake_entry(hass, ["router", *keys])
+    for client in _clients(hass, house, keys):
+        er.async_get(hass).async_update_entity(client, disabled_by=er.RegistryEntryDisabler.INTEGRATION)
+        hass.states.async_remove(client)
+    od = await add_off_duty(hass, {})
+    # The sensors that were left out above would come back with the integration.
+    await hass.config_entries.async_unload(entry.entry_id)
+    items = {
+        i: {"device_id": i, "kind": "failing", "since": dt_util.utcnow().isoformat()}
+        for i in (device_id(hass, key) for key in ("router", *keys))
+    }
+    left, (line,) = od.runtime_data.scanner._one_line_each(items)  # noqa: SLF001
+    assert (left, line["id"], line["devices"], line["rule"]) == ({}, device_id(hass, "router"), 7, True)
+
+
 async def test_outages_of_a_plug_are_counted_once(hass: HomeAssistant, house: House) -> None:
     """A switch is judged for its own device, and is a plug for the others."""
     await add_fake_entry(hass, ["plug"])

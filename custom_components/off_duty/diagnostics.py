@@ -862,6 +862,9 @@ def _running(manager: OffDutyManager, alias: Aliases) -> dict[str, Any]:
             "found": _by(scanner.items, lambda item: item.get("kind") if isinstance(item, dict) else None),
             "ignored": len(scanner.ignored),
             "ignored_tidy": len(scanner.ignored_tidy),
+            # Integrations that are gone as a whole: only how many.
+            "causes": len(scanner.causes),
+            "ignored_causes": len(scanner.ignored_causes),
             # Of the devices with a rule: how many are away for the same season every year, and are not to be asked about.
             "seasons": sum(1 for state in manager.devices.values() if manager._season(state, dt_util.utcnow())),  # noqa: SLF001
             "ignored_seasons": len(scanner.ignored_seasons),
