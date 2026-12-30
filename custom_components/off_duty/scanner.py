@@ -201,8 +201,9 @@ class SuggestionScanner:
         now = dt_util.utcnow()
         began = time.monotonic()
         candidates = self._candidates(now)
-        entities = sorted({e for c in candidates for e in c.entities})
         plugs = sorted({p for c in candidates for p in c.plugs})
+        # A switch can be judged itself and be a plug for others. All of its changes hold its outages as well.
+        entities = sorted({e for c in candidates for e in c.entities}.difference(plugs))
         # Only what is gone now can be away for a season.
         away = {
             c.device_id: sensors
@@ -219,7 +220,7 @@ class SuggestionScanner:
         sun = sun_events(self.hass, now, back=days + 1) if self.hass.states.get(SUN_ENTITY) else ([], [])
 
         def look() -> list[dict[str, Any]]:
-            history = read_history(self.hass, entities, plugs, start)
+            history = read_history(self.hass, entities, plugs, start, unknown=True)
             # Only for devices that went offline often enough: most never do.
             meters = {
                 meter
