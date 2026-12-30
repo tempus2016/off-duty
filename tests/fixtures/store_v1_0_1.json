@@ -1,0 +1,1601 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "off_duty",
+  "data": {
+    "log": [
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_lounge_tv",
+        "name": "Lounge Tv",
+        "action": "off_duty",
+        "reason": "Its plug is off (switch.off_plug)"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_receiver",
+        "name": "Receiver",
+        "action": "off_duty",
+        "reason": "Lounge Tv is off duty"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_console",
+        "name": "Console",
+        "action": "off_duty",
+        "reason": "Outside 16:00 to 20:00"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_lights",
+        "name": "Lights",
+        "action": "off_duty",
+        "reason": "Between 16:16 and 07:33"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_purifier",
+        "name": "Purifier",
+        "action": "off_duty",
+        "reason": "Its template is true"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_amplifier",
+        "name": "Amplifier",
+        "action": "off_duty",
+        "reason": "Its plug is off (switch.off_plug) and the sun is down"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_caravan",
+        "name": "Caravan",
+        "action": "trial_off",
+        "reason": "Its plug is off (switch.off_plug)"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_camera",
+        "name": "Camera",
+        "action": "off_duty",
+        "reason": "Its plug is off (switch.off_plug)"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_lamp",
+        "name": "Lamp",
+        "action": "off_duty",
+        "reason": "Its plug is off (switch.off_plug)"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_wreath",
+        "name": "Wreath",
+        "action": "off_duty",
+        "reason": "Its plug is off (switch.off_plug)"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_heat_mat",
+        "name": "Heat Mat",
+        "action": "off_duty",
+        "reason": "Between 11-01 and 03-31"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_lounge_tv",
+        "name": "Lounge Tv",
+        "action": "unloaded",
+        "reason": "Its plug is off (switch.off_plug)"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_receiver",
+        "name": "Receiver",
+        "action": "unloaded",
+        "reason": "Lounge Tv is off duty"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_console",
+        "name": "Console",
+        "action": "unloaded",
+        "reason": "Outside 16:00 to 20:00"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_lights",
+        "name": "Lights",
+        "action": "unloaded",
+        "reason": "Between 16:16 and 07:33"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_purifier",
+        "name": "Purifier",
+        "action": "unloaded",
+        "reason": "Its template is true"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_amplifier",
+        "name": "Amplifier",
+        "action": "unloaded",
+        "reason": "Its plug is off (switch.off_plug) and the sun is down"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_camera",
+        "name": "Camera",
+        "action": "unloaded",
+        "reason": "Its plug is off (switch.off_plug)"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_lamp",
+        "name": "Lamp",
+        "action": "unloaded",
+        "reason": "Its plug is off (switch.off_plug)"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_wreath",
+        "name": "Wreath",
+        "action": "unloaded",
+        "reason": "Its plug is off (switch.off_plug)"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_heat_mat",
+        "name": "Heat Mat",
+        "action": "unloaded",
+        "reason": "Between 11-01 and 03-31"
+      },
+      {
+        "at": "2026-12-23T11:00:00.417203+00:00",
+        "device_id": "DEV_camera",
+        "name": "Camera",
+        "action": "automation_failed",
+        "reason": "Could not switch off automation.camera"
+      },
+      {
+        "at": "2026-12-23T11:02:00.417203+00:00",
+        "device_id": "DEV_printer",
+        "name": "Printer",
+        "action": "off_duty",
+        "reason": "Its plug draws under 3 W for 2 min (sensor.plug_power)"
+      },
+      {
+        "at": "2026-12-23T11:03:00.417203+00:00",
+        "device_id": "DEV_laptop",
+        "name": "Laptop",
+        "action": "off_duty",
+        "reason": "192.168.1.40 does not answer"
+      },
+      {
+        "at": "2026-12-23T11:03:00.417203+00:00",
+        "device_id": "DEV_laptop",
+        "name": "Laptop",
+        "action": "unloaded",
+        "reason": "192.168.1.40 does not answer"
+      },
+      {
+        "at": "2026-12-23T11:05:00.417203+00:00",
+        "device_id": "DEV_freezer",
+        "name": "Freezer",
+        "action": "switched_off",
+        "reason": "Off for 5 min (switch.freezer_plug)"
+      },
+      {
+        "at": "2026-12-23T11:05:00.417203+00:00",
+        "device_id": "DEV_freezer",
+        "name": "Freezer",
+        "action": "notify_failed",
+        "reason": "notify.kitchen_display: Action notify.send_message not found"
+      },
+      {
+        "at": "2026-12-23T11:10:00.417203+00:00",
+        "device_id": "DEV_solar",
+        "name": "Solar",
+        "action": "off_duty",
+        "reason": "The sun is below -4.5°"
+      },
+      {
+        "at": "2026-12-23T11:10:00.417203+00:00",
+        "device_id": "DEV_solar",
+        "name": "Solar",
+        "action": "unloaded",
+        "reason": "The sun is below -4.5°"
+      },
+      {
+        "at": "2026-12-23T11:12:00.417203+00:00",
+        "device_id": "DEV_lamp",
+        "name": "Lamp",
+        "action": "on_duty",
+        "reason": "Woken by hand until 04:42"
+      },
+      {
+        "at": "2026-12-23T11:12:00.417203+00:00",
+        "device_id": "DEV_lamp",
+        "name": "Lamp",
+        "action": "set_up",
+        "reason": "Back on duty"
+      },
+      {
+        "at": "2026-12-23T11:12:00.417203+00:00",
+        "device_id": "DEV_camera",
+        "name": "Camera",
+        "action": "on_duty",
+        "reason": "Woken by hand"
+      },
+      {
+        "at": "2026-12-23T11:12:00.417203+00:00",
+        "device_id": "DEV_camera",
+        "name": "Camera",
+        "action": "set_up",
+        "reason": "Back on duty"
+      },
+      {
+        "at": "2026-12-23T11:12:00.417203+00:00",
+        "device_id": "DEV_fan",
+        "name": "Fan",
+        "action": "off_duty",
+        "reason": "Set by hand until 2026-12-30"
+      },
+      {
+        "at": "2026-12-23T11:12:00.417203+00:00",
+        "device_id": "DEV_fan",
+        "name": "Fan",
+        "action": "unloaded",
+        "reason": "Set by hand until 2026-12-30"
+      },
+      {
+        "at": "2026-12-23T11:12:00.417203+00:00",
+        "device_id": "DEV_heater",
+        "name": "Heater",
+        "action": "off_duty",
+        "reason": "On holiday until 2026-12-28"
+      },
+      {
+        "at": "2026-12-23T11:12:00.417203+00:00",
+        "device_id": "DEV_heater",
+        "name": "Heater",
+        "action": "unloaded",
+        "reason": "On holiday until 2026-12-28"
+      },
+      {
+        "at": "2026-12-23T11:12:00.417203+00:00",
+        "device_id": "DEV_server",
+        "name": "Server",
+        "action": "maintenance_started",
+        "reason": "Until 05:12"
+      },
+      {
+        "at": "2026-12-23T11:12:00.417203+00:00",
+        "device_id": "DEV_fountain",
+        "name": "Fountain",
+        "action": "off_duty",
+        "reason": "Its Off Duty switch is on"
+      },
+      {
+        "at": "2026-12-23T11:12:00.417203+00:00",
+        "device_id": "DEV_fountain",
+        "name": "Fountain",
+        "action": "unloaded",
+        "reason": "Its Off Duty switch is on"
+      },
+      {
+        "at": "2026-12-23T11:17:00.417203+00:00",
+        "device_id": "DEV_router",
+        "name": "Router",
+        "action": "missing",
+        "reason": "Unavailable for 5 min"
+      },
+      {
+        "at": "2026-12-23T11:17:00.417203+00:00",
+        "device_id": "DEV_router",
+        "name": "Router",
+        "action": "notify_failed",
+        "reason": "notify.kitchen_display: Action notify.send_message not found"
+      }
+    ],
+    "overrides": {
+      "DEV_fan": {
+        "until": "2026-12-30",
+        "until_seen": false
+      },
+      "DEV_heater": {
+        "until": "2026-12-28",
+        "until_seen": false,
+        "holiday": true
+      },
+      "DEV_console": {
+        "until": "2026-12-28",
+        "until_seen": false,
+        "holiday": true
+      }
+    },
+    "holiday_devices": [
+      "DEV_heater",
+      "DEV_console"
+    ],
+    "guide_seen": true,
+    "pause": null,
+    "suggestions": {
+      "at": null,
+      "items": [],
+      "ignored": []
+    },
+    "failing": {},
+    "summary": {
+      "mark": "2026-12-23T11:00:00.417203+00:00",
+      "plan": "sun 18:00",
+      "sent": null,
+      "counts": {
+        "499451": [
+          15,
+          2
+        ]
+      },
+      "told": null,
+      "began": "2026-12-23T11:00:00.417203+00:00",
+      "events": [
+        {
+          "at": "2026-12-23T11:05:00.417203+00:00",
+          "id": "DEV_freezer",
+          "name": "Freezer",
+          "action": "switched_off"
+        },
+        {
+          "at": "2026-12-23T11:17:00.417203+00:00",
+          "id": "DEV_router",
+          "name": "Router",
+          "action": "missing"
+        }
+      ],
+      "seen": [],
+      "stage": {
+        "DEV_lounge_tv": "unloaded",
+        "DEV_receiver": "unloaded",
+        "DEV_console": "unloaded",
+        "DEV_lights": "unloaded",
+        "DEV_purifier": "unloaded",
+        "DEV_amplifier": "unloaded",
+        "DEV_wreath": "unloaded",
+        "DEV_heat_mat": "unloaded",
+        "DEV_printer": "off",
+        "DEV_laptop": "unloaded",
+        "DEV_solar": "unloaded",
+        "DEV_fan": "unloaded",
+        "DEV_heater": "unloaded",
+        "DEV_fountain": "unloaded"
+      }
+    },
+    "holiday_auto": {
+      "by": null,
+      "since": null,
+      "left": false,
+      "away_since": "2026-12-23T11:00:00.417203+00:00",
+      "away_done": true,
+      "away_who": [
+        "person.alex"
+      ],
+      "events_done": [],
+      "event_next_done": true
+    },
+    "figures": {
+      "day": "2026-12-23",
+      "tries": 14
+    },
+    "energy": {
+      "at": null,
+      "began": null,
+      "devices": {},
+      "pairs": []
+    },
+    "names": {
+      "ENTRY_lounge_tv": " (off duty: its plug is off)",
+      "ENTRY_receiver": " (off duty: follows Lounge Tv)",
+      "ENTRY_console": " (off duty: on holiday)",
+      "ENTRY_lights": " (off duty: between sunset and sunrise)",
+      "ENTRY_purifier": " (off duty: its template is true)",
+      "ENTRY_amplifier": " (off duty: its plug is off and 2 more)",
+      "ENTRY_wreath": " (off duty: its plug is off)",
+      "ENTRY_heat_mat": " (off duty: between 11-01 and 03-31)",
+      "ENTRY_laptop": " (off duty: 192.168.1.40 does not answer)",
+      "ENTRY_solar": " (off duty: the sun is below -4.5°)",
+      "ENTRY_fan": " (off duty: set by hand)",
+      "ENTRY_heater": " (off duty: on holiday)",
+      "ENTRY_fountain": " (off duty: its Off Duty switch is on)"
+    },
+    "pings": {},
+    "automations": null,
+    "inputs": {},
+    "gone": {},
+    "causes": {},
+    "states": {
+      "DEV_lounge_tv": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": "2026-12-23T11:00:00.417203+00:00",
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": false,
+        "rule": {
+          "rule": "plug_off",
+          "entity": "switch.off_plug",
+          "boot_delay": 90,
+          "tries": 6,
+          "whole_integration": true
+        },
+        "off_duty": true,
+        "reason": "Its plug is off (switch.off_plug)",
+        "since": "2026-12-23T11:00:00.417203+00:00",
+        "checks": [
+          {
+            "off": true,
+            "reason": "Its plug is off (switch.off_plug)",
+            "below_since": null
+          }
+        ],
+        "held_since": "2026-12-23T11:00:00.417203+00:00",
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_receiver": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": "2026-12-23T11:00:00.417203+00:00",
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": false,
+        "rule": {
+          "rule": "follows",
+          "device": "DEV_lounge_tv"
+        },
+        "off_duty": true,
+        "reason": "Lounge Tv is off duty",
+        "since": "2026-12-23T11:00:00.417203+00:00",
+        "checks": [
+          {
+            "off": true,
+            "reason": "Lounge Tv is off duty",
+            "below_since": null
+          }
+        ],
+        "held_since": "2026-12-23T11:00:00.417203+00:00",
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_console": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": "2026-12-23T11:12:00.417203+00:00",
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": true,
+        "rule": {
+          "rule": "times",
+          "start": "16:00",
+          "end": "20:00",
+          "on_duty": true,
+          "days": [
+            "mon",
+            "tue",
+            "wed"
+          ]
+        },
+        "off_duty": true,
+        "reason": "On holiday until 2026-12-28",
+        "since": "2026-12-23T11:00:00.417203+00:00",
+        "checks": [
+          {
+            "off": true,
+            "reason": "Outside 16:00 to 20:00",
+            "below_since": null
+          }
+        ],
+        "held_since": "2026-12-23T11:00:00.417203+00:00",
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_heater": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": null,
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": false,
+        "rule": {
+          "rule": "dates",
+          "start": "04-01",
+          "end": "09-30"
+        },
+        "off_duty": true,
+        "reason": "On holiday until 2026-12-28",
+        "since": "2026-12-23T11:12:00.417203+00:00",
+        "checks": [
+          {
+            "off": false,
+            "reason": "",
+            "below_since": null
+          }
+        ],
+        "held_since": null,
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_lights": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": "2026-12-23T11:00:00.417203+00:00",
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": false,
+        "rule": {
+          "rule": "sun_down",
+          "start_offset": -30,
+          "end_offset": 45
+        },
+        "off_duty": true,
+        "reason": "Between 16:16 and 07:33",
+        "since": "2026-12-23T11:00:00.417203+00:00",
+        "checks": [
+          {
+            "off": true,
+            "reason": "Between 16:16 and 07:33",
+            "below_since": null
+          }
+        ],
+        "held_since": "2026-12-23T11:00:00.417203+00:00",
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_solar": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": "2026-12-23T11:10:00.417203+00:00",
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": false,
+        "rule": {
+          "rule": "sun_down",
+          "below": -4.5,
+          "wait": 10.0
+        },
+        "off_duty": true,
+        "reason": "The sun is below -4.5°",
+        "since": "2026-12-23T11:10:00.417203+00:00",
+        "checks": [
+          {
+            "off": true,
+            "reason": "The sun is below -4.5°",
+            "below_since": null
+          }
+        ],
+        "held_since": "2026-12-23T11:00:00.417203+00:00",
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_speakers": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": null,
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": false,
+        "rule": {
+          "rule": "entity",
+          "entity": "input_boolean.party",
+          "state": "off"
+        },
+        "off_duty": false,
+        "reason": "",
+        "since": null,
+        "checks": [
+          {
+            "off": false,
+            "reason": "",
+            "below_since": null
+          }
+        ],
+        "held_since": null,
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_printer": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": "2026-12-23T11:02:00.417203+00:00",
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": false,
+        "rule": {
+          "rule": "plug_power",
+          "entity": "sensor.plug_power",
+          "watts": 3.0,
+          "minutes": 2.0,
+          "mark_only": true
+        },
+        "off_duty": true,
+        "reason": "Its plug draws under 3 W for 2 min (sensor.plug_power)",
+        "since": "2026-12-23T11:02:00.417203+00:00",
+        "checks": [
+          {
+            "off": true,
+            "reason": "Its plug draws under 3 W for 2 min (sensor.plug_power)",
+            "below_since": "2026-12-23T11:00:00.417203+00:00"
+          }
+        ],
+        "held_since": "2026-12-23T11:02:00.417203+00:00",
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_desk": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": null,
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": false,
+        "rule": {
+          "rule": "away",
+          "person": "person.alex",
+          "minutes": 15.0
+        },
+        "off_duty": false,
+        "reason": "",
+        "since": null,
+        "checks": [
+          {
+            "off": false,
+            "reason": "",
+            "below_since": null
+          }
+        ],
+        "held_since": null,
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_projector": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": null,
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": false,
+        "rule": {
+          "rule": "calendar",
+          "entity": "calendar.school",
+          "word": "holiday",
+          "join": "or",
+          "second": {
+            "rule": "plug_off",
+            "entity": "switch.on_plug"
+          }
+        },
+        "off_duty": false,
+        "reason": "",
+        "since": null,
+        "checks": [
+          {
+            "off": false,
+            "reason": "",
+            "below_since": null
+          },
+          {
+            "off": false,
+            "reason": "",
+            "below_since": null
+          }
+        ],
+        "held_since": null,
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_laptop": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": "2026-12-23T11:03:00.417203+00:00",
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": false,
+        "rule": {
+          "rule": "no_answer",
+          "host": "192.168.1.40",
+          "minutes": 3.0
+        },
+        "off_duty": true,
+        "reason": "192.168.1.40 does not answer",
+        "since": "2026-12-23T11:03:00.417203+00:00",
+        "checks": [
+          {
+            "off": true,
+            "reason": "192.168.1.40 does not answer",
+            "below_since": "2026-12-23T11:00:00.417203+00:00"
+          }
+        ],
+        "held_since": "2026-12-23T11:03:00.417203+00:00",
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_purifier": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": "2026-12-23T11:00:00.417203+00:00",
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": false,
+        "rule": {
+          "rule": "template",
+          "template": "{{ is_state('input_boolean.party', 'on') }}"
+        },
+        "off_duty": true,
+        "reason": "Its template is true",
+        "since": "2026-12-23T11:00:00.417203+00:00",
+        "checks": [
+          {
+            "off": true,
+            "reason": "Its template is true",
+            "below_since": null
+          }
+        ],
+        "held_since": "2026-12-23T11:00:00.417203+00:00",
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_amplifier": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": "2026-12-23T11:00:00.417203+00:00",
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": false,
+        "rule": {
+          "rule": "combined",
+          "join": "or",
+          "conditions": [
+            {
+              "rule": "plug_off",
+              "entity": "switch.on_plug"
+            },
+            {
+              "join": "and",
+              "conditions": [
+                {
+                  "rule": "plug_off",
+                  "entity": "switch.off_plug"
+                },
+                {
+                  "rule": "sun_down"
+                }
+              ]
+            },
+            {
+              "rule": "times",
+              "start": "23:00",
+              "end": "07:00"
+            }
+          ]
+        },
+        "off_duty": true,
+        "reason": "Its plug is off (switch.off_plug) and the sun is down",
+        "since": "2026-12-23T11:00:00.417203+00:00",
+        "checks": [
+          {
+            "off": false,
+            "reason": "",
+            "below_since": null
+          },
+          {
+            "off": true,
+            "reason": "Its plug is off (switch.off_plug)",
+            "below_since": null
+          },
+          {
+            "off": true,
+            "reason": "The sun is down",
+            "below_since": null
+          },
+          {
+            "off": true,
+            "reason": "Between 23:00 and 07:00",
+            "below_since": null
+          }
+        ],
+        "held_since": "2026-12-23T11:00:00.417203+00:00",
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_caravan": {
+        "trial": {
+          "count": 0,
+          "seconds": 0,
+          "real": 0,
+          "unfit": 0,
+          "periods": [],
+          "over": false,
+          "start": "2026-12-23T11:00:00.417203+00:00",
+          "reason": "Its plug is off (switch.off_plug)",
+          "looked": 3600.0,
+          "gone": 0.0,
+          "last": "2026-12-23T12:00:00.417203+00:00",
+          "was_gone": false
+        },
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": null,
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": true,
+        "rule": {
+          "rule": "plug_off",
+          "entity": "switch.off_plug",
+          "trial_until": "2027-01-06T12:00:00+00:00",
+          "automations": [
+            "automation.caravan"
+          ]
+        },
+        "off_duty": false,
+        "reason": "",
+        "since": null,
+        "checks": [
+          {
+            "off": true,
+            "reason": "Its plug is off (switch.off_plug)",
+            "below_since": null
+          }
+        ],
+        "held_since": "2026-12-23T11:00:00.417203+00:00",
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_camera": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": "2026-12-23T11:12:00.417203+00:00",
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": true,
+        "rule": {
+          "rule": "plug_off",
+          "entity": "switch.off_plug",
+          "automations": [
+            "automation.camera"
+          ]
+        },
+        "off_duty": false,
+        "reason": "",
+        "since": "2026-12-23T11:12:00.417203+00:00",
+        "checks": [
+          {
+            "off": true,
+            "reason": "Its plug is off (switch.off_plug)",
+            "below_since": null
+          }
+        ],
+        "held_since": "2026-12-23T11:00:00.417203+00:00",
+        "woken": true,
+        "woken_base": true,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_fountain": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": "2026-12-23T11:12:00.417203+00:00",
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": false,
+        "rule": {
+          "rule": "switch"
+        },
+        "off_duty": true,
+        "reason": "Its Off Duty switch is on",
+        "since": "2026-12-23T11:12:00.417203+00:00",
+        "checks": [
+          {
+            "off": true,
+            "reason": "Its Off Duty switch is on",
+            "below_since": null
+          }
+        ],
+        "held_since": "2026-12-23T11:12:00.417203+00:00",
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_tent": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": null,
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": false,
+        "rule": {
+          "rule": "manual"
+        },
+        "off_duty": false,
+        "reason": "",
+        "since": null,
+        "checks": [
+          {
+            "off": false,
+            "reason": "",
+            "below_since": null
+          }
+        ],
+        "held_since": null,
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_fan": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": null,
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": false,
+        "rule": {
+          "rule": "plug_off",
+          "entity": "switch.on_plug"
+        },
+        "off_duty": true,
+        "reason": "Set by hand until 2026-12-30",
+        "since": "2026-12-23T11:12:00.417203+00:00",
+        "checks": [
+          {
+            "off": false,
+            "reason": "",
+            "below_since": null
+          }
+        ],
+        "held_since": null,
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_lamp": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": "2026-12-23T11:12:00.417203+00:00",
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": true,
+        "rule": {
+          "rule": "plug_off",
+          "entity": "switch.off_plug"
+        },
+        "off_duty": false,
+        "reason": "",
+        "since": "2026-12-23T11:12:00.417203+00:00",
+        "checks": [
+          {
+            "off": true,
+            "reason": "Its plug is off (switch.off_plug)",
+            "below_since": null
+          }
+        ],
+        "held_since": "2026-12-23T11:00:00.417203+00:00",
+        "woken": true,
+        "woken_base": true,
+        "woken_until": "2026-12-23T12:42:00.417203+00:00",
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_freezer": {
+        "uptime": {
+          "days": {
+            "2026-12-23": [
+              3600,
+              3600,
+              1,
+              0
+            ]
+          },
+          "at": "2026-12-23T12:00:00.417203+00:00",
+          "down": true,
+          "work": false,
+          "outage": 3600,
+          "counted": true
+        },
+        "rule": {
+          "rule": "must_stay_on",
+          "entity": "switch.freezer_plug",
+          "turn_on": "after_outage",
+          "on_fail": "reload",
+          "battery_below": 20,
+          "quiet_hours": 24
+        },
+        "off_duty": false,
+        "reason": "",
+        "since": null,
+        "checks": [
+          {
+            "off": false,
+            "reason": "",
+            "below_since": null
+          }
+        ],
+        "held_since": null,
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": "2026-12-23T11:05:00.417203+00:00",
+        "tries": 0,
+        "try_at": null,
+        "switched_off": true,
+        "off_since": "2026-12-23T11:00:00.417203+00:00",
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_router": {
+        "uptime": {
+          "days": {
+            "2026-12-23": [
+              3600,
+              2880,
+              1,
+              0
+            ]
+          },
+          "at": "2026-12-23T12:00:00.417203+00:00",
+          "down": true,
+          "work": false,
+          "outage": 2880,
+          "counted": true
+        },
+        "rule": {
+          "rule": "must_stay_on"
+        },
+        "off_duty": false,
+        "reason": "",
+        "since": null,
+        "checks": [
+          {
+            "off": false,
+            "reason": "",
+            "below_since": null
+          }
+        ],
+        "held_since": null,
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": true,
+        "unavailable_since": "2026-12-23T11:12:00.417203+00:00",
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": "2026-12-23T11:17:00.417203+00:00",
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_server": {
+        "uptime": {
+          "days": {
+            "2026-12-23": [
+              720,
+              0,
+              0,
+              2880
+            ]
+          },
+          "at": "2026-12-23T12:00:00.417203+00:00",
+          "down": false,
+          "work": true,
+          "outage": 0,
+          "counted": false
+        },
+        "maintenance": {
+          "since": "2026-12-23T11:12:00.417203+00:00",
+          "until": "2026-12-23T13:12:00.417203+00:00",
+          "reminded": null
+        },
+        "rule": {
+          "rule": "must_stay_on",
+          "entity": "switch.on_plug",
+          "turn_on": "always",
+          "on_fail": "alert"
+        },
+        "off_duty": false,
+        "reason": "",
+        "since": null,
+        "checks": [
+          {
+            "off": false,
+            "reason": "",
+            "below_since": null
+          }
+        ],
+        "held_since": null,
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": true,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_wreath": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": "2026-12-23T11:00:00.417203+00:00",
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": false,
+        "rule": {
+          "rule": "plug_off",
+          "entity": "switch.off_plug",
+          "boot_delay": 120
+        },
+        "off_duty": true,
+        "reason": "Its plug is off (switch.off_plug)",
+        "since": "2026-12-23T11:00:00.417203+00:00",
+        "checks": [
+          {
+            "off": true,
+            "reason": "Its plug is off (switch.off_plug)",
+            "below_since": null
+          }
+        ],
+        "held_since": "2026-12-23T11:00:00.417203+00:00",
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      },
+      "DEV_heat_mat": {
+        "rule_since": "2026-12-23T11:00:00.417203+00:00",
+        "rule_since_known": true,
+        "used_at": "2026-12-23T11:00:00.417203+00:00",
+        "unused_kept_at": null,
+        "unused_kept_paused": 0.0,
+        "unused_paused": 0.0,
+        "unused_held": false,
+        "rule": {
+          "rule": "dates",
+          "start": "11-01",
+          "end": "03-31"
+        },
+        "off_duty": true,
+        "reason": "Between 11-01 and 03-31",
+        "since": "2026-12-23T11:00:00.417203+00:00",
+        "checks": [
+          {
+            "off": true,
+            "reason": "Between 11-01 and 03-31",
+            "below_since": null
+          }
+        ],
+        "held_since": "2026-12-23T11:00:00.417203+00:00",
+        "woken": false,
+        "woken_base": false,
+        "woken_until": null,
+        "missing": false,
+        "unavailable_since": null,
+        "expected_since": null,
+        "not_back": false,
+        "notified_at": null,
+        "tries": 0,
+        "try_at": null,
+        "switched_off": false,
+        "off_since": null,
+        "switch_gone": false,
+        "was_on": false,
+        "turn_ons": [],
+        "turn_on_fails": 0,
+        "reload_tried": false,
+        "reloaded_at": null,
+        "starts": [],
+        "boot_ignored": 0
+      }
+    },
+    "switches": {
+      "DEV_fountain": true
+    }
+  }
+}

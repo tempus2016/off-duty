@@ -1,0 +1,206 @@
+{
+  "created_at": "2026-12-23T11:00:00.417203+00:00",
+  "data": {},
+  "discovery_keys": {},
+  "disabled_by": null,
+  "domain": "off_duty",
+  "entry_id": "ENTRY_off_duty",
+  "minor_version": 1,
+  "modified_at": "2026-12-23T11:00:00.417203+00:00",
+  "options": {
+    "devices": {
+      "DEV_lounge_tv": {
+        "rule": "plug_off",
+        "entity": "switch.off_plug",
+        "boot_delay": 90,
+        "tries": 6,
+        "whole_integration": true
+      },
+      "DEV_receiver": {
+        "rule": "follows",
+        "device": "DEV_lounge_tv"
+      },
+      "DEV_console": {
+        "rule": "times",
+        "start": "16:00",
+        "end": "20:00",
+        "on_duty": true,
+        "days": [
+          "mon",
+          "tue",
+          "wed"
+        ]
+      },
+      "DEV_heater": {
+        "rule": "dates",
+        "start": "04-01",
+        "end": "09-30"
+      },
+      "DEV_lights": {
+        "rule": "sun_down",
+        "start_offset": -30,
+        "end_offset": 45
+      },
+      "DEV_solar": {
+        "rule": "sun_down",
+        "below": -4.5,
+        "wait": 10.0
+      },
+      "DEV_speakers": {
+        "rule": "entity",
+        "entity": "input_boolean.party",
+        "state": "off"
+      },
+      "DEV_printer": {
+        "rule": "plug_power",
+        "entity": "sensor.plug_power",
+        "watts": 3.0,
+        "minutes": 2.0,
+        "mark_only": true
+      },
+      "DEV_desk": {
+        "rule": "away",
+        "person": "person.alex",
+        "minutes": 15.0
+      },
+      "DEV_projector": {
+        "rule": "calendar",
+        "entity": "calendar.school",
+        "word": "holiday",
+        "join": "or",
+        "second": {
+          "rule": "plug_off",
+          "entity": "switch.on_plug"
+        }
+      },
+      "DEV_laptop": {
+        "rule": "no_answer",
+        "host": "192.168.1.40",
+        "minutes": 3.0
+      },
+      "DEV_purifier": {
+        "rule": "template",
+        "template": "{{ is_state('input_boolean.party', 'on') }}"
+      },
+      "DEV_amplifier": {
+        "rule": "combined",
+        "join": "or",
+        "conditions": [
+          {
+            "rule": "plug_off",
+            "entity": "switch.on_plug"
+          },
+          {
+            "join": "and",
+            "conditions": [
+              {
+                "rule": "plug_off",
+                "entity": "switch.off_plug"
+              },
+              {
+                "rule": "sun_down"
+              }
+            ]
+          },
+          {
+            "rule": "times",
+            "start": "23:00",
+            "end": "07:00"
+          }
+        ]
+      },
+      "DEV_caravan": {
+        "rule": "plug_off",
+        "entity": "switch.off_plug",
+        "trial_until": "2027-01-06T12:00:00+00:00",
+        "automations": [
+          "automation.caravan"
+        ]
+      },
+      "DEV_camera": {
+        "rule": "plug_off",
+        "entity": "switch.off_plug",
+        "automations": [
+          "automation.camera"
+        ]
+      },
+      "DEV_fountain": {
+        "rule": "switch"
+      },
+      "DEV_tent": {
+        "rule": "manual"
+      },
+      "DEV_fan": {
+        "rule": "plug_off",
+        "entity": "switch.on_plug"
+      },
+      "DEV_lamp": {
+        "rule": "plug_off",
+        "entity": "switch.off_plug"
+      },
+      "DEV_freezer": {
+        "rule": "must_stay_on",
+        "entity": "switch.freezer_plug",
+        "turn_on": "after_outage",
+        "on_fail": "reload",
+        "battery_below": 20,
+        "quiet_hours": 24
+      },
+      "DEV_router": {
+        "rule": "must_stay_on"
+      },
+      "DEV_server": {
+        "rule": "must_stay_on",
+        "entity": "switch.on_plug",
+        "turn_on": "always",
+        "on_fail": "alert"
+      }
+    },
+    "boot_delay": 60,
+    "missing_minutes": 5.0,
+    "not_back_minutes": 10.0,
+    "notify": [
+      "notify.kitchen_display"
+    ],
+    "notify_repeat": 6.0,
+    "show_reason": true,
+    "suggestions": true,
+    "group_alerts": false,
+    "alert_buttons": false,
+    "summary": true,
+    "summary_day": "sun",
+    "summary_time": "18:00",
+    "energy_price": 0.31,
+    "readers": [],
+    "admins_control": true,
+    "holiday_away": true,
+    "holiday_hours": 48,
+    "holiday_persons": [
+      "person.alex"
+    ],
+    "holiday_calendar": "calendar.school",
+    "holiday_word": "trip",
+    "holiday_end_home": false,
+    "groups": [
+      {
+        "rule": "plug_off",
+        "entity": "switch.off_plug",
+        "boot_delay": 120,
+        "label": "sim_seasonal"
+      },
+      {
+        "rule": "dates",
+        "start": "11-01",
+        "end": "03-31",
+        "area": "sim_shed"
+      }
+    ]
+  },
+  "pref_disable_new_entities": false,
+  "pref_disable_polling": false,
+  "source": "user",
+  "subentries": [],
+  "title": "Off Duty",
+  "unique_id": null,
+  "version": 1
+}
