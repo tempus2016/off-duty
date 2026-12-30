@@ -40,6 +40,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CAUSE_WINDOW_SECONDS, CONF_ENTITY
 from .daily import Day, daily
+from .devices import above, hardware
 from .diary import MAX_OUTAGES, Diary, Outage
 from .internet import needs_internet
 from .reached import gone_targets
@@ -240,13 +241,13 @@ def ties(hass: HomeAssistant, device_id: str, rule: Mapping[str, Any]) -> set[An
     if device.config_entry_id:
         found.add(("entry", device.config_entry_id))
     # The same thing, known to two integrations.
-    found |= set(device.connections)
+    found |= set(thing.connections if (thing := hardware(dev_reg, device)) else ())
     if needs_internet(hass, device_id):
         found.add("internet")
-    above = device.via_device_id
-    while above and above not in found:
-        found.add(above)
-        above = hub.via_device_id if (hub := dev_reg.async_get(above)) else None
+    via = above(device)
+    while via and via not in found:
+        found.add(via)
+        via = above(hub) if (hub := dev_reg.async_get(via)) else None
     return found
 
 

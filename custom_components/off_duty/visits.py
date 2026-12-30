@@ -70,7 +70,7 @@ from homeassistant.util import dt as dt_util
 from . import scripts
 from .charge import HOUR
 from .const import CONF_KEEP_LOGIN, CONF_UPDATE_CHECK, DOMAIN
-from .devices import device_entities, device_name
+from .devices import device_entities, device_name, devices_of_entry
 from .entries import busy_entries
 from .internet import needs_internet
 from .reached import gone_targets, sources
@@ -506,8 +506,8 @@ class Visits:
         """What the editor needs to offer visits for this device, and to say why there are none."""
         device = dr.async_get(self.hass).async_get(device_id)
         entry_id = device.config_entry_id if device else ""
-        mine = [d for d in dr.async_entries_for_config_entry(dr.async_get(self.hass), entry_id) if d.id != device_id]
         rules = self.manager.rules
+        mine = [d for d in devices_of_entry(dr.async_get(self.hass), entry_id, rules) if d.id != device_id]
         watched = [d for d in mine if d.id in rules]
         return {
             "cloud": needs_internet(self.hass, device_id),

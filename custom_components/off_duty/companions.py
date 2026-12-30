@@ -13,7 +13,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .const import CONF_RULE, DOMAIN, RULE_MUST_STAY_ON
-from .devices import device_name, is_own_entity
+from .devices import device_name, hardware, is_own_entity
 from .hosts import find_host, find_trackers
 from .suggestions import MATCH_SECONDS, Source
 
@@ -65,7 +65,9 @@ class Companions:
         if device_id not in self._marks:
             marks: set[str] = set()
             if device := self._dev_reg.async_get(device_id):
-                marks = {f"mac {mac}" for kind, mac in device.connections if kind == dr.CONNECTION_NETWORK_MAC}
+                thing = hardware(self._dev_reg, device)
+                cards = thing.connections if thing else ()
+                marks = {f"mac {mac}" for kind, mac in cards if kind == dr.CONNECTION_NETWORK_MAC}
                 marks.add(f"name {device_name(device).strip().casefold()}")
                 if host := find_host(self.hass, device_id):
                     marks.add(f"host {host}")

@@ -52,7 +52,7 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 
 from .const import NEVER_UNLOAD
-from .devices import device_name, telling_entities
+from .devices import above, device_name, devices_of_entry, is_service, telling_entities
 
 if TYPE_CHECKING:
     from .manager import OffDutyManager
@@ -362,11 +362,12 @@ class NoisyEntries:
             moments.append(max(s.last_changed_timestamp for s in seen))
         return max(moments, default=None)
 
-    def _devices(self, entry_id: str) -> list[dr.DeviceEntry]:
+    def _devices(self, entry_id: str) -> list[dr.AnyDeviceEntry]:
+        registry = dr.async_get(self.hass)
         return [
             d
-            for d in dr.async_get(self.hass).devices
-            if d.config_entry_id == entry_id and not d.disabled_by and d.entry_type is not dr.DeviceEntryType.SERVICE
+            for d in devices_of_entry(registry, entry_id, self.manager.devices)
+            if not d.disabled_by and not is_service(registry, d)
         ]
 
     def _rules(self, entry_id: str) -> int:
@@ -411,7 +412,7 @@ class NoisyEntries:
         if not (choice := free or watched):
             return None
         ids = {d.id for d in devices}
-        return min(choice, key=lambda d: (d.via_device_id in ids, device_name(d).casefold(), d.id)), found
+        return min(choice, key=lambda d: (above(d) in ids, device_name(d).casefold(), d.id)), found
 
     @callback
     def items(self, ignored: bool = False, suggested: Collection[str] = ()) -> list[dict[str, Any]]:

@@ -30,7 +30,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import label_registry as lr
 
 from .const import CONF_AREA, CONF_LABEL, RULE_MUST_STAY_ON
-from .devices import device_name
+from .devices import device_name, is_service
 
 KINDS = (CONF_LABEL, CONF_AREA)
 
@@ -74,7 +74,7 @@ def name_of(hass: HomeAssistant, kind: str, group_id: str) -> str | None:
     return area.name if area else None
 
 
-def candidates(hass: HomeAssistant, kind: str, group_id: str) -> list[dr.DeviceEntry]:
+def candidates(hass: HomeAssistant, kind: str, group_id: str) -> list[dr.AnyDeviceEntry]:
     """The devices with this label, or in this room, that a rule can be for."""
     dev_reg = dr.async_get(hass)
     found = (
@@ -82,7 +82,7 @@ def candidates(hass: HomeAssistant, kind: str, group_id: str) -> list[dr.DeviceE
         if kind == CONF_LABEL
         else dr.async_entries_for_area(dev_reg, group_id)
     )
-    return [d for d in found if d.disabled_by is None and d.entry_type is not dr.DeviceEntryType.SERVICE]
+    return [d for d in found if d.disabled_by is None and not is_service(dev_reg, d)]
 
 
 def members(hass: HomeAssistant, own: dict[str, dict], groups: list[dict]) -> dict[str, tuple[dict, Source]]:

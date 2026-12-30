@@ -243,6 +243,7 @@ from .devices import (
     condition_unit,
     device_entities,
     device_name,
+    devices_of_entry,
     plug_entry,
     reading,
     refused_away,
@@ -4067,14 +4068,14 @@ class OffDutyManager:
             entry = self.hass.config_entries.async_get_entry(entry_id)
             if entry is None:
                 continue
-            devices_of_entry = {d.id for d in dr.async_entries_for_config_entry(dev_reg, entry_id)}
+            of_entry = {d.id for d in devices_of_entry(dev_reg, entry_id, self.devices)}
             all_off = not self.in_use(entry_id)
             mark_only = any(self._mark_only(s) for s in states)
             # Unloaded, it could never be set up again.
             needed = all_off and not mark_only and self._needs_itself(entry_id, states)
             want_unloaded = all_off and not mark_only and not needed
 
-            if len(devices_of_entry) > 1 and not all_off:
+            if len(of_entry) > 1 and not all_off:
                 for s in states:
                     # On duty, a rule that includes the others says nothing yet about unloading.
                     if s.off_duty or not s.rule.get(CONF_WHOLE):
@@ -4677,7 +4678,7 @@ class OffDutyManager:
 
         A device without a rule only counts as off duty when the rule of another one includes it.
         """
-        entry_devices = [d.id for d in dr.async_entries_for_config_entry(dr.async_get(self.hass), entry_id)]
+        entry_devices = [d.id for d in devices_of_entry(dr.async_get(self.hass), entry_id, self.devices)]
         watched = [s for d in entry_devices if (s := self.devices.get(d))]
         others_off = any(s.off_duty and not s.must_stay_on and s.rule.get(CONF_WHOLE) for s in watched)
         return [
@@ -4699,7 +4700,7 @@ class OffDutyManager:
             return []
         if entry.domain in NEVER_UNLOAD:
             return []
-        devices = [d.id for d in dr.async_entries_for_config_entry(dr.async_get(self.hass), entry_id)]
+        devices = [d.id for d in devices_of_entry(dr.async_get(self.hass), entry_id, self.devices)]
         states = [state for d in devices if (state := self.devices.get(d))]
         if not states or any(s.must_stay_on or s.mark_only or s.on_trial for s in states):
             return []
@@ -5757,7 +5758,7 @@ class OffDutyManager:
             return False
         whole = any(s.rule.get(CONF_WHOLE) for s in states)
         ours = {s.device_id for s in states}
-        found = dr.async_entries_for_config_entry(dr.async_get(self.hass), entry_id)
+        found = devices_of_entry(dr.async_get(self.hass), entry_id, self.devices)
         return all(d.id in ours or (whole and d.id not in self.devices) for d in found)
 
     async def async_end_trial(self, device_id: str) -> bool:
@@ -6412,7 +6413,8 @@ class OffDutyManager:
     def device_info(self, device_id: str) -> dict[str, Any]:
         """Whether Off Duty could unload this device's integration, for the rule editor."""
         name, entry = self.integration(device_id)
-        count = len(dr.async_entries_for_config_entry(dr.async_get(self.hass), entry.entry_id)) if entry else 0
+        rules = {device_id, *self.devices}
+        count = len(devices_of_entry(dr.async_get(self.hass), entry.entry_id, rules)) if entry else 0
         judged = sorted(e.entity_id for e in telling_entities(self.hass, device_id))
         every = (e for e in device_entities(er.async_get(self.hass), device_id) if e.disabled_by is None)
         return {

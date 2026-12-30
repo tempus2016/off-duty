@@ -30,7 +30,7 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 
 from .const import CAUSE_EVERYTHING_DEVICES, CAUSE_WINDOW_SECONDS, CONF_ENTITY
-from .devices import device_name, telling_entities
+from .devices import above, device_name, telling_entities
 from .escalation import Step
 from .internet import needs_internet
 from .rules import all_unavailable
@@ -238,7 +238,7 @@ def find(
     behind_hub: dict[str, list[str]] = defaultdict(list)
     for device_id in free:
         device, top, seen = dev_reg.async_get(device_id), None, {device_id}
-        while device is not None and (via := device.via_device_id) and via not in seen:
+        while device is not None and (via := above(device)) and via not in seen:
             seen.add(via)
             if via not in gone_hubs:
                 gone_hubs[via] = hub_gone(hass, via)

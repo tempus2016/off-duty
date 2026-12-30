@@ -162,7 +162,7 @@ from .const import (
     RULE_TEMPLATE,
     SAVED_TOO_MANY,
 )
-from .devices import device_name
+from .devices import device_name, hardware
 from .groups import KINDS, members, name_of, rule_of
 from .groups import target as target_of
 from .health import battery, quiet_problem
@@ -381,16 +381,18 @@ def _version() -> tuple[int, int]:
 
 def _described(hass: HomeAssistant, device_id: str) -> dict[str, str]:
     """A device, with what is needed to find it again and no more."""
-    device = dr.async_get(hass).async_get(device_id)
+    registry = dr.async_get(hass)
+    device = registry.async_get(device_id)
     if device is None:
         return {"id": device_id}
+    thing = hardware(registry, device)
     entry = hass.config_entries.async_get_entry(device.config_entry_id) if device.config_entry_id else None
     found = {
         "id": device_id,
         "name": device_name(device),
         "integration": entry.domain if entry else None,
-        "manufacturer": device.manufacturer,
-        "model": device.model,
+        "manufacturer": thing.manufacturer if thing else None,
+        "model": thing.model if thing else None,
     }
     return {key: str(value)[:255] for key, value in found.items() if value}
 

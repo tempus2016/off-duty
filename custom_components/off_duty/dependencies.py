@@ -56,7 +56,7 @@ from .const import (
     RULE_TEMPLATE,
     SUN_ENTITY,
 )
-from .devices import away_people
+from .devices import above, away_people
 from .groups import name_of, rule_of, target
 from .renames import ENTITY_OPTIONS
 from .rooms import all_in, sensors_in
@@ -139,7 +139,7 @@ class Map:
         registry = dr.async_get(self.hass)
         seen = {device_id}
         device = registry.async_get(device_id)
-        while device is not None and (via := device.via_device_id) and via not in seen:
+        while device is not None and (via := above(device)) and via not in seen:
             seen.add(via)
             self.add(DEVICE, via, Use(kind, user, VIA, through=through))
             device = registry.async_get(via)

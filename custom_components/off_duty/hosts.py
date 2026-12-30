@@ -17,7 +17,7 @@ from homeassistant.core import HomeAssistant, State, callback
 from homeassistant.helpers import device_registry as dr
 
 from .const import NEVER_UNLOAD
-from .devices import is_own_entity, siblings
+from .devices import hardware, is_own_entity, siblings
 from .pings import clean_host, refused_host
 
 # Where integrations keep the address of their device.
@@ -58,7 +58,8 @@ def _trackers(hass: HomeAssistant, device: dr.DeviceEntry) -> Iterator[State]:
 @callback
 def find_trackers(hass: HomeAssistant, device_id: str) -> list[str]:
     """The device trackers of other integrations that say whether this device is on the network."""
-    if (device := dr.async_get(hass).async_get(device_id)) is None:
+    registry = dr.async_get(hass)
+    if (device := hardware(registry, registry.async_get(device_id))) is None:
         return []
     return [s.entity_id for s in _trackers(hass, device) if not is_own_entity(hass, device_id, s.entity_id)]
 
@@ -72,14 +73,16 @@ def find_tracker(hass: HomeAssistant, device_id: str) -> str | None:
 @callback
 def find_host(hass: HomeAssistant, device_id: str) -> str | None:
     """The address of this device, or None when Home Assistant does not know it."""
-    device = dr.async_get(hass).async_get(device_id)
+    registry = dr.async_get(hass)
+    # A channel of a relay is at the address of the relay.
+    device = hardware(registry, registry.async_get(device_id))
     if device is None or device.entry_type is dr.DeviceEntryType.SERVICE:
         return None
     entry = hass.config_entries.async_get_entry(device.config_entry_id)
     # The device the entry connects to: the only one, or the one all the others are reached through. The address
     # of a hub is not the address of its devices.
     main = (entry is None or entry.domain not in NEVER_UNLOAD) and all(
-        other.via_device_id == device_id for other in siblings(hass, device_id)
+        other.via_device_id == device.id for other in siblings(hass, device.id)
     )
     if entry and main and (host := next(filter(None, map(host_in, _in_settings(entry))), None)):
         return host
