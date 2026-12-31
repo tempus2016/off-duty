@@ -2480,5 +2480,11 @@
   "Rules or settings use these entities of the old device. Check what takes their place.": "Szabályok vagy beállítások használják a régi eszköz ezen entitásait. Ellenőrizze, mi lép a helyükre.",
   "The new device has nothing like this. Change the rules that use it first.": "Az új eszközön nincs ilyen. Előbb módosítsa az ezt használó szabályokat.",
   "In place of {entity}": "{entity} helyett",
-  "{name} took its place": "{name} lépett a helyére"
+  "{name} took its place": "{name} lépett a helyére",
+  "{integration} has this device too. Its rule is only for the one from {other}": "Ez az eszköz itt is megvan: {integration}. A szabály csak az innen származóra vonatkozik: {other}",
+  "There it is called {name}": "Ott a neve: {name}",
+  "Cover it too": "Ezt is",
+  "Cover it in {integration} too": "Az itteni is: {integration}",
+  "Home Assistant has this device more than once. The other one then goes off duty with this one.": "A Home Assistantban ez az eszköz többször is szerepel. A másik ilyenkor ezzel együtt megy pihenőbe.",
+  "It goes off duty with the other one now.": "Mostantól a másikkal együtt megy pihenőbe."
 }

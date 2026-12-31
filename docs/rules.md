@@ -1244,6 +1244,8 @@ Each device gets its own copy. If you change the rule of one device later, the o
 
 If one of the devices cannot use the rule, for example because the entity belongs to its own integration, nothing is saved and the message names the device.
 
+Is it one device that Home Assistant has through two integrations? Then turn on **Cover it in … too** in its editor: [the same device twice](suggestions.md#the-same-device-twice).
+
 ## A rule for a label or a room
 
 Give a label or a room a rule, and every device with that label, or in that room, gets it. A device that gets the label later joins on its own, and so does a device you move to the room. There is one rule to change, and nothing to copy.

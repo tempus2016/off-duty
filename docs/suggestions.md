@@ -20,6 +20,7 @@ Once a day, Off Duty looks through your history for devices that seem to need a 
 | **Away for a season every year** | Last year it gave no values for 10 days or more, and this year that began again within three weeks of the same day. [What counts](#away-for-a-season-every-year) |
 | **Its integration cannot connect** | Home Assistant has kept retrying the integration for 10 minutes. [No history needed](#an-integration-that-cannot-connect) |
 | **The Off Duty label** | You gave the device a label named *Off Duty* |
+| **The same device twice** | A device with a rule is in Home Assistant through a second integration too, and that one has no rule. [What counts](#the-same-device-twice) |
 | **A device that must stay on** | A smoke, carbon monoxide, gas or leak sensor, or a thermometer named fridge or freezer, that was never offline in at least 7 days on record. [What counts](#a-device-that-must-stay-on) |
 
 A plug is anything that can cut the power:
@@ -118,6 +119,23 @@ What is left out:
 - The activity of a remote and the input of a receiver. Only on and off are compared.
 
 Things that you switch off together at bedtime match as well. **Ask yourself whether the one can be on without the other** before you save.
+
+## The same device twice
+
+Many devices are in Home Assistant through more than one integration: an Echo in Alexa Devices and in Alexa Media Player, a TV in the integration of its maker and in Music Assistant. To Home Assistant these are two devices. A rule for the first does nothing for the second, whose integration goes on retrying.
+
+*Kitchen speaker · Alexa Media Player has this device too. Its rule is only for the one from Alexa Devices*
+
+**Cover it too** gives the second one a rule that [follows](rules.md#when-another-device-is-off-duty) the first: it goes off duty with it and comes back with it. When you change the rule of the first, both do as it says. Tap the row to see that rule before you save it, or to ignore the suggestion.
+
+When you make a rule for a device that is there twice, the editor has the switch **Cover it in … too**, which does the same as you save. It is on for a device that is new to Off Duty.
+
+Two devices are the same one when both integrations give the same network address (MAC) or the same serial number. A name is not enough. Not suggested are:
+
+- the second one of a device that must stay on
+- what a router says about a device, because it is right to show it as away
+- a device of an integration that is [never unloaded](how-it-works.md#never-unloaded)
+- one whose entity the rule of the first uses: unloaded, it could not tell that the device is on again.
 
 ## Sun or clock
 

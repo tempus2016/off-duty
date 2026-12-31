@@ -2731,5 +2731,11 @@
   "Rules or settings use these entities of the old device. Check what takes their place.": "Правила або налаштування використовують ці сутності старого пристрою. Перевірте, що посяде їхнє місце.",
   "The new device has nothing like this. Change the rules that use it first.": "Новий пристрій не має нічого подібного. Спершу змініть правила, які її використовують.",
   "In place of {entity}": "Замість {entity}",
-  "{name} took its place": "Його місце посів {name}"
+  "{name} took its place": "Його місце посів {name}",
+  "{integration} has this device too. Its rule is only for the one from {other}": "Цей пристрій є і в {integration}. Правило діє лише для пристрою з {other}",
+  "There it is called {name}": "Там він називається {name}",
+  "Cover it too": "Охопити і його",
+  "Cover it in {integration} too": "Охопити і пристрій з {integration}",
+  "Home Assistant has this device more than once. The other one then goes off duty with this one.": "У Home Assistant цей пристрій є кілька разів. Інший тоді йде на спокій разом із цим.",
+  "It goes off duty with the other one now.": "Тепер він іде на спокій разом з іншим."
 }

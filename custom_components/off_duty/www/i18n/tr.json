@@ -2413,5 +2413,11 @@
   "Rules or settings use these entities of the old device. Check what takes their place.": "Kurallar veya ayarlar eski cihazın bu varlıklarını kullanıyor. Yerlerini neyin alacağını kontrol edin.",
   "The new device has nothing like this. Change the rules that use it first.": "Yeni cihazda buna benzer bir şey yok. Önce onu kullanan kuralları değiştirin.",
   "In place of {entity}": "{entity} yerine",
-  "{name} took its place": "Yerini {name} aldı"
+  "{name} took its place": "Yerini {name} aldı",
+  "{integration} has this device too. Its rule is only for the one from {other}": "Bu cihaz {integration} içinde de var. Kural yalnızca {other} içindeki için geçerli",
+  "There it is called {name}": "Oradaki adı {name}",
+  "Cover it too": "Bunu da kapsa",
+  "Cover it in {integration} too": "{integration} içindekini de kapsa",
+  "Home Assistant has this device more than once. The other one then goes off duty with this one.": "Home Assistant’ta bu cihaz birden fazla kez var. Diğeri de bununla birlikte dinlenmeye geçer.",
+  "It goes off duty with the other one now.": "Artık diğeriyle birlikte dinlenmeye geçer."
 }

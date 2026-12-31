@@ -2482,5 +2482,11 @@
   "Rules or settings use these entities of the old device. Check what takes their place.": "Regels of instellingen gebruiken deze entiteiten van het oude apparaat. Controleer wat ervoor in de plaats komt.",
   "The new device has nothing like this. Change the rules that use it first.": "Het nieuwe apparaat heeft niets vergelijkbaars. Wijzig eerst de regels die deze gebruiken.",
   "In place of {entity}": "In plaats van {entity}",
-  "{name} took its place": "{name} nam de plaats in"
+  "{name} took its place": "{name} nam de plaats in",
+  "{integration} has this device too. Its rule is only for the one from {other}": "{integration} heeft dit apparaat ook. De regel geldt alleen voor dat van {other}",
+  "There it is called {name}": "Daar heet het {name}",
+  "Cover it too": "Ook meenemen",
+  "Cover it in {integration} too": "Ook dat van {integration} meenemen",
+  "Home Assistant has this device more than once. The other one then goes off duty with this one.": "Home Assistant heeft dit apparaat meer dan eens. Het andere gaat dan samen met dit in rust.",
+  "It goes off duty with the other one now.": "Het gaat nu samen met het andere in rust."
 }

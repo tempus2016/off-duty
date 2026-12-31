@@ -5474,6 +5474,7 @@ class OffDutyPanel extends HTMLElement {
     if (d.kind === "new") return this._newRow(d);
     const [text, more] = this._evidence(d);
     if (d.kind === "watch") return this._row(d, text, this._button("watch", d, t("Watch it")));
+    if (d.kind === "twin") return this._row(d, text, this._button("twin", d, t("Cover it too")));
     if (d.kind === "forgotten") return this._row(d, text, this._button("still", d, t("Decide")));
     if (d.kind === "noisy") return this._row(d, `${text} · ${d.watched ? t("change its rule?") : t("is it ever off on purpose?")}`, this._button("edit", d, t("Review")));
     if (d.kind === "better") return this._row(d, `${text} · ${t("change its rule?")}`, this._button("better", d, t("Review")));
@@ -5607,6 +5608,13 @@ class OffDutyPanel extends HTMLElement {
       return [d.watched
         ? tn(d.days, "", "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable", said)
         : tn(d.days, "", "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was unavailable", said), ""];
+    }
+    if (d.kind === "twin") {
+      const first = this._data.devices.find((one) => one.id === d.device);
+      const names = { integration: d.integration, other: first?.integration || "" };
+      // The same name twice says nothing. Another one says which device is meant.
+      const called = first && first.name !== d.name ? t("There it is called {name}", { name: this._name(first.id, first.name) }) : "";
+      return [[t("{integration} has this device too. Its rule is only for the one from {other}", names), called].filter(Boolean).join(" · "), ""];
     }
     if (d.kind === "new") return [[t("New in Home Assistant"), ...(d.devices ? [] : [t(WATCH[d.signal] || ""), d.signal ? t("must it always be on?") : t("is it ever off on purpose?")])].filter(Boolean).join(" · "), ""];
     if (d.kind === "forgotten") return [`${tn(d.days, "", "Off duty for {n} days without a break")} · ${t("do you still have it?")}`, ""];
@@ -11251,7 +11259,7 @@ class OffDutyPanel extends HTMLElement {
     suggested.season = { rule: "dates", start: suggestion?.start, end: suggestion?.end };
     suggested.sun = { rule: "sun_down", ...(suggestion?.start_offset ? { start_offset: suggestion.start_offset } : {}), ...(suggestion?.end_offset ? { end_offset: suggestion.end_offset } : {}) };
     suggested.state = { rule: "entity", entity: suggestion?.entity, state: suggestion?.state };
-    suggested.follows = { rule: "follows", device: suggestion?.device };
+    suggested.twin = suggested.follows = { rule: "follows", device: suggestion?.device };
     // No plug and no time of day explains it. What is left is to ask the device itself.
     suggested.network = { rule: "no_answer", host: this._host, minutes: 2 };
     if (this._host) suggested.offline = suggested.noisy = suggested.network;
@@ -11295,6 +11303,8 @@ class OffDutyPanel extends HTMLElement {
         ? tn(info.devices, "", "{integration} has {n} devices under “{title}”. Off Duty unloads it only while all of them are off duty; until then it marks this device only.", info)
         : t("{integration} has only this device, so Off Duty can unload it while the device is off: no retries, no errors, and its entities read unavailable.", info);
     const others = info.others.slice(0, 6).join(", ") + (info.others.length > 6 ? ", …" : "");
+    // An Off Duty from before it does not say.
+    const twins = info.twins || [];
     const must = rule.rule === "must_stay_on";
     const seg = (name, label, items, value) => `<div class="seg" role="radiogroup" aria-label="${label}">${items.map(([key, text]) => `<label><input type="radio" name="${name}" value="${key}" ${key === value ? "checked" : ""}><span>${text}</span></label>`).join("")}</div>`;
     this._lists = new Map([["#all-entities", () => this._allEntities(id)]]);
@@ -11355,6 +11365,8 @@ class OffDutyPanel extends HTMLElement {
           <div class="conds unless" data-main data-unless></div>
         </div>
         ${group ? "" : this._knownHints(info, known, also, others)}
+        ${!group && twins.length ? `<label class="set" data-main data-mode="off"><div><b>${t("Cover it in {integration} too", { integration: esc([...new Set(twins.map((twin) => twin.integration))].join(", ")) })}</b><small>${t("Home Assistant has this device more than once. The other one then goes off duty with this one.")}</small></div>
+          <input type="checkbox" name="twins" role="switch" value="${esc(twins.map((twin) => twin.id).join(" "))}" ${known || twins.some((twin) => twin.ignored) ? "" : "checked"}></label>` : ""}
         ${info.others.length || rule.whole_integration ? `<label class="set" data-main data-mode="off"><div><b>${t("Include all devices of this integration")}</b>${others ? `<small>${esc(t("Devices without a rule of their own follow this one: {names}", { names: others }))}</small>` : ""}</div>
           <input type="checkbox" name="whole" role="switch" ${rule.whole_integration ? "checked" : ""}></label>` : ""}
         <div class="set" data-main data-mode="off" data-trial><div><label for="try-first"><b>${t("Try it first")}</b></label><small>${t("Only write in the log what the rule would do. Nothing is unloaded.")}</small>${trialSeen ? `<small><b>${esc(trialSeen)}</b> ${trialNote}</small>` : ""}</div>
@@ -11708,6 +11720,7 @@ class OffDutyPanel extends HTMLElement {
     if (kind !== "must_stay_on" && field("stored_at")?.value.trim()) rule.stored_at = field("stored_at").value.trim();
     const message = { rule };
     if (kind !== "must_stay_on" && this._also.size) message.also = [...this._also];
+    if (kind !== "must_stay_on" && field("twins")?.checked) message.twins = field("twins").value.split(" ");
     if (rule.rule === "manual" && field("until").value) message.set = this._readUntil();
     return message;
   }
@@ -12208,6 +12221,16 @@ class OffDutyPanel extends HTMLElement {
         await this._run(el, async () => {
           await send("suggestions/keep", { device_id: id });
           this._toast(t("Kept. Settings can suggest it again."));
+        });
+        return;
+      case "twin":
+        await this._run(el, async () => {
+          try {
+            await send("suggestions/accept", { device_id: [id] });
+          } catch (err) {
+            throw placed(err);
+          }
+          this._toast(t("It goes off duty with the other one now."));
         });
         return;
       case "watch":

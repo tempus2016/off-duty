@@ -46,6 +46,7 @@ from .suggestions import (
     together,
 )
 from .sun import sun_events
+from .twins import without_rule
 
 if TYPE_CHECKING:
     from .manager import OffDutyManager
@@ -512,6 +513,11 @@ class SuggestionScanner:
                     continue
                 if item["kind"] not in ("offline", "network") or item["device_id"] not in failing:
                     items[item["device_id"]] = item
+            # The other half of a device that has a rule. Whatever else is known of it, this says why.
+            items |= {
+                twin: {"device_id": twin, "kind": "twin", "device": device_id}
+                for twin, device_id in without_rule(self.hass, self.manager.rules).items()
+            }
             items = {k: v for k, v in items.items() if (d := dev_reg.async_get(k)) and self._open(d)}
             # A look from before this was known can still have clients of a router.
             items = {k: v for k, v in items.items() if v["kind"] != "offline" or not self._only_tracked(k)}
