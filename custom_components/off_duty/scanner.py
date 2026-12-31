@@ -24,10 +24,13 @@ from homeassistant.loader import async_get_loaded_integration
 from homeassistant.util import dt as dt_util
 
 from .companions import Companions
-from .const import CONF_SUGGESTIONS, DOMAIN, NEVER_UNLOAD, SUGGESTION_LABEL, SUN_ENTITY
+from .const import CONF_RULE, CONF_SUGGESTIONS, DOMAIN, NEVER_UNLOAD, RULE_MUST_STAY_ON, SUGGESTION_LABEL, SUN_ENTITY
 from .devices import above, device_entities, device_name, is_own_entity, telling_entities
 from .groups import name_of
 from .hosts import find_host
+from .power_check import fits as fits_check
+from .power_check import look as look_checks
+from .power_check import restored as restored_checks
 from .seasonal import look as look_seasons
 from .suggestions import (
     HISTORY_DAYS,
@@ -101,6 +104,10 @@ class SuggestionScanner:
         self.ignored_tidy: set[str] = set()
         # The devices with a rule that are not offered one with dates again. See seasonal.py.
         self.ignored_seasons: set[str] = set()
+        # What the power of the devices that must stay on says about their longest rest, and the devices that get no
+        # alert suggested for it again. See power_check.py.
+        self.checks: dict[str, dict[str, Any]] = {}
+        self.ignored_checks: set[str] = set()
         # What the panel was told last.
         self._told_tidy: list[dict[str, Any]] = []
         # The options they were worked out from, and the rules several devices have: only once for the same options.
@@ -143,6 +150,9 @@ class SuggestionScanner:
         self.ignored_tidy = {key for key in tidy if isinstance(key, str)} if isinstance(tidy, list) else set()
         seasons = saved.get("ignored_seasons")
         self.ignored_seasons = {i for i in seasons if isinstance(i, str)} if isinstance(seasons, list) else set()
+        self.checks = restored_checks(saved.get("checks"))
+        checks = saved.get("ignored_checks")
+        self.ignored_checks = {i for i in checks if isinstance(i, str)} if isinstance(checks, list) else set()
 
     def saved(self) -> dict[str, Any]:
         return {
@@ -161,6 +171,8 @@ class SuggestionScanner:
             **({"ignored_causes": sorted(self.ignored_causes)} if self.ignored_causes else {}),
             **({"ignored_tidy": sorted(self.ignored_tidy)} if self.ignored_tidy else {}),
             **({"ignored_seasons": sorted(self.ignored_seasons)} if self.ignored_seasons else {}),
+            **({"checks": self.checks} if self.checks else {}),
+            **({"ignored_checks": sorted(self.ignored_checks)} if self.ignored_checks else {}),
         }
 
     # ------------------------------------------------------------------ schedule
@@ -212,6 +224,7 @@ class SuggestionScanner:
         self.ignored -= old
         gone = {device_id: at for device_id, at in gone.items() if device_id not in old}
         self.ignored_seasons = {i for i in self.ignored_seasons if dev_reg.async_get(i) is not None}
+        self.ignored_checks = {i for i in self.ignored_checks if dev_reg.async_get(i) is not None}
         if gone != self._ignored_gone:
             self._ignored_gone = gone
             self._changed()
@@ -246,13 +259,14 @@ class SuggestionScanner:
             and (sensors := [e.entity_id for e in telling_entities(self.hass, c.device_id) if _counted(e)])
         }
         witnesses = self._witnesses() if away else []
+        feeds = self._feeds()
         start = (now - timedelta(days=days)).timestamp()
 
         tz = dt_util.get_default_time_zone()
         # Without the sun of Home Assistant there is no rule to suggest.
         sun = sun_events(self.hass, now, back=days + 1) if self.hass.states.get(SUN_ENTITY) else ([], [])
 
-        def look() -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
+        def look() -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
             history = read_history(self.hass, entities, plugs, start, unknown=True)
             # Only for devices that went offline often enough: most never do.
             meters = {
@@ -277,10 +291,12 @@ class SuggestionScanner:
             told = {item["device_id"] for item in found if item["kind"] not in ("offline", "network")}
             seasons = [item for item in seasons if item["device_id"] not in told]
             seasonal = {item["device_id"] for item in seasons}
-            return [item for item in found if item["device_id"] not in seasonal] + seasons, causes
+            its = read_power(self.hass, sorted({e for entities in feeds.values() for e in entities}), start)
+            checks = look_checks(feeds, its)
+            return [item for item in found if item["device_id"] not in seasonal] + seasons, causes, checks
 
         try:
-            items, causes = await recorder.async_add_executor_job(look)
+            items, causes, checks = await recorder.async_add_executor_job(look)
         except Exception as err:
             _LOGGER.warning("Could not read the history for suggestions: %s", err)
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="history_failed") from err
@@ -311,6 +327,7 @@ class SuggestionScanner:
         self.took = round(time.monotonic() - began, 2)
         self.items = items
         self.causes = causes
+        self.checks = checks
         self.ignored_causes &= {*causes, *self._entries_that_fail()}
         self._changed()
 
@@ -393,6 +410,19 @@ class SuggestionScanner:
         """The config entries that cannot connect now."""
         found = (self.manager.integration(item["device_id"])[1] for item in self.manager.failing.items())
         return {entry.entry_id for entry in found if entry}
+
+    def _feeds(self) -> dict[str, list[str]]:
+        """The devices with a rule of their own to stay on that measure power, each with its sensors for that."""
+        found = {
+            device_id: [
+                e.entity_id
+                for e in telling_entities(self.hass, device_id)
+                if _counted(e) and (e.device_class or e.original_device_class) == SensorDeviceClass.POWER
+            ]
+            for device_id, rule in self.manager.watched.items()
+            if rule.get(CONF_RULE) == RULE_MUST_STAY_ON and fits_check(rule)
+        }
+        return {device_id: entities for device_id, entities in found.items() if entities}
 
     def _witnesses(self) -> list[str]:
         """Sensors that have a number now: their statistics tell when Home Assistant was running."""
@@ -542,6 +572,7 @@ class SuggestionScanner:
             + self.manager.forgotten_kept
             + self.manager.better_ignored
             + self.manager.season_ignored
+            + self.manager.check_ignored
             + self.manager.new_devices.left_out
             + self.manager.noisy.left_out
             + len(self.ignored_causes),
@@ -678,6 +709,7 @@ class SuggestionScanner:
         self.manager.forget_forgotten_kept()
         self.manager.forget_better_ignored()
         self.ignored_seasons.clear()
+        self.ignored_checks.clear()
         self.manager.new_devices.async_forget()
         self.manager.noisy.async_forget_ignored()
         self._changed()

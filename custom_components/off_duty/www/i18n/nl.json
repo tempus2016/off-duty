@@ -2488,5 +2488,15 @@
   "Cover it too": "Ook meenemen",
   "Cover it in {integration} too": "Ook dat van {integration} meenemen",
   "Home Assistant has this device more than once. The other one then goes off duty with this one.": "Home Assistant heeft dit apparaat meer dan eens. Het andere gaat dan samen met dit in rust.",
-  "It goes off duty with the other one now.": "Het gaat nu samen met het andere in rust."
+  "It goes off duty with the other one now.": "Het gaat nu samen met het andere in rust.",
+  "Never drew less than {watts} W for longer than {time} in the last {n} days": {
+    "one": "Verbruikte in de laatste {n} dagen nooit langer dan {time} minder dan {watts} W",
+    "other": "Verbruikte in de laatste {n} dagen nooit langer dan {time} minder dan {watts} W"
+  },
+  "Never drew less than {watts} W in the last {n} days": {
+    "one": "Verbruikte in de laatste {n} dagen nooit minder dan {watts} W",
+    "other": "Verbruikte in de laatste {n} dagen nooit minder dan {watts} W"
+  },
+  "an alert when it stops?": "een melding als het stopt?",
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Een stekker kan werken terwijl wat erachter zit is gestopt. Met de regel hieronder krijg je een melding als hij {time} minder dan {watts} W verbruikt. Er wordt niets opgeslagen tot je op Opslaan drukt."
 }

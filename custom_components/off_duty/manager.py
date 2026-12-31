@@ -57,6 +57,7 @@ from . import (
     leaving,
     loans,
     planned_off,
+    power_check,
     sample,
     saved_conditions,
     scripts,
@@ -6129,6 +6130,8 @@ class OffDutyManager:
             # Somebody sets it off duty for the same season every year: a rule with dates, and which seasons those were.
             # For administrators. See seasonal.py.
             "season": self._season(state, dt_util.utcnow()),
+            # What it feeds may stop while it goes on: an alert about its power. For administrators. See power_check.py.
+            "power_check": self._check(state),
             # Off duty for half a year without a break: does anybody still have it? None for every other device.
             "forgotten": self._forgotten(state, dt_util.utcnow()),
             # Comes back from a season within days, and something needs a look first: when, and what. For administrators.
@@ -6295,6 +6298,34 @@ class OffDutyManager:
         state = self.devices.get(device_id)
         if state and self._season(state, dt_util.utcnow()):
             self.scanner.ignored_seasons.add(device_id)
+            self._suggestions_changed()
+
+    def _check(self, state: DeviceState, ignored: bool = False) -> dict[str, Any] | None:
+        """An alert for when what a device that must stay on feeds draws no power any more. See power_check.py.
+
+        With `ignored`: also when somebody did not want to hear of it.
+        """
+        rule = self.watched.get(state.device_id)
+        found = self.scanner.checks.get(state.device_id)
+        if not self.scanner.enabled or not state.must_stay_on or rule is None or found is None:
+            return None
+        if (state.device_id in self.scanner.ignored_checks) != ignored or not power_check.fits(rule):
+            return None
+        # The day of the look is not today: it can be removed since.
+        if self.hass.states.get(found["entity"]) is None:
+            return None
+        return power_check.suggestion(found, rule)
+
+    @property
+    def check_ignored(self) -> int:
+        """How many devices would be offered an alert about their power, had somebody not ignored that."""
+        return sum(1 for state in self.devices.values() if self._check(state, ignored=True))
+
+    def ignore_check(self, device_id: str) -> None:
+        """Do not offer an alert about the power of this device again."""
+        state = self.devices.get(device_id)
+        if state and self._check(state):
+            self.scanner.ignored_checks.add(device_id)
             self._suggestions_changed()
 
     def _boot(self, state: DeviceState) -> dict[str, Any] | None:

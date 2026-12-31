@@ -2488,5 +2488,15 @@
   "Cover it too": "Auch abdecken",
   "Cover it in {integration} too": "Auch das aus {integration} abdecken",
   "Home Assistant has this device more than once. The other one then goes off duty with this one.": "Home Assistant hat dieses Gerät mehrfach. Das andere geht dann zusammen mit diesem außer Dienst.",
-  "It goes off duty with the other one now.": "Es geht jetzt zusammen mit dem anderen außer Dienst."
+  "It goes off duty with the other one now.": "Es geht jetzt zusammen mit dem anderen außer Dienst.",
+  "Never drew less than {watts} W for longer than {time} in the last {n} days": {
+    "one": "Hat in den letzten {n} Tagen nie länger als {time} weniger als {watts} W gebraucht",
+    "other": "Hat in den letzten {n} Tagen nie länger als {time} weniger als {watts} W gebraucht"
+  },
+  "Never drew less than {watts} W in the last {n} days": {
+    "one": "Hat in den letzten {n} Tagen nie weniger als {watts} W gebraucht",
+    "other": "Hat in den letzten {n} Tagen nie weniger als {watts} W gebraucht"
+  },
+  "an alert when it stops?": "ein Alarm, wenn es stehen bleibt?",
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Eine Steckdose kann funktionieren, während das Gerät dahinter stehen geblieben ist. Mit der Regel unten bekommst du einen Alarm, wenn sie {time} lang weniger als {watts} W misst. Gespeichert wird erst, wenn du auf Speichern drückst."
 }

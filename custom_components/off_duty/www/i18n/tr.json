@@ -2419,5 +2419,13 @@
   "Cover it too": "Bunu da kapsa",
   "Cover it in {integration} too": "{integration} içindekini de kapsa",
   "Home Assistant has this device more than once. The other one then goes off duty with this one.": "Home Assistant’ta bu cihaz birden fazla kez var. Diğeri de bununla birlikte dinlenmeye geçer.",
-  "It goes off duty with the other one now.": "Artık diğeriyle birlikte dinlenmeye geçer."
+  "It goes off duty with the other one now.": "Artık diğeriyle birlikte dinlenmeye geçer.",
+  "Never drew less than {watts} W for longer than {time} in the last {n} days": {
+    "other": "Son {n} günde hiçbir zaman {time} süresinden uzun {watts} W altında kalmadı"
+  },
+  "Never drew less than {watts} W in the last {n} days": {
+    "other": "Son {n} günde hiçbir zaman {watts} W altına düşmedi"
+  },
+  "an alert when it stops?": "durunca uyarı verilsin mi?",
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Bir priz, arkasındaki cihaz durmuş olsa da çalışabilir. Aşağıdaki kuralla, {time} boyunca {watts} W altında kalınca uyarı alırsınız. Kaydet’e basana kadar hiçbir şey kaydedilmez."
 }

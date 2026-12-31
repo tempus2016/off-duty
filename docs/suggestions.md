@@ -23,6 +23,8 @@ Once a day, Off Duty looks through your history for devices that seem to need a 
 | **The same device twice** | A device with a rule is in Home Assistant through a second integration too, and that one has no rule. [What counts](#the-same-device-twice) |
 | **A device that must stay on** | A smoke, carbon monoxide, gas or leak sensor, or a thermometer named fridge or freezer, that was never offline in at least 7 days on record. [What counts](#a-device-that-must-stay-on) |
 
+One more is for a device that has a rule already: [an alert for when what a plug feeds has stopped](#what-a-plug-feeds-has-stopped).
+
 A plug is anything that can cut the power:
 
 - a switch, or a toggle helper
@@ -266,6 +268,27 @@ What is left out:
 Zigbee, Z-Wave and Matter devices are suggested here like any other. Their integrations are never unloaded, but watching a device unloads nothing.
 
 At most 5 suggestions are shown until you press **Show all**. Devices that must stay on come after the ones that are off on purpose, with smoke sensors first and the ones known only by their name last.
+
+## What a plug feeds has stopped
+
+You watch the plug of a freezer. It answers and it is on, so all looks well while the freezer itself is broken. When the plug measures power, that can tell. But a freezer does not draw power all the time: it rests for a quarter of an hour, and now and then for two or three hours. An alert after a fixed time would be a false one.
+
+*Freezer plug · Never drew less than 5 W for longer than 3 h 5 min in the last 10 days · an alert when it stops?*
+
+So Off Duty looks how long the longest rest of this very device was, and suggests [an alert](must-stay-on.md#a-value-that-is-wrong) after twice that time, rounded up to half an hour: *under 5 W for 390 min* here. **Review** opens the rule with that filled in. Change the minutes if you like, and save.
+
+It is suggested for a device that must stay on, when:
+
+- it has a power sensor of its own that keeps [statistics](https://www.home-assistant.io/integrations/recorder/), and exactly one that says something. For a double socket where both sides are used, choose the sensor yourself
+- at least 7 days are known. Time without a value, such as while Home Assistant was off, is not counted as a rest
+- its longest rest was 12 hours or less. A washing machine or a pump rests for days, so nobody can tell from its power that it broke
+- it does not rest right now for longer than it ever did: it may have stopped just then
+- its power is clearly under or over 5 W. A small load that draws about that much is left out
+- its rule does not look at a value already.
+
+A freezer can rest longer in a cold shed in winter than it did in autumn. Twice the longest rest leaves room for that, and after a false alert you can give it more minutes. The price of that room is that the alert comes some hours after the freezer stopped. A thermometer inside tells sooner: use one if you can.
+
+**Ignore**, in the editor, stops suggesting it for this device.
 
 ## A device that is new
 

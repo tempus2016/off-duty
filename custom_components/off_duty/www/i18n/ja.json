@@ -2374,5 +2374,13 @@
   "Cover it too": "これも対象にする",
   "Cover it in {integration} too": "{integration} のほうも対象にする",
   "Home Assistant has this device more than once. The other one then goes off duty with this one.": "Home Assistant にはこのデバイスが複数あります。もう一方も、これと一緒に休止します。",
-  "It goes off duty with the other one now.": "これからはもう一方と一緒に休止します。"
+  "It goes off duty with the other one now.": "これからはもう一方と一緒に休止します。",
+  "Never drew less than {watts} W for longer than {time} in the last {n} days": {
+    "other": "過去 {n} 日間、{watts} W 未満が {time} より長く続いたことはありません"
+  },
+  "Never drew less than {watts} W in the last {n} days": {
+    "other": "過去 {n} 日間、{watts} W 未満になったことはありません"
+  },
+  "an alert when it stops?": "止まったら警告しますか?",
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "つながっている機器が止まっていても、プラグ自体は動いていることがあります。下のルールなら、{watts} W 未満が {time} 続いたときに警告が届きます。「保存」を押すまで何も保存されません。"
 }

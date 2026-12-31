@@ -3777,11 +3777,13 @@ class OffDutyPanel extends HTMLElement {
     const wrong = devices.filter((d) => d.better && !d.boot?.card).map((d) => ({ ...d.better, id: d.id, name: d.name, kind: "better" }));
     // And the ones somebody sets off duty for the same season every year: a rule with dates would do that.
     const dated = devices.filter((d) => d.season && !d.boot?.card && !d.better).map((d) => ({ ...d.season, id: d.id, name: d.name, kind: "season", watched: true }));
+    // And the ones that must stay on and measure power: an alert when what they feed stops.
+    const resting = devices.filter((d) => d.power_check).map((d) => ({ ...d.power_check, id: d.id, name: d.name, kind: "check" }));
     // And the integrations that fill the log while their device is away. One row for each device, and this one says the least.
-    const said = new Set([...slow, ...wrong, ...dated, ...idle, ...gone].map((d) => d.id));
+    const said = new Set([...slow, ...wrong, ...dated, ...resting, ...idle, ...gone].map((d) => d.id));
     const loud = this._loud().filter((d) => !said.has(d.id));
     // Suggestions are things to decide: not for somebody who may only look.
-    const suggestions = this._onlyLooks() ? "" : this._suggestions([...this._data.suggestions.items, ...slow, ...wrong, ...dated, ...loud, ...idle, ...gone, ...this._tidy(), ...this._newOnes(), ...this._wholes()]);
+    const suggestions = this._onlyLooks() ? "" : this._suggestions([...this._data.suggestions.items, ...slow, ...wrong, ...dated, ...resting, ...loud, ...idle, ...gone, ...this._tidy(), ...this._newOnes(), ...this._wholes()]);
     if (!devices.length && !this._data.groups.length) {
       if (this._onlyLooks()) return `<div class="card big"><h2>${t("No devices yet")}</h2><p>${t("An administrator has not added a device yet.")}</p></div>`;
       return `${suggestions}<div class="card big"><h2>${t("No devices yet")}</h2>
@@ -5477,6 +5479,7 @@ class OffDutyPanel extends HTMLElement {
     if (d.kind === "twin") return this._row(d, text, this._button("twin", d, t("Cover it too")));
     if (d.kind === "forgotten") return this._row(d, text, this._button("still", d, t("Decide")));
     if (d.kind === "noisy") return this._row(d, `${text} · ${d.watched ? t("change its rule?") : t("is it ever off on purpose?")}`, this._button("edit", d, t("Review")));
+    if (d.kind === "check") return this._row(d, `${text} · ${t("an alert when it stops?")}`, this._button("check", d, t("Review")));
     if (d.kind === "better") return this._row(d, `${text} · ${t("change its rule?")}`, this._button("better", d, t("Review")));
     // What Off Duty saw itself says so in the row: nobody has to wait for the history.
     // The bars are behind an arrow: the list stays short enough to read.
@@ -5608,6 +5611,11 @@ class OffDutyPanel extends HTMLElement {
       return [d.watched
         ? tn(d.days, "", "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was off duty or unavailable", said)
         : tn(d.days, "", "About {gone} of the {lines} warnings and errors its integration wrote in {n} days came while it was unavailable", said), ""];
+    }
+    if (d.kind === "check") {
+      return [d.rest
+        ? tn(d.days, "", "Never drew less than {watts} W for longer than {time} in the last {n} days", { watts: d.watts, time: this._downFor(d.rest) })
+        : tn(d.days, "", "Never drew less than {watts} W in the last {n} days", { watts: d.watts }), ""];
     }
     if (d.kind === "twin") {
       const first = this._data.devices.find((one) => one.id === d.device);
@@ -5861,7 +5869,7 @@ class OffDutyPanel extends HTMLElement {
     const said = `<small ${device.setup_at && !device.off_duty ? `${device.waits_for?.length ? `data-names="${esc(this._namesOf(device.waits_for))}" data-back` : device.waits_answer ? "data-answer" : "data-until"}="${esc(device.setup_at)}"` : ""} ${kind === "waits" ? `data-wait="${esc(device.waiting_until)}" data-held="${esc(device.held_since || "")}" data-reason="${esc(this._reason(device.waiting_reason))}"` : ""} ${kind === "tries" ? `data-try="${esc(device.try_at || "")}" data-done="${esc(device.tries)}" data-of="${esc(device.tries_of)}"` : ""} ${kind === "woken" ? `data-wake="${esc(device.woken_until)}" data-rest="${esc(this._from(device))}"` : ""}>${esc(text)}</small>`;
     // On the page of the device its name is the title, and its note is with its rule.
     if (this._onPage) return `<div class="row ${kind}"><div class="what"><span><b>${this._onPage}</b>${said}${this._planLine(device)}${under}</span></div>${button}</div>`;
-    return `<div class="row ${kind}" ${watched ? `data-row="${esc(device.id)}"` : ""}>${this._pickBox(device)}<button class="open" data-do="${watched ? "device" : device.kind === "better" ? "better" : device.kind === "season" && device.watched ? "season" : "edit"}" data-id="${esc(device.id)}"${this._within()}>
+    return `<div class="row ${kind}" ${watched ? `data-row="${esc(device.id)}"` : ""}>${this._pickBox(device)}<button class="open" data-do="${watched ? "device" : device.kind === "better" ? "better" : device.kind === "check" ? "check" : device.kind === "season" && device.watched ? "season" : "edit"}" data-id="${esc(device.id)}"${this._within()}>
       <span class="ico"><ha-icon aria-hidden="true" icon="${this._icon(device.id)}"></ha-icon>${dots}</span>
       <span><b>${esc(this._name(device.id, device.name))}</b>${said}${device.from ? "" : this._noteLine(device.rule)}${this._planLine(device)}${watched ? this._updateLine(device) : ""}${under}</span></button>${menu ? `<span class="side pins">${button}${menu}</span>` : button}</div>`;
   }
@@ -11208,6 +11216,12 @@ class OffDutyPanel extends HTMLElement {
     if (device?.season) await this._edit(id, Boolean(device.from), null, [], { ...device.season, kind: "season", watched: true });
   }
 
+  /** The editor with an alert about its power filled in (power_check.py), for a device that must stay on. */
+  async _editCheck(id) {
+    const device = this._data.devices.find((d) => d.id === id);
+    if (device?.power_check) await this._edit(id, false, null, [], { ...device.power_check, kind: "check" });
+  }
+
   /** What the fields of the editor need to know from the server, about a device and about these conditions. */
   async _askFacts(id, conditions, group, plug) {
     const of = (kind, key) => conditions.filter((condition) => condition.rule === kind).map((condition) => condition[key]);
@@ -11270,7 +11284,10 @@ class OffDutyPanel extends HTMLElement {
     // Its rule was suggested for a look: why, and the two ways out. "Stop watching" is at the bottom as always.
     const said = better ? this._evidence({ kind: "better", ...better })[0] : "";
     const dated = better?.kind === "season";
-    const wrong = dated
+    const wrong = better?.kind === "check"
+      ? `<div class="banner" data-main><span><b>${esc(said)}</b>${t("A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.", { watts: better.watts, time: this._duration(better.minutes) })}</span>
+          <span class="end"><button class="btn" type="button" data-do="check-ignore" data-id="${esc(id)}">${t("Ignore")}</button></span></div>`
+      : dated
       ? `<div class="banner" data-main><span><b>${esc(said)}</b>${t("The rule below is changed: with it, the device goes off duty on those dates by itself. Nothing is saved until you press Save.")}
           <br>${t("Now: {value}", { value: `<bdi>${esc(this._rule(known.rule))}</bdi>` })}</span>
           <span class="end"><button class="btn" type="button" data-do="season-ignore" data-id="${esc(id)}">${t("Ignore")}</button></span></div>${this._why({ ...better, id })}`
@@ -11870,6 +11887,15 @@ class OffDutyPanel extends HTMLElement {
         return;
       case "season":
         await this._editSeason(id);
+        return;
+      case "check":
+        await this._editCheck(id);
+        return;
+      case "check-ignore":
+        await this._run(el, async () => {
+          await send("suggestions/ignore", { device_id: id, about: "power" });
+          this._toast(t("Ignored. Settings can suggest it again."));
+        });
         return;
       case "season-ignore":
         await this._run(el, async () => {
