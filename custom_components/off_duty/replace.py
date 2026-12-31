@@ -49,7 +49,7 @@ from .const import (
     UNDO_OTHER_RULE,
 )
 from .daily import daily
-from .devices import device_name
+from .devices import device_entities, device_name
 from .manager import OffDutyManager
 from .renames import ENTITY_OPTIONS, settings_renamed
 from .rule_health import ENTITY_KEYS, renamed
@@ -121,7 +121,7 @@ def choices(hass: HomeAssistant, entity_id: str, new: str) -> tuple[list[str], s
     """The entities of the device `new` that could be this one, and the one it most likely is."""
     registry = er.async_get(hass)
     domain = entity_id.partition(".")[0]
-    found = [e for e in er.async_entries_for_device(registry, new) if e.domain == domain]
+    found = [e for e in device_entities(registry, new) if e.domain == domain]
     before = registry.async_get(entity_id)
     if before is not None:
         alike = [e for e in found if e.entity_category == before.entity_category]
