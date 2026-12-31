@@ -2354,5 +2354,19 @@
   "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "すべて同じ瞬間に利用できなくなったため、原因はおそらく 1 つです。統合か、統合が接続に使うデバイスです。",
   "Open the integration in Home Assistant": "Home Assistant で統合を開く",
   "Is {name} off on purpose? Then choose a rule for it.": "{name} は意図的にオフですか? それならルールを選んでください。",
-  "Ignore until it is back": "復帰するまで無視"
+  "Ignore until it is back": "復帰するまで無視",
+  "It took the place of {name}": "{name} の代わりになりました",
+  "Replace this device…": "このデバイスを置き換える…",
+  "Replace {name}": "{name} を置き換える",
+  "Replace": "置き換える",
+  "New device": "新しいデバイス",
+  "Its rule, uptime, outages, notes and log go to the new device.": "ルール、稼働時間、停止の記録、メモ、ログを新しいデバイスに引き継ぎます。",
+  "Its rule and log go to the new device.": "ルールとログを新しいデバイスに引き継ぎます。",
+  "The entities Off Duty made for it keep their ids, so dashboards and automations go on.": "Off Duty が作成したエンティティの ID は変わらないため、ダッシュボードとオートメーションはそのまま動きます。",
+  "This cannot be undone. Off Duty does not remove the old device from Home Assistant.": "この操作は元に戻せません。Off Duty が古いデバイスを Home Assistant から削除することはありません。",
+  "Every device has a rule already. Add the new one to Home Assistant first.": "すべてのデバイスにルールがあります。先に新しいデバイスを Home Assistant に追加してください。",
+  "Rules or settings use these entities of the old device. Check what takes their place.": "ルールや設定が古いデバイスの次のエンティティを使っています。代わりになるものを確認してください。",
+  "The new device has nothing like this. Change the rules that use it first.": "新しいデバイスには同じ種類のものがありません。先に、これを使っているルールを変更してください。",
+  "In place of {entity}": "{entity} の代わり",
+  "{name} took its place": "{name} が代わりになりました"
 }

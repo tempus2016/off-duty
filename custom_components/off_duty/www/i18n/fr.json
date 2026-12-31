@@ -2468,5 +2468,19 @@
   "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "Ils ont tous disparu au même moment, il y a donc sans doute une seule cause : l'intégration, ou l'appareil par lequel elle se connecte.",
   "Open the integration in Home Assistant": "Ouvrir l'intégration dans Home Assistant",
   "Is {name} off on purpose? Then choose a rule for it.": "{name} est éteint volontairement ? Choisissez alors une règle.",
-  "Ignore until it is back": "Ignorer jusqu'à son retour"
+  "Ignore until it is back": "Ignorer jusqu'à son retour",
+  "It took the place of {name}": "Il a pris la place de {name}",
+  "Replace this device…": "Remplacer cet appareil…",
+  "Replace {name}": "Remplacer {name}",
+  "Replace": "Remplacer",
+  "New device": "Nouvel appareil",
+  "Its rule, uptime, outages, notes and log go to the new device.": "Sa règle, sa disponibilité, ses pannes, ses notes et son journal passent au nouvel appareil.",
+  "Its rule and log go to the new device.": "Sa règle et son journal passent au nouvel appareil.",
+  "The entities Off Duty made for it keep their ids, so dashboards and automations go on.": "Les entités créées par Off Duty pour lui gardent leur identifiant : les tableaux de bord et les automatisations continuent de fonctionner.",
+  "This cannot be undone. Off Duty does not remove the old device from Home Assistant.": "Cette action est irréversible. Off Duty ne supprime pas l’ancien appareil de Home Assistant.",
+  "Every device has a rule already. Add the new one to Home Assistant first.": "Tous les appareils ont déjà une règle. Ajoutez d’abord le nouveau à Home Assistant.",
+  "Rules or settings use these entities of the old device. Check what takes their place.": "Des règles ou des réglages utilisent ces entités de l’ancien appareil. Vérifiez ce qui prend leur place.",
+  "The new device has nothing like this. Change the rules that use it first.": "Le nouvel appareil n’a rien de semblable. Modifiez d’abord les règles qui l’utilisent.",
+  "In place of {entity}": "À la place de {entity}",
+  "{name} took its place": "{name} a pris sa place"
 }

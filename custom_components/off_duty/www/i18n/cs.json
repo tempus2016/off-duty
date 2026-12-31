@@ -2714,5 +2714,19 @@
   "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "Všechna zmizela ve stejný okamžik, takže příčina je nejspíš jedna: integrace, nebo zařízení, přes které se připojuje.",
   "Open the integration in Home Assistant": "Otevřít integraci v Home Assistantu",
   "Is {name} off on purpose? Then choose a rule for it.": "Je {name} vypnuto záměrně? Pak pro něj vyberte pravidlo.",
-  "Ignore until it is back": "Ignorovat, dokud se nevrátí"
+  "Ignore until it is back": "Ignorovat, dokud se nevrátí",
+  "It took the place of {name}": "Nahradilo zařízení {name}",
+  "Replace this device…": "Nahradit toto zařízení…",
+  "Replace {name}": "Nahradit {name}",
+  "Replace": "Nahradit",
+  "New device": "Nové zařízení",
+  "Its rule, uptime, outages, notes and log go to the new device.": "Jeho pravidlo, doba běhu, výpadky, poznámky a protokol přejdou na nové zařízení.",
+  "Its rule and log go to the new device.": "Jeho pravidlo a protokol přejdou na nové zařízení.",
+  "The entities Off Duty made for it keep their ids, so dashboards and automations go on.": "Entity, které pro něj Off Duty vytvořil, si ponechají svá ID, takže dashboardy a automatizace fungují dál.",
+  "This cannot be undone. Off Duty does not remove the old device from Home Assistant.": "Nelze to vrátit zpět. Off Duty staré zařízení z Home Assistantu neodebere.",
+  "Every device has a rule already. Add the new one to Home Assistant first.": "Každé zařízení už má pravidlo. Nejprve přidejte nové zařízení do Home Assistantu.",
+  "Rules or settings use these entities of the old device. Check what takes their place.": "Pravidla nebo nastavení používají tyto entity starého zařízení. Zkontrolujte, co je nahradí.",
+  "The new device has nothing like this. Change the rules that use it first.": "Nové zařízení nic takového nemá. Nejprve změňte pravidla, která ji používají.",
+  "In place of {entity}": "Místo {entity}",
+  "{name} took its place": "Nahradilo ho zařízení {name}"
 }

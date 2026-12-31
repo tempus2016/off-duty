@@ -2468,5 +2468,19 @@
   "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "De forsvandt alle i samme øjeblik, så der er nok én årsag: integrationen eller den enhed, den forbinder igennem.",
   "Open the integration in Home Assistant": "Åbn integrationen i Home Assistant",
   "Is {name} off on purpose? Then choose a rule for it.": "Er {name} slukket med vilje? Så vælg en regel til den.",
-  "Ignore until it is back": "Ignorer, indtil den er tilbage"
+  "Ignore until it is back": "Ignorer, indtil den er tilbage",
+  "It took the place of {name}": "Den tog pladsen efter {name}",
+  "Replace this device…": "Erstat denne enhed…",
+  "Replace {name}": "Erstat {name}",
+  "Replace": "Erstat",
+  "New device": "Ny enhed",
+  "Its rule, uptime, outages, notes and log go to the new device.": "Dens regel, oppetid, udfald, noter og log går over til den nye enhed.",
+  "Its rule and log go to the new device.": "Dens regel og log går over til den nye enhed.",
+  "The entities Off Duty made for it keep their ids, so dashboards and automations go on.": "De entiteter, Off Duty lavede til den, beholder deres id, så dashboards og automatiseringer kører videre.",
+  "This cannot be undone. Off Duty does not remove the old device from Home Assistant.": "Det kan ikke fortrydes. Off Duty fjerner ikke den gamle enhed fra Home Assistant.",
+  "Every device has a rule already. Add the new one to Home Assistant first.": "Alle enheder har allerede en regel. Føj først den nye til Home Assistant.",
+  "Rules or settings use these entities of the old device. Check what takes their place.": "Regler eller indstillinger bruger disse entiteter fra den gamle enhed. Kontrollér, hvad der træder i stedet.",
+  "The new device has nothing like this. Change the rules that use it first.": "Den nye enhed har ikke noget tilsvarende. Ret først de regler, der bruger den.",
+  "In place of {entity}": "I stedet for {entity}",
+  "{name} took its place": "{name} tog dens plads"
 }

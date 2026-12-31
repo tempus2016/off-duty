@@ -36,6 +36,8 @@ export const CANNOT = {
   "off_duty/house/remove": "it cannot connect to another house.",
   "off_duty/house/try": "it cannot connect to another house.",
   "off_duty/house/link": "it cannot connect to another house.",
+  "off_duty/replace/look": "it has no new device.",
+  "off_duty/replace": "it has no new device.",
   "off_duty/tags": "it has no NFC tags.",
   "off_duty/tag/link": "it has no NFC tags.",
   "off_duty/tag/unlink": "it has no NFC tags.",

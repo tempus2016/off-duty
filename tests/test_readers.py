@@ -79,6 +79,8 @@ ADMIN = {
     "off_duty/group/set",
     "off_duty/group/remove",
     "off_duty/undo",
+    "off_duty/replace",
+    "off_duty/replace/look",
     "off_duty/mode/save",
     "off_duty/saved/save",
     "off_duty/saved/remove",

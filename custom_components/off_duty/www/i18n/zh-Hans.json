@@ -2354,5 +2354,19 @@
   "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "它们在同一时刻全部离线，所以原因很可能只有一个：集成，或它连接所经过的设备。",
   "Open the integration in Home Assistant": "在 Home Assistant 中打开集成",
   "Is {name} off on purpose? Then choose a rule for it.": "{name} 是有意关闭的吗？那就为它选择一条规则。",
-  "Ignore until it is back": "忽略，直到恢复"
+  "Ignore until it is back": "忽略，直到恢复",
+  "It took the place of {name}": "已取代 {name}",
+  "Replace this device…": "更换此设备…",
+  "Replace {name}": "更换 {name}",
+  "Replace": "更换",
+  "New device": "新设备",
+  "Its rule, uptime, outages, notes and log go to the new device.": "其规则、在线率、中断记录、备注和日志会转到新设备。",
+  "Its rule and log go to the new device.": "其规则和日志会转到新设备。",
+  "The entities Off Duty made for it keep their ids, so dashboards and automations go on.": "Off Duty 为它创建的实体会保留其 ID，因此仪表板和自动化可继续使用。",
+  "This cannot be undone. Off Duty does not remove the old device from Home Assistant.": "此操作无法撤销。Off Duty 不会从 Home Assistant 中移除旧设备。",
+  "Every device has a rule already. Add the new one to Home Assistant first.": "每个设备都已有规则。请先将新设备添加到 Home Assistant。",
+  "Rules or settings use these entities of the old device. Check what takes their place.": "规则或设置使用了旧设备的以下实体。请检查由什么来代替它们。",
+  "The new device has nothing like this. Change the rules that use it first.": "新设备没有类似的实体。请先更改使用它的规则。",
+  "In place of {entity}": "代替 {entity}",
+  "{name} took its place": "{name} 已取代它"
 }

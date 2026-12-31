@@ -2468,5 +2468,19 @@
   "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "Ze vielen allemaal op hetzelfde moment weg, dus er is waarschijnlijk één oorzaak: de integratie, of het apparaat waarlangs die verbinding maakt.",
   "Open the integration in Home Assistant": "De integratie openen in Home Assistant",
   "Is {name} off on purpose? Then choose a rule for it.": "Staat {name} bewust uit? Kies er dan een regel voor.",
-  "Ignore until it is back": "Negeren tot die terug is"
+  "Ignore until it is back": "Negeren tot die terug is",
+  "It took the place of {name}": "Het nam de plaats in van {name}",
+  "Replace this device…": "Dit apparaat vervangen…",
+  "Replace {name}": "{name} vervangen",
+  "Replace": "Vervangen",
+  "New device": "Nieuw apparaat",
+  "Its rule, uptime, outages, notes and log go to the new device.": "De regel, beschikbaarheid, storingen, notities en het logboek gaan naar het nieuwe apparaat.",
+  "Its rule and log go to the new device.": "De regel en het logboek gaan naar het nieuwe apparaat.",
+  "The entities Off Duty made for it keep their ids, so dashboards and automations go on.": "De entiteiten die Off Duty ervoor maakte houden hun ID, dus dashboards en automatiseringen blijven werken.",
+  "This cannot be undone. Off Duty does not remove the old device from Home Assistant.": "Dit kan niet ongedaan worden gemaakt. Off Duty verwijdert het oude apparaat niet uit Home Assistant.",
+  "Every device has a rule already. Add the new one to Home Assistant first.": "Elk apparaat heeft al een regel. Voeg eerst het nieuwe toe aan Home Assistant.",
+  "Rules or settings use these entities of the old device. Check what takes their place.": "Regels of instellingen gebruiken deze entiteiten van het oude apparaat. Controleer wat ervoor in de plaats komt.",
+  "The new device has nothing like this. Change the rules that use it first.": "Het nieuwe apparaat heeft niets vergelijkbaars. Wijzig eerst de regels die deze gebruiken.",
+  "In place of {entity}": "In plaats van {entity}",
+  "{name} took its place": "{name} nam de plaats in"
 }

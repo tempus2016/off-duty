@@ -54,6 +54,10 @@ Yes. Choose **Wake it for an event** in its editor, with the calendar and a word
 
 Nothing is deleted. The history shows the entities as unavailable while the device is off duty.
 
+## I replaced a broken plug. How does the new one keep the rule and the uptime?
+
+Open the page of the old one in the panel and press **Replace this device…**. Its rule, uptime, outages and log go to the new one. See [Replace a device](the-panel.md#replace-a-device).
+
 ## Does it work with Shepherd?
 
 Yes. [Shepherd](https://github.com/tempus2016/z2m-device-tracker) watches the health of your Zigbee, Matter, Z-Wave, Wi-Fi and Bluetooth devices. Since its version 4.0.0 it leaves out devices that are off duty: no problem, no alert and no outage in their history. Nothing needs setting up.

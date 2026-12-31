@@ -2468,5 +2468,19 @@
   "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "Alle forsvant i samme øyeblikk, så det er trolig én årsak: integrasjonen, eller enheten den kobler til gjennom.",
   "Open the integration in Home Assistant": "Åpne integrasjonen i Home Assistant",
   "Is {name} off on purpose? Then choose a rule for it.": "Er {name} av med vilje? Velg da en regel for den.",
-  "Ignore until it is back": "Ignorer til den er tilbake"
+  "Ignore until it is back": "Ignorer til den er tilbake",
+  "It took the place of {name}": "Den tok plassen til {name}",
+  "Replace this device…": "Erstatt denne enheten…",
+  "Replace {name}": "Erstatt {name}",
+  "Replace": "Erstatt",
+  "New device": "Ny enhet",
+  "Its rule, uptime, outages, notes and log go to the new device.": "Regelen, oppetiden, utfallene, notatene og loggen går over til den nye enheten.",
+  "Its rule and log go to the new device.": "Regelen og loggen går over til den nye enheten.",
+  "The entities Off Duty made for it keep their ids, so dashboards and automations go on.": "Entitetene Off Duty laget for den, beholder ID-ene sine, så dashbord og automasjoner fortsetter å virke.",
+  "This cannot be undone. Off Duty does not remove the old device from Home Assistant.": "Dette kan ikke angres. Off Duty fjerner ikke den gamle enheten fra Home Assistant.",
+  "Every device has a rule already. Add the new one to Home Assistant first.": "Alle enheter har allerede en regel. Legg først den nye til i Home Assistant.",
+  "Rules or settings use these entities of the old device. Check what takes their place.": "Regler eller innstillinger bruker disse entitetene fra den gamle enheten. Kontroller hva som tar plassen deres.",
+  "The new device has nothing like this. Change the rules that use it first.": "Den nye enheten har ikke noe tilsvarende. Endre først reglene som bruker den.",
+  "In place of {entity}": "I stedet for {entity}",
+  "{name} took its place": "{name} tok plassen"
 }
