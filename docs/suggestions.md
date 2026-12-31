@@ -422,7 +422,7 @@ Under **Settings → Suggestions**:
 
 ## How far back
 
-The daily look goes back 14 days, or as far as your recorder keeps history. That is 10 days unless you changed it. It needs the recorder, and entities you excluded from it cannot be matched.
+The daily look goes back 14 days, or as far as your recorder keeps history. That is 10 days unless you changed it. After an update of Off Duty it looks again within a few minutes, so that you do not see what the version before found for another day. It needs the recorder, and entities you excluded from it cannot be matched.
 
 An [integration that cannot connect](#an-integration-that-cannot-connect), an [integration that fills the log](#an-integration-that-fills-the-log), a [longer boot delay](#a-longer-boot-delay), a [rule that is not used](#a-rule-that-is-not-used) and a [rule you correct by hand](#a-rule-you-correct-by-hand) need no recorder: Off Duty notes those itself, from the day you install it or turn suggestions on. It keeps 14 days of the first, 7 days of the second and the last 8 starts of the third.
 

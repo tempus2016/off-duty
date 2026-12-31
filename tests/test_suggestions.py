@@ -624,6 +624,34 @@ async def test_looks_after_starting_and_then_daily(hass: HomeAssistant, house: H
     assert od.runtime_data.scanner.at > first
 
 
+@pytest.mark.parametrize("by", ["0.0.1", None])
+async def test_looks_again_after_an_update(hass: HomeAssistant, house: House, by: str | None) -> None:
+    """What the version before found may be what this one put right. A store from before has no version at all."""
+    await add_fake_entry(hass, ["lounge_tv"])
+    od = await add_off_duty(hass, {})
+    scanner = od.runtime_data.scanner
+    await scanner.async_scan()
+    first = scanner.at
+    assert scanner.by == scanner.saved()["by"]
+    scanner.by = by
+
+    async def later(seconds: float) -> None:
+        house.freezer.tick(seconds)
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    await hass.config_entries.async_reload(od.entry_id)
+    await later(60)
+    assert od.runtime_data.scanner.at == first
+    await later(61)
+    second = od.runtime_data.scanner.at
+    assert second > first
+    # Once: after that it is daily again.
+    await hass.config_entries.async_reload(od.entry_id)
+    await later(HOUR)
+    assert od.runtime_data.scanner.at == second
+
+
 async def test_reload_during_a_look_keeps_the_new_state(hass: HomeAssistant, house: House) -> None:
     await add_fake_entry(hass, ["lounge_tv"])
     od = await add_off_duty(hass, {})
