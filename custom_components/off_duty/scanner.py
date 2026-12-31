@@ -20,6 +20,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.recorder import get_instance
+from homeassistant.loader import async_get_loaded_integration
 from homeassistant.util import dt as dt_util
 
 from .companions import Companions
@@ -90,6 +91,8 @@ class SuggestionScanner:
         self.ignored_causes: set[str] = set()
         # How long the last look took, in seconds. None for one from before this was kept.
         self.took: float | None = None
+        # The version of Off Duty that looked. None for a look from before this was kept.
+        self.by: str | None = None
         self.ignored: set[str] = set()
         # The ignored devices that are not in Home Assistant now, and since when. See _forget_gone.
         self._ignored_gone: dict[str, datetime] = {}
@@ -126,6 +129,8 @@ class SuggestionScanner:
         self.ignored_causes = {i for i in quiet if isinstance(i, str)} if isinstance(quiet, list) else set()
         took = saved.get("took")
         self.took = float(took) if isinstance(took, (int, float)) and not isinstance(took, bool) else None
+        by = saved.get("by")
+        self.by = by if isinstance(by, str) else None
         self.ignored = set(saved.get("ignored", []))
         gone = saved.get("ignored_gone")
         self._ignored_gone = {
@@ -144,6 +149,7 @@ class SuggestionScanner:
             "items": self.items,
             # Only once a look was timed: a store without it is one from before.
             **({"took": self.took} if self.took is not None else {}),
+            **({"by": self.by} if self.by is not None else {}),
             "ignored": sorted(self.ignored),
             **(
                 {"ignored_gone": {k: v.isoformat() for k, v in self._ignored_gone.items()}}
@@ -160,13 +166,20 @@ class SuggestionScanner:
 
     @callback
     def async_start(self) -> None:
-        """Plan the next look. Every reload comes past here, so it counts from the last one."""
+        """Plan the next look. Every reload comes past here, so it counts from the last one.
+
+        After an update of Off Duty it looks again soon: what the version before found may be what was put right.
+        """
         if not self.enabled:
             return
         wait = FIRST_SCAN
-        if self.at:
+        if self.at and self.by == self._version():
             wait = max(wait, self.at + SCAN_EVERY - dt_util.utcnow())
         self._plan(wait)
+
+    @callback
+    def _version(self) -> str:
+        return str(async_get_loaded_integration(self.hass, DOMAIN).version)
 
     @callback
     def async_stop(self) -> None:
@@ -293,6 +306,7 @@ class SuggestionScanner:
             if item["kind"] == "offline" and item["device_id"] in gone
         ]
         self.at = now
+        self.by = self._version()
         self.took = round(time.monotonic() - began, 2)
         self.items = items
         self.causes = causes
