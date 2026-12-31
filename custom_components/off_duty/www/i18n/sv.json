@@ -2468,5 +2468,19 @@
   "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "Alla försvann i samma ögonblick, så det finns troligen en orsak: integrationen, eller enheten den ansluter genom.",
   "Open the integration in Home Assistant": "Öppna integrationen i Home Assistant",
   "Is {name} off on purpose? Then choose a rule for it.": "Är {name} av med flit? Välj då en regel för den.",
-  "Ignore until it is back": "Ignorera tills den är tillbaka"
+  "Ignore until it is back": "Ignorera tills den är tillbaka",
+  "It took the place of {name}": "Den tog platsen efter {name}",
+  "Replace this device…": "Ersätt den här enheten…",
+  "Replace {name}": "Ersätt {name}",
+  "Replace": "Ersätt",
+  "New device": "Ny enhet",
+  "Its rule, uptime, outages, notes and log go to the new device.": "Dess regel, drifttid, avbrott, anteckningar och logg går över till den nya enheten.",
+  "Its rule and log go to the new device.": "Dess regel och logg går över till den nya enheten.",
+  "The entities Off Duty made for it keep their ids, so dashboards and automations go on.": "Entiteterna som Off Duty skapade för den behåller sina ID, så instrumentpaneler och automationer fortsätter att fungera.",
+  "This cannot be undone. Off Duty does not remove the old device from Home Assistant.": "Det går inte att ångra. Off Duty tar inte bort den gamla enheten från Home Assistant.",
+  "Every device has a rule already. Add the new one to Home Assistant first.": "Alla enheter har redan en regel. Lägg först till den nya i Home Assistant.",
+  "Rules or settings use these entities of the old device. Check what takes their place.": "Regler eller inställningar använder de här entiteterna från den gamla enheten. Kontrollera vad som tar deras plats.",
+  "The new device has nothing like this. Change the rules that use it first.": "Den nya enheten har inget liknande. Ändra först reglerna som använder den.",
+  "In place of {entity}": "I stället för {entity}",
+  "{name} took its place": "{name} tog dess plats"
 }

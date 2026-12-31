@@ -361,6 +361,8 @@ The sensor is `unknown` until one hour is known, because the first minute down w
 
 Off Duty counts this itself, from the day you install the version that has it or make the rule. It does not read the history: Home Assistant keeps 10 days of it unless you changed that, and after a restart the history looks as if every device had been away. So the first figures are over a few days only, and the row says how many. The numbers survive a restart. They are deleted with the rule, and **Undo** brings them back. When you change the rule so that the device may go off duty, they stay, and the count goes on once it must stay on again.
 
+When you replace the device or pair it anew, its figures can [go to the new one](the-panel.md#replace-a-device).
+
 ### Month by month
 
 How was the router over the year? On [the page of a must-stay-on device](the-panel.md#the-page-of-a-device), **Uptime by month** opens the figure for each month, the newest first:

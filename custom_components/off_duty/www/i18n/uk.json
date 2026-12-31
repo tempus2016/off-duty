@@ -2717,5 +2717,19 @@
   "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "Усі вони зникли в одну мить, тож причина, ймовірно, одна: інтеграція або пристрій, через який вона під’єднується.",
   "Open the integration in Home Assistant": "Відкрити інтеграцію в Home Assistant",
   "Is {name} off on purpose? Then choose a rule for it.": "Пристрій {name} вимкнено навмисно? Тоді виберіть для нього правило.",
-  "Ignore until it is back": "Ігнорувати, доки не повернеться"
+  "Ignore until it is back": "Ігнорувати, доки не повернеться",
+  "It took the place of {name}": "Посіло місце пристрою {name}",
+  "Replace this device…": "Замінити цей пристрій…",
+  "Replace {name}": "Замінити {name}",
+  "Replace": "Замінити",
+  "New device": "Новий пристрій",
+  "Its rule, uptime, outages, notes and log go to the new device.": "Його правило, час роботи, збої, нотатки й журнал перейдуть до нового пристрою.",
+  "Its rule and log go to the new device.": "Його правило й журнал перейдуть до нового пристрою.",
+  "The entities Off Duty made for it keep their ids, so dashboards and automations go on.": "Сутності, які Off Duty створив для нього, збережуть свої ID, тож панелі й автоматизації працюватимуть далі.",
+  "This cannot be undone. Off Duty does not remove the old device from Home Assistant.": "Це не можна скасувати. Off Duty не видаляє старий пристрій із Home Assistant.",
+  "Every device has a rule already. Add the new one to Home Assistant first.": "Кожен пристрій уже має правило. Спершу додайте новий до Home Assistant.",
+  "Rules or settings use these entities of the old device. Check what takes their place.": "Правила або налаштування використовують ці сутності старого пристрою. Перевірте, що посяде їхнє місце.",
+  "The new device has nothing like this. Change the rules that use it first.": "Новий пристрій не має нічого подібного. Спершу змініть правила, які її використовують.",
+  "In place of {entity}": "Замість {entity}",
+  "{name} took its place": "Його місце посів {name}"
 }

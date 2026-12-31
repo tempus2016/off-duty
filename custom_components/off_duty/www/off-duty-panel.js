@@ -60,6 +60,9 @@ const translationFor = (language) => {
 /** What went wrong with a call. A lost connection comes without a message. */
 const problem = (err) => err?.message || N("Lost the connection to Home Assistant. Try again when it is back.");
 
+/** The same error with its text in the language of the user, for a text that names something. */
+const placed = (err) => (err?.message ? new Error(t(err.message, err.translation_placeholders || {})) : err);
+
 /** The number formats of a user's profile, each as a language that writes numbers like that. */
 const NUMBER_FORMATS = { comma_decimal: "en-US", decimal_comma: "de", space_comma: "fr", quote_decimal: "de-CH", system: undefined };
 
@@ -800,6 +803,7 @@ const REASONS = [
   N("Not: {reason}"),
   // Before "{entity} is {state}", which would take it for a state.
   N("{old} is now {new}"),
+  N("It took the place of {name}"),
   // Of a mode, which can have any name.
   N("The mode {name} is on"),
   N("Its mode is off"),
@@ -1510,7 +1514,7 @@ textarea.field.note { box-sizing: border-box; min-height: 60px; max-height: 40dv
 .device th:nth-child(2):not([colspan]), .device td:nth-child(2) { display: none; } .device :is(th, td) { padding-inline: 0 12px; } .device .day { padding-inline: 0; }
 /* What changes when an earlier rule is used again. */
 h2 small.whose { display: block; overflow-wrap: anywhere; line-height: 1.4; } .change { padding-block: 8px; overflow-wrap: anywhere; } .change + .change { border-top: 1px solid var(--line); } .change b { display: block; font-weight: 500; } .change small { display: block; white-space: pre-line; } .change .filecode { margin: 4px 0; } .banner .act { display: block; margin-top: 4px; }
-.wakes small, .autos > small { display: block; color: var(--muted); overflow-wrap: anywhere; } .keep { padding: 12px 0; } .keep > .wakes { border-top: 0; padding: 0; } .keep .btn { max-width: 100%; height: auto; min-height: 40px; white-space: normal; text-align: start; } #savedsaid > .set b { overflow-wrap: anywhere; } .autos .field.search { margin: 8px 0 0; } .autolist { margin-bottom: 8px; } .autolist .btn { margin-top: 4px; }
+[data-part=rule] > .btn { margin-top: 12px; } .wakes small, .autos > small { display: block; color: var(--muted); overflow-wrap: anywhere; } .keep { padding: 12px 0; } .keep > .wakes { border-top: 0; padding: 0; } .keep .btn { max-width: 100%; height: auto; min-height: 40px; white-space: normal; text-align: start; } #savedsaid > .set b { overflow-wrap: anywhere; } .autos .field.search { margin: 8px 0 0; } .autolist { margin-bottom: 8px; } .autolist .btn { margin-top: 4px; }
 .holiday b { display: block; font-weight: 400; }
 /* The field goes below its label when large text leaves the label no room. */
 .body .set { display: flex; flex-wrap: wrap; padding: 12px 0; } .body .set > div { flex: 1 1 10em; min-width: 0; }
@@ -5778,6 +5782,66 @@ class OffDutyPanel extends HTMLElement {
         ${Object.entries(TAG_DOES).map(([value, label]) => opt(value, t(label))).join("")}</fieldset>` : ""}</div>
       <div class="acts">${link ? `<button class="btn danger" type="button" data-do="tag-unlink" data-id="${esc(link.tag)}">${t("Remove")}</button>` : ""}<span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
         ${choose ? `<button class="btn fill" type="button" data-do="tag-save" data-id="${esc(device.id)}" data-tag="${esc(link?.tag || "")}">${t("Save")}</button>` : ""}</div>`);
+  }
+
+  /**
+   * The dialog for a device that was replaced by a new one, or paired anew: which one takes its place. After that choice
+   * Off Duty says which entities its rules use, each with those of the new device to choose from.
+   */
+  _askReplace(device) {
+    const name = esc(this._name(device.id, device.name));
+    const taken = new Set(this._data.devices.filter((d) => !d.from).map((d) => d.id));
+    const every = this._allDevices();
+    const model = every.find((d) => d.id === device.id)?.sub;
+    const free = every.filter((d) => d.id !== device.id && !taken.has(d.id));
+    // Those of the same model first. Only one with the very same name is chosen from the start: there is no undo.
+    const likely = (d) => Boolean(model) && d.sub === model;
+    free.sort((a, b) => likely(b) - likely(a));
+    const same = free.filter((d) => d.name.trim().toLowerCase() === device.name.trim().toLowerCase());
+    const option = (d) => `<option value="${esc(d.id)}" ${same.length === 1 && same[0] === d ? "selected" : ""}>${esc([this._name(d.id, d.name), d.room, d.sub].filter(Boolean).join(" · "))}</option>`;
+    const moves = isMust(device) ? t("Its rule, uptime, outages, notes and log go to the new device.") : t("Its rule and log go to the new device.");
+    this._open(`<h2 id="title" tabindex="-1">${t("Replace {name}", { name })}</h2>
+      <div class="body"><p>${moves} ${t("The entities Off Duty made for it keep their ids, so dashboards and automations go on.")}</p>
+        ${free.length ? `<div class="wakes todo"><label for="replace-by"><b>${t("New device")}</b></label><select class="field" id="replace-by" name="replace_by"><option value="">${t("Choose…")}</option>${free.map(option).join("")}</select></div>
+        <div id="replace-with" aria-live="polite"></div>
+        <p><small class="about">${t("This cannot be undone. Off Duty does not remove the old device from Home Assistant.")}</small></p>` : `<p>${t("Every device has a rule already. Add the new one to Home Assistant first.")}</p>`}</div>
+      <div class="acts"><span class="gap"></span><button class="btn" type="button" data-do="close">${t("Cancel")}</button>
+        ${free.length ? `<button class="btn fill" type="button" data-do="replace-now" data-id="${esc(device.id)}" disabled>${t("Replace")}</button>` : ""}</div>`);
+    const by = this._dialog.querySelector("[name=replace_by]");
+    by?.addEventListener("change", () => this._replaceBy(device.id, by.value));
+    if (by?.value) this._replaceBy(device.id, by.value);
+  }
+
+  /** The entities of the old device that rules use, and what takes the place of each. */
+  async _replaceBy(id, by) {
+    const box = this._dialog.querySelector("#replace-with");
+    const button = this._dialog.querySelector("[data-do=replace-now]");
+    this._dialog.querySelector(".error")?.remove();
+    button.disabled = true;
+    box.innerHTML = "";
+    if (!by) return;
+    let lines;
+    try {
+      lines = (await this._hass.callWS({ type: "off_duty/replace/look", device_id: id, new: by })).entities;
+    } catch (err) {
+      if (box.isConnected) this._fail(placed(err));
+      return;
+    }
+    // Closed, or another one chosen, while that was loading.
+    if (!box.isConnected || this._dialog.querySelector("[name=replace_by]").value !== by) return;
+    const field = ({ old, new: likely, choices }, index) => {
+      const options = choices.map((one) => `<option value="${esc(one)}" ${one === likely ? "selected" : ""}>${esc(this._entityName(one))}</option>`).join("");
+      const choose = choices.length
+        ? `<select class="field" id="replace-${index}" data-old="${esc(old)}">${likely ? "" : `<option value="">${t("Choose…")}</option>`}${options}</select>`
+        : `<small class="bad">${t("The new device has nothing like this. Change the rules that use it first.")}</small>`;
+      return `<div class="wakes todo"><label for="replace-${index}"><b>${t("In place of {entity}", { entity: `<bdi>${esc(this._entityName(old))}</bdi>` })}</b></label>${choose}</div>`;
+    };
+    box.innerHTML = lines.length ? `<p>${t("Rules or settings use these entities of the old device. Check what takes their place.")}</p>${lines.map(field).join("")}` : "";
+    const ready = () => {
+      button.disabled = lines.some((line) => !line.choices.length) || [...box.querySelectorAll("select")].some((one) => !one.value);
+    };
+    box.onchange = ready;
+    ready();
   }
 
   /** The row of a device, or of a suggestion. A device can be pinned from it: see _pinMenu. */
@@ -10227,7 +10291,7 @@ class OffDutyPanel extends HTMLElement {
     const [figure, days] = this._uptime(d);
     const note = d.rule.note ? `<small class="about">${t("Note: {note}", { note: `<bdi>${esc(d.rule.note)}</bdi>` })}</small>` : "";
     const why = looks ? "" : this._whyFold(d, false);
-    const rule = `${head(t("Rule"))}<div class="rule"><b>${esc(this._versionSaid(d.rule))}</b><small>${esc(isMust(d) ? this._alerts(d.rule) : this._from(d))}</small>${looks ? "" : this._settingsSaid(d.rule, ["note"])}${note}</div>`;
+    const rule = `${head(t("Rule"))}<div class="rule"><b>${esc(this._versionSaid(d.rule))}</b><small>${esc(isMust(d) ? this._alerts(d.rule) : this._from(d))}</small>${looks ? "" : this._settingsSaid(d.rule, ["note"])}${note}</div>${looks || d.from ? "" : `<button class="btn soft" type="button" data-do="replace" data-id="${esc(d.id)}"><ha-icon aria-hidden="true" icon="mdi:swap-horizontal"></ha-icon> ${t("Replace this device…")}</button>`}`;
     const outages = looks ? "" : this._outagesFold(d);
     return {
       state: { html: state },
@@ -11917,6 +11981,26 @@ class OffDutyPanel extends HTMLElement {
         }
         return;
       }
+      case "replace":
+        if (device) this._askReplace(device);
+        return;
+      case "replace-now":
+        await this._run(el, async () => {
+          const by = this._dialog.querySelector("[name=replace_by]").value;
+          const entities = Object.fromEntries([...this._dialog.querySelectorAll("#replace-with select")].map((one) => [one.dataset.old, one.value]));
+          const name = this._name(by, this._device(by)?.name_by_user || this._device(by)?.name || "");
+          try {
+            await send("replace", { device_id: id, new: by, entities });
+          } catch (err) {
+            // What there is to choose may be another list by now.
+            if (err?.code === "saved_changed") await this._replaceBy(id, by);
+            throw placed(err);
+          }
+          this._toast(t("{name} took its place", { name }));
+          // The page is of a device without a rule now.
+          this._leavePage();
+        });
+        return;
       case "tag-save":
         await this._run(el, async () => {
           const tag = el.dataset.tag || this._dialog.querySelector("[name=tag_which]").value;
@@ -11924,7 +12008,7 @@ class OffDutyPanel extends HTMLElement {
             await send("tag/link", { device_id: id, tag, does: this._dialog.querySelector("[name=tag_does]:checked").value });
           } catch (err) {
             // Somebody used it for another device meanwhile: the text says which.
-            throw err?.message ? new Error(t(err.message, err.translation_placeholders || {})) : err;
+            throw placed(err);
           }
         });
         return;

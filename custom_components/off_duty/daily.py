@@ -233,6 +233,15 @@ class Daily:
             self._clean(today)
             self.async_save_later(1)
 
+    @callback
+    def move(self, old: str, new: str) -> None:
+        """The device `new` takes the place of `old`: its days go on. What was counted for the new one itself goes."""
+        if (totals := self._totals.pop(old, None)) is None:
+            return
+        self._seen.pop(old, None)
+        self._totals[new] = totals
+        self.async_save_later()
+
     def _clean(self, today: int) -> None:
         """Drop what is too old. Once an hour, so a clock that is wrong for a moment costs nothing."""
         registry = dr.async_get(self.hass)
