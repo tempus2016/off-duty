@@ -2368,5 +2368,11 @@
   "Rules or settings use these entities of the old device. Check what takes their place.": "规则或设置使用了旧设备的以下实体。请检查由什么来代替它们。",
   "The new device has nothing like this. Change the rules that use it first.": "新设备没有类似的实体。请先更改使用它的规则。",
   "In place of {entity}": "代替 {entity}",
-  "{name} took its place": "{name} 已取代它"
+  "{name} took its place": "{name} 已取代它",
+  "{integration} has this device too. Its rule is only for the one from {other}": "{integration} 也有此设备。规则仅适用于来自 {other} 的那个",
+  "There it is called {name}": "在那里它名为 {name}",
+  "Cover it too": "一并纳入",
+  "Cover it in {integration} too": "一并纳入来自 {integration} 的设备",
+  "Home Assistant has this device more than once. The other one then goes off duty with this one.": "Home Assistant 中此设备出现了不止一次。另一个会随此设备一起进入休息。",
+  "It goes off duty with the other one now.": "现在它会随另一个一起进入休息。"
 }

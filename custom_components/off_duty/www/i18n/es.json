@@ -2482,5 +2482,11 @@
   "Rules or settings use these entities of the old device. Check what takes their place.": "Hay reglas o ajustes que usan estas entidades del dispositivo antiguo. Comprueba qué ocupa su lugar.",
   "The new device has nothing like this. Change the rules that use it first.": "El dispositivo nuevo no tiene nada parecido. Cambia primero las reglas que la usan.",
   "In place of {entity}": "En lugar de {entity}",
-  "{name} took its place": "{name} ocupó su lugar"
+  "{name} took its place": "{name} ocupó su lugar",
+  "{integration} has this device too. Its rule is only for the one from {other}": "{integration} también tiene este dispositivo. La regla solo vale para el de {other}",
+  "There it is called {name}": "Allí se llama {name}",
+  "Cover it too": "Incluirlo también",
+  "Cover it in {integration} too": "Incluir también el de {integration}",
+  "Home Assistant has this device more than once. The other one then goes off duty with this one.": "Home Assistant tiene este dispositivo más de una vez. El otro entra entonces en descanso junto con este.",
+  "It goes off duty with the other one now.": "Ahora entra en descanso junto con el otro."
 }

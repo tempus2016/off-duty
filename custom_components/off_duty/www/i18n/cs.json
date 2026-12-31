@@ -2728,5 +2728,11 @@
   "Rules or settings use these entities of the old device. Check what takes their place.": "Pravidla nebo nastavení používají tyto entity starého zařízení. Zkontrolujte, co je nahradí.",
   "The new device has nothing like this. Change the rules that use it first.": "Nové zařízení nic takového nemá. Nejprve změňte pravidla, která ji používají.",
   "In place of {entity}": "Místo {entity}",
-  "{name} took its place": "Nahradilo ho zařízení {name}"
+  "{name} took its place": "Nahradilo ho zařízení {name}",
+  "{integration} has this device too. Its rule is only for the one from {other}": "{integration} má toto zařízení také. Pravidlo platí jen pro to z {other}",
+  "There it is called {name}": "Tam se jmenuje {name}",
+  "Cover it too": "Zahrnout také",
+  "Cover it in {integration} too": "Zahrnout i to z {integration}",
+  "Home Assistant has this device more than once. The other one then goes off duty with this one.": "Home Assistant má toto zařízení víckrát. To druhé pak přejde do klidu spolu s tímto.",
+  "It goes off duty with the other one now.": "Teď přechází do klidu spolu s tím druhým."
 }

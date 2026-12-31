@@ -2482,5 +2482,11 @@
   "Rules or settings use these entities of the old device. Check what takes their place.": "Regler eller innstillinger bruker disse entitetene fra den gamle enheten. Kontroller hva som tar plassen deres.",
   "The new device has nothing like this. Change the rules that use it first.": "Den nye enheten har ikke noe tilsvarende. Endre først reglene som bruker den.",
   "In place of {entity}": "I stedet for {entity}",
-  "{name} took its place": "{name} tok plassen"
+  "{name} took its place": "{name} tok plassen",
+  "{integration} has this device too. Its rule is only for the one from {other}": "{integration} har også denne enheten. Regelen gjelder bare den fra {other}",
+  "There it is called {name}": "Der heter den {name}",
+  "Cover it too": "Ta med den også",
+  "Cover it in {integration} too": "Ta også med den fra {integration}",
+  "Home Assistant has this device more than once. The other one then goes off duty with this one.": "Home Assistant har denne enheten mer enn én gang. Den andre går da i hvile sammen med denne.",
+  "It goes off duty with the other one now.": "Den går nå i hvile sammen med den andre."
 }

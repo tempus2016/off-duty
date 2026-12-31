@@ -679,7 +679,7 @@ export const createHouse = ({ panel, changed = () => {}, say = () => {}, now = D
     const own = Object.values(entities).filter((e) => e.device_id === id).map((e) => e.entity_id);
     const night = sun(midnight(now(), -2), 5);
     return {
-      judged: own, not_judged: [], integration, title: THINGS[id]?.[0] || "", devices: id ? 1 : 0, others: [], never_unloaded: id === "leak", known: {}, can_be_first: [...list.keys()].filter((other) => other !== id && !isMust(list.get(other).rule)),
+      judged: own, not_judged: [], integration, title: THINGS[id]?.[0] || "", devices: id ? 1 : 0, others: [], never_unloaded: id === "leak", twins: [], known: {}, can_be_first: [...list.keys()].filter((other) => other !== id && !isMust(list.get(other).rule)),
       host: null, wake_lan: false, visits: { cloud: false, updates: false, not_yet: [], read: false }, rooms: [], reached: [], tracker: null, battery: id === "leak" ? { level: 14, low: null } : null,
       last_heard: shows ? iso(now() - 2 * MINUTE) : null, quiet_problem: null, signal: { sensors: [], problem: "no_signal" }, automations: [], sun: { sunsets: night.sunsets.map(iso), sunrises: night.sunrises.map(iso) },
       calendars: Object.fromEntries((m.calendars || []).map((calendar) => [calendar, []])), pings: Object.fromEntries((m.hosts || []).map((host) => [host, { answers: null, problem: "ping_failed", since: null }])),

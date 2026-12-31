@@ -16,10 +16,12 @@ from typing import Any
 
 from .const import (
     CONF_ENTITY,
+    CONF_FOLLOWED,
     CONF_MINUTES,
     CONF_RULE,
     CONF_WATTS,
     DEFAULT_MINUTES,
+    RULE_FOLLOWS,
     RULE_PLUG_OFF,
     RULE_PLUG_POWER,
     WEEKDAYS,
@@ -1071,9 +1073,12 @@ def read_power(hass: Any, meters: list[str], start: float) -> dict[str, list[Slo
 def rule_for(item: dict[str, Any]) -> dict[str, Any] | None:
     """The rule a suggestion comes with, as the editor fills it in for it. None for one that has none to offer.
 
-    Only what goes off with a plug: the plug itself, or its power. A time of day is never taken over without
+    What goes off with a plug: the plug itself, or its power. A time of day is never taken over without
     somebody looking at it (a daily fault would get hidden), and the other kinds leave the rule to choose.
+    And the second one of a device that is there twice, which goes by the rule of the first.
     """
+    if item.get("kind") == "twin" and item.get("device"):
+        return {CONF_RULE: RULE_FOLLOWS, CONF_FOLLOWED: item["device"]}
     if item.get("kind") == "plug" and item.get("entity"):
         return {CONF_RULE: RULE_PLUG_OFF, CONF_ENTITY: item["entity"]}
     if item.get("kind") == "power" and item.get("entity") and item.get("watts") is not None:

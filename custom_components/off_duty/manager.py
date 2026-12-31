@@ -339,6 +339,7 @@ from .timeline import BAD, OFF, ON, Timeline
 from .trial import Trial, on_trial
 from .trial import is_over as trial_is_over
 from .trial import until_of as trial_until
+from .twins import twins_of
 from .update_guard import UpdateGuard, waiting_now
 from .uptime import Uptime
 from .versions import history
@@ -6429,6 +6430,17 @@ class OffDutyManager:
                 (device_name(d) for d in siblings(self.hass, device_id) if d.id not in self.devices), key=str.casefold
             ),
             "never_unloaded": entry is None or entry.domain in NEVER_UNLOAD,
+            # The same device through another integration, when that one has no rule. See twins.py.
+            "twins": [
+                {
+                    "id": twin.id,
+                    "name": device_name(twin),
+                    "integration": self.integration(twin.id)[0],
+                    "ignored": twin.id in self.scanner.ignored,
+                }
+                for twin in twins_of(self.hass, device_id)
+                if twin.id not in self.rules and not self.follows_a_rule(twin)
+            ],
             # What is known about this kind of device, each with its source. See known_devices.py.
             "known": hints(self.hass, device_id, self._rules),
             # The watched devices that can be back before this one starts.

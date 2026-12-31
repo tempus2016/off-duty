@@ -2482,5 +2482,11 @@
   "Rules or settings use these entities of the old device. Check what takes their place.": "Säännöt tai asetukset käyttävät näitä vanhan laitteen entiteettejä. Tarkista, mikä tulee niiden tilalle.",
   "The new device has nothing like this. Change the rules that use it first.": "Uudessa laitteessa ei ole vastaavaa. Muuta ensin sitä käyttäviä sääntöjä.",
   "In place of {entity}": "Korvaa: {entity}",
-  "{name} took its place": "{name} tuli sen tilalle"
+  "{name} took its place": "{name} tuli sen tilalle",
+  "{integration} has this device too. Its rule is only for the one from {other}": "Tämä laite on myös integraatiossa {integration}. Sääntö koskee vain integraation {other} laitetta",
+  "There it is called {name}": "Siellä sen nimi on {name}",
+  "Cover it too": "Ota sekin mukaan",
+  "Cover it in {integration} too": "Ota mukaan myös integraatiosta {integration}",
+  "Home Assistant has this device more than once. The other one then goes off duty with this one.": "Home Assistantissa on tämä laite useammin kuin kerran. Toinen menee silloin lepoon tämän mukana.",
+  "It goes off duty with the other one now.": "Se menee nyt lepoon toisen mukana."
 }

@@ -2368,5 +2368,11 @@
   "Rules or settings use these entities of the old device. Check what takes their place.": "ルールや設定が古いデバイスの次のエンティティを使っています。代わりになるものを確認してください。",
   "The new device has nothing like this. Change the rules that use it first.": "新しいデバイスには同じ種類のものがありません。先に、これを使っているルールを変更してください。",
   "In place of {entity}": "{entity} の代わり",
-  "{name} took its place": "{name} が代わりになりました"
+  "{name} took its place": "{name} が代わりになりました",
+  "{integration} has this device too. Its rule is only for the one from {other}": "{integration} にもこのデバイスがあります。ルールは {other} のほうだけに適用されます",
+  "There it is called {name}": "そこでの名前は {name}",
+  "Cover it too": "これも対象にする",
+  "Cover it in {integration} too": "{integration} のほうも対象にする",
+  "Home Assistant has this device more than once. The other one then goes off duty with this one.": "Home Assistant にはこのデバイスが複数あります。もう一方も、これと一緒に休止します。",
+  "It goes off duty with the other one now.": "これからはもう一方と一緒に休止します。"
 }

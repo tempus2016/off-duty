@@ -387,6 +387,9 @@ from .tags import put_back as put_back_tags
 from .tags import refused as refused_tag
 from .tags import saved as saved_tags
 from .templates import Answer, async_check, preview, refused_template
+from .twins import MOST as MOST_TWINS
+from .twins import rule as twin_rule
+from .twins import twins_of
 from .undo import (
     by_hand,
     forget,
@@ -2002,6 +2005,8 @@ async def refused_rules(
         vol.Required("rule"): RULE_SCHEMA,
         # Other devices that get the same condition.
         vol.Optional("also", default=[]): [str],
+        # The same device through another integration: it follows this one. See twins.py.
+        vol.Optional("twins", default=[]): vol.All([str], vol.Length(max=MOST_TWINS)),
         # For the "by hand" rule: put the device off duty as part of saving.
         vol.Optional("set"): {
             vol.Optional(ATTR_UNTIL): cv.date,
@@ -2023,6 +2028,12 @@ async def ws_rule_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
     for other in msg["also"]:
         if other != device_id:
             rules[other] = _copied_rule(rule, manager.watched.get(other, {}))
+    if msg["twins"] and unloads:
+        there = {twin.id for twin in twins_of(hass, device_id)}
+        for twin in msg["twins"]:
+            # One that got a rule meanwhile keeps it.
+            if twin in there and twin not in manager.rules and twin not in rules:
+                rules[twin] = twin_rule(device_id)
     if refused := await refused_rules(hass, manager, device_id, rules):
         connection.send_error(msg["id"], *refused)
         return
