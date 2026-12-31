@@ -272,6 +272,8 @@ A freezer that answers is not always a freezer that works: at −9 °C every ent
 
 For a freezer that is *over −15 °C for 30 min*. For a fridge, *over 8 °C* and *under 1 °C*. Choose more minutes than a defrost or an open door takes.
 
+**Is the freezer behind this plug still running?** A plug answers, and is on, while the freezer behind it is dead. Its power tells, but a freezer rests between two runs and draws next to nothing then. Choose *under 5 W* and more minutes than its longest rest. Off Duty can [work those minutes out for you](suggestions.md#what-a-plug-feeds-has-stopped).
+
 This is an alert, as urgent as a device that is gone:
 
 - The device is listed under **Needs attention** in red, as *Must stay on · Freezer temperature: −9 °C (limit −15 °C) · since 13:38*.

@@ -2488,5 +2488,15 @@
   "Cover it too": "Tag den med",
   "Cover it in {integration} too": "Tag også den fra {integration} med",
   "Home Assistant has this device more than once. The other one then goes off duty with this one.": "Home Assistant har denne enhed mere end én gang. Den anden går så i hvile sammen med denne.",
-  "It goes off duty with the other one now.": "Den går nu i hvile sammen med den anden."
+  "It goes off duty with the other one now.": "Den går nu i hvile sammen med den anden.",
+  "Never drew less than {watts} W for longer than {time} in the last {n} days": {
+    "one": "Har aldrig brugt mindre end {watts} W i mere end {time} de seneste {n} dage",
+    "other": "Har aldrig brugt mindre end {watts} W i mere end {time} de seneste {n} dage"
+  },
+  "Never drew less than {watts} W in the last {n} days": {
+    "one": "Har aldrig brugt mindre end {watts} W de seneste {n} dage",
+    "other": "Har aldrig brugt mindre end {watts} W de seneste {n} dage"
+  },
+  "an alert when it stops?": "en alarm, når det stopper?",
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Et stik kan virke, selv om det, der er bag det, er stoppet. Med reglen nedenfor får du en alarm, når det bruger mindre end {watts} W i {time}. Intet gemmes, før du trykker på Gem."
 }

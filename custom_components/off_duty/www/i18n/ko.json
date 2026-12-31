@@ -2374,5 +2374,13 @@
   "Cover it too": "이것도 포함",
   "Cover it in {integration} too": "{integration}의 기기도 포함",
   "Home Assistant has this device more than once. The other one then goes off duty with this one.": "Home Assistant에 이 기기가 두 번 이상 있습니다. 다른 하나도 이 기기와 함께 휴식에 들어갑니다.",
-  "It goes off duty with the other one now.": "이제 다른 하나와 함께 휴식에 들어갑니다."
+  "It goes off duty with the other one now.": "이제 다른 하나와 함께 휴식에 들어갑니다.",
+  "Never drew less than {watts} W for longer than {time} in the last {n} days": {
+    "other": "지난 {n}일 동안 {watts} W 미만이 {time}보다 오래 이어진 적이 없습니다"
+  },
+  "Never drew less than {watts} W in the last {n} days": {
+    "other": "지난 {n}일 동안 {watts} W 미만으로 내려간 적이 없습니다"
+  },
+  "an alert when it stops?": "멈추면 알릴까요?",
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "연결된 기기가 멈춰도 플러그는 작동할 수 있습니다. 아래 규칙이라면 {watts} W 미만이 {time} 동안 이어질 때 경고를 받습니다. 저장을 누르기 전에는 아무것도 저장되지 않습니다."
 }

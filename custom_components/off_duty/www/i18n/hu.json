@@ -2486,5 +2486,15 @@
   "Cover it too": "Ezt is",
   "Cover it in {integration} too": "Az itteni is: {integration}",
   "Home Assistant has this device more than once. The other one then goes off duty with this one.": "A Home Assistantban ez az eszköz többször is szerepel. A másik ilyenkor ezzel együtt megy pihenőbe.",
-  "It goes off duty with the other one now.": "Mostantól a másikkal együtt megy pihenőbe."
+  "It goes off duty with the other one now.": "Mostantól a másikkal együtt megy pihenőbe.",
+  "Never drew less than {watts} W for longer than {time} in the last {n} days": {
+    "one": "Az elmúlt {n} napban soha nem fogyasztott {watts} W-nál kevesebbet ennél tovább: {time}",
+    "other": "Az elmúlt {n} napban soha nem fogyasztott {watts} W-nál kevesebbet ennél tovább: {time}"
+  },
+  "Never drew less than {watts} W in the last {n} days": {
+    "one": "Az elmúlt {n} napban soha nem fogyasztott {watts} W-nál kevesebbet",
+    "other": "Az elmúlt {n} napban soha nem fogyasztott {watts} W-nál kevesebbet"
+  },
+  "an alert when it stops?": "riasztás, ha leáll?",
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Egy konnektor akkor is működhet, ha a mögötte lévő készülék leállt. Az alábbi szabállyal riasztást kap, ha a fogyasztás ennyi ideig {watts} W alatt van: {time}. Semmi sem lesz mentve, amíg meg nem nyomja a Mentés gombot."
 }

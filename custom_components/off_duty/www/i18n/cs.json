@@ -2734,5 +2734,19 @@
   "Cover it too": "Zahrnout také",
   "Cover it in {integration} too": "Zahrnout i to z {integration}",
   "Home Assistant has this device more than once. The other one then goes off duty with this one.": "Home Assistant má toto zařízení víckrát. To druhé pak přejde do klidu spolu s tímto.",
-  "It goes off duty with the other one now.": "Teď přechází do klidu spolu s tím druhým."
+  "It goes off duty with the other one now.": "Teď přechází do klidu spolu s tím druhým.",
+  "Never drew less than {watts} W for longer than {time} in the last {n} days": {
+    "one": "Za posledních {n} dní nikdy neodebíralo méně než {watts} W déle než {time}",
+    "few": "Za posledních {n} dní nikdy neodebíralo méně než {watts} W déle než {time}",
+    "many": "Za posledních {n} dní nikdy neodebíralo méně než {watts} W déle než {time}",
+    "other": "Za posledních {n} dní nikdy neodebíralo méně než {watts} W déle než {time}"
+  },
+  "Never drew less than {watts} W in the last {n} days": {
+    "one": "Za posledních {n} dní nikdy neodebíralo méně než {watts} W",
+    "few": "Za posledních {n} dní nikdy neodebíralo méně než {watts} W",
+    "many": "Za posledních {n} dní nikdy neodebíralo méně než {watts} W",
+    "other": "Za posledních {n} dní nikdy neodebíralo méně než {watts} W"
+  },
+  "an alert when it stops?": "upozornit, když přestane?",
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Zásuvka může fungovat, i když to, co je za ní, přestalo běžet. S pravidlem níže dostanete upozornění, když bude {time} odebírat méně než {watts} W. Nic se neuloží, dokud nestisknete Uložit."
 }

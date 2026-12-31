@@ -2737,5 +2737,19 @@
   "Cover it too": "Obejmij też to",
   "Cover it in {integration} too": "Obejmij też to z {integration}",
   "Home Assistant has this device more than once. The other one then goes off duty with this one.": "Home Assistant ma to urządzenie więcej niż raz. Drugie przechodzi wtedy w spoczynek razem z tym.",
-  "It goes off duty with the other one now.": "Teraz przechodzi w spoczynek razem z drugim."
+  "It goes off duty with the other one now.": "Teraz przechodzi w spoczynek razem z drugim.",
+  "Never drew less than {watts} W for longer than {time} in the last {n} days": {
+    "one": "W ciągu ostatnich {n} dni nigdy nie pobierało mniej niż {watts} W dłużej niż {time}",
+    "few": "W ciągu ostatnich {n} dni nigdy nie pobierało mniej niż {watts} W dłużej niż {time}",
+    "many": "W ciągu ostatnich {n} dni nigdy nie pobierało mniej niż {watts} W dłużej niż {time}",
+    "other": "W ciągu ostatnich {n} dni nigdy nie pobierało mniej niż {watts} W dłużej niż {time}"
+  },
+  "Never drew less than {watts} W in the last {n} days": {
+    "one": "W ciągu ostatnich {n} dni nigdy nie pobierało mniej niż {watts} W",
+    "few": "W ciągu ostatnich {n} dni nigdy nie pobierało mniej niż {watts} W",
+    "many": "W ciągu ostatnich {n} dni nigdy nie pobierało mniej niż {watts} W",
+    "other": "W ciągu ostatnich {n} dni nigdy nie pobierało mniej niż {watts} W"
+  },
+  "an alert when it stops?": "alert, gdy przestanie?",
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Gniazdko może działać, choć to, co jest za nim, przestało pracować. Z regułą poniżej dostaniesz alert, gdy przez {time} pobiera mniej niż {watts} W. Nic nie zostanie zapisane, dopóki nie naciśniesz Zapisz."
 }

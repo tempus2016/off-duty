@@ -3200,9 +3200,9 @@ async def ws_suggestions_scan(
         vol.Required("type"): "off_duty/suggestions/ignore",
         vol.Required(ATTR_DEVICE_ID): str,
         # Of a device with a rule: "rule" for a better one (better_rule.py), nothing for its boot delay.
-        # "season" for a rule with dates (seasonal.py).
+        # "season" for a rule with dates (seasonal.py), "power" for an alert about its power (power_check.py).
         # Of any device: "log" for the lines its integration writes (noisy.py), "cause" for its integration being gone.
-        vol.Optional("about"): vol.In(["rule", "season", "log", "cause"]),
+        vol.Optional("about"): vol.In(["rule", "season", "power", "log", "cause"]),
     }
 )
 @callback
@@ -3216,6 +3216,8 @@ def ws_suggestions_ignore(hass: HomeAssistant, connection: websocket_api.ActiveC
             manager.noisy.async_ignore(msg[ATTR_DEVICE_ID])
         elif msg.get("about") == "cause":
             manager.scanner.async_ignore_cause(msg[ATTR_DEVICE_ID])
+        elif msg.get("about") == "power":
+            manager.ignore_check(msg[ATTR_DEVICE_ID])
         elif msg.get("about") == "season":
             manager.ignore_season(msg[ATTR_DEVICE_ID])
         elif msg.get("about"):

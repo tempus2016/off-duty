@@ -168,7 +168,7 @@ const PLAIN = {
   health: [], from: null, missing: false, unavailable_since: null, switched_off: false, off_since: null, reloading: false, not_back: false, expected_since: null, maintenance: null,
   boot: null, boot_auto: null, charge: null, exercise: null, trial: null, paused_off: false, paused_reason: "", automations_off: [], battery_low: false, battery: null, quiet: false,
   last_heard: null, seen: {}, value_wrong: false, value: null, value_since: null, stuck: false, stuck_since: null, signal_weak: false, signal: null, uptime: null, diary: null,
-  unused: null, better: null, season: null, forgotten: null, season_start: null, sign_in: false, updates: [], updates_at: null, updates_now: [], asked: null, lent: null, tags: [], earlier: 0,
+  unused: null, better: null, season: null, power_check: null, forgotten: null, season_start: null, sign_in: false, updates: [], updates_at: null, updates_now: [], asked: null, lent: null, tags: [], earlier: 0,
 };
 
 /** The past of a device: { start, end, kind, reason }, the oldest first. The last one has no end while it goes on. */

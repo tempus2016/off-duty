@@ -2737,5 +2737,19 @@
   "Cover it too": "Охватить и его",
   "Cover it in {integration} too": "Охватить и устройство из {integration}",
   "Home Assistant has this device more than once. The other one then goes off duty with this one.": "В Home Assistant это устройство есть несколько раз. Другое тогда уходит в покой вместе с этим.",
-  "It goes off duty with the other one now.": "Теперь оно уходит в покой вместе с другим."
+  "It goes off duty with the other one now.": "Теперь оно уходит в покой вместе с другим.",
+  "Never drew less than {watts} W for longer than {time} in the last {n} days": {
+    "one": "За последние {n} дн. ни разу не потребляло меньше {watts} Вт дольше {time}",
+    "few": "За последние {n} дн. ни разу не потребляло меньше {watts} Вт дольше {time}",
+    "many": "За последние {n} дн. ни разу не потребляло меньше {watts} Вт дольше {time}",
+    "other": "За последние {n} дн. ни разу не потребляло меньше {watts} Вт дольше {time}"
+  },
+  "Never drew less than {watts} W in the last {n} days": {
+    "one": "За последние {n} дн. ни разу не потребляло меньше {watts} Вт",
+    "few": "За последние {n} дн. ни разу не потребляло меньше {watts} Вт",
+    "many": "За последние {n} дн. ни разу не потребляло меньше {watts} Вт",
+    "other": "За последние {n} дн. ни разу не потребляло меньше {watts} Вт"
+  },
+  "an alert when it stops?": "оповестить, если остановится?",
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Розетка может работать, когда то, что за ней, уже остановилось. С правилом ниже вы получите оповещение, если она {time} потребляет меньше {watts} Вт. Ничего не сохраняется, пока вы не нажмёте «Сохранить»."
 }

@@ -2374,5 +2374,13 @@
   "Cover it too": "一并纳入",
   "Cover it in {integration} too": "一并纳入来自 {integration} 的设备",
   "Home Assistant has this device more than once. The other one then goes off duty with this one.": "Home Assistant 中此设备出现了不止一次。另一个会随此设备一起进入休息。",
-  "It goes off duty with the other one now.": "现在它会随另一个一起进入休息。"
+  "It goes off duty with the other one now.": "现在它会随另一个一起进入休息。",
+  "Never drew less than {watts} W for longer than {time} in the last {n} days": {
+    "other": "过去 {n} 天内，低于 {watts} W 的时间从未超过 {time}"
+  },
+  "Never drew less than {watts} W in the last {n} days": {
+    "other": "过去 {n} 天内从未低于 {watts} W"
+  },
+  "an alert when it stops?": "停止时发出警报吗？",
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "插座可能仍在工作，而它后面的设备已经停了。使用下方的规则，当功率低于 {watts} W 持续 {time} 时你会收到警报。按下“保存”之前不会保存任何内容。"
 }
