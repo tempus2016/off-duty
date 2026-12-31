@@ -6576,6 +6576,22 @@ class OffDutyManager:
         self._returning = {"states": states, "overrides": overrides, "switches": switches}
 
     @callback
+    def device_replaced(self, old: str, new: str, known: dict[str, Any]) -> None:
+        """Hand over what is known about `old` to the device that takes its place, just before the rules change.
+
+        As for an undo: this manager only writes it, and the one of the reload that follows carries on. See replace.py.
+        """
+        self.log = [{**line, "device_id": new} if line.get("device_id") == old else line for line in self.log]
+        if self.holiday_devices:
+            self.holiday_devices = list(dict.fromkeys(new if one == old else one for one in self.holiday_devices))
+        self.overrides.pop(old, None)
+        self._returning = {"states": {new: known}, "overrides": {}, "switches": {}}
+
+    @callback
+    def log_replaced(self, new: str, name: str, before: str) -> None:
+        self._log_raw(new, name, "rule_updated", f"It took the place of {before}")
+
+    @callback
     def _data(self) -> dict[str, Any]:
         return {
             "log": self.log,

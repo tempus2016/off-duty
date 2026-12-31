@@ -1366,11 +1366,12 @@ def async_register_commands(hass: HomeAssistant) -> None:
     from .copy_yaml import COMMANDS as COPY  # noqa: PLC0415
     from .dependencies import COMMANDS as MAP  # noqa: PLC0415
     from .go_back import COMMANDS as VERSIONS  # noqa: PLC0415
+    from .replace import COMMANDS as NEW_DEVICE  # noqa: PLC0415
     from .tidy import COMMANDS as TIDY  # noqa: PLC0415
     from .transfer import COMMANDS as FILES  # noqa: PLC0415
     from .what_if import COMMANDS as WHAT_IF  # noqa: PLC0415
 
-    for command in (*FILES, *VERSIONS, *CHECKS, *TIDY, *MAP, *COPY, *WHAT_IF):
+    for command in (*FILES, *VERSIONS, *CHECKS, *TIDY, *MAP, *COPY, *WHAT_IF, *NEW_DEVICE):
         websocket_api.async_register_command(hass, command)
 
 

@@ -2468,5 +2468,19 @@
   "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "Todos desaparecieron en el mismo momento, así que probablemente hay una sola causa: la integración o el dispositivo por el que se conecta.",
   "Open the integration in Home Assistant": "Abrir la integración en Home Assistant",
   "Is {name} off on purpose? Then choose a rule for it.": "¿{name} está apagado a propósito? Entonces elige una regla para él.",
-  "Ignore until it is back": "Ignorar hasta que vuelva"
+  "Ignore until it is back": "Ignorar hasta que vuelva",
+  "It took the place of {name}": "Ocupó el lugar de {name}",
+  "Replace this device…": "Reemplazar este dispositivo…",
+  "Replace {name}": "Reemplazar {name}",
+  "Replace": "Reemplazar",
+  "New device": "Dispositivo nuevo",
+  "Its rule, uptime, outages, notes and log go to the new device.": "Su regla, disponibilidad, cortes, notas y registro pasan al dispositivo nuevo.",
+  "Its rule and log go to the new device.": "Su regla y su registro pasan al dispositivo nuevo.",
+  "The entities Off Duty made for it keep their ids, so dashboards and automations go on.": "Las entidades que Off Duty creó para él conservan su ID, así que los paneles y las automatizaciones siguen funcionando.",
+  "This cannot be undone. Off Duty does not remove the old device from Home Assistant.": "Esto no se puede deshacer. Off Duty no elimina el dispositivo antiguo de Home Assistant.",
+  "Every device has a rule already. Add the new one to Home Assistant first.": "Todos los dispositivos tienen ya una regla. Añade primero el nuevo a Home Assistant.",
+  "Rules or settings use these entities of the old device. Check what takes their place.": "Hay reglas o ajustes que usan estas entidades del dispositivo antiguo. Comprueba qué ocupa su lugar.",
+  "The new device has nothing like this. Change the rules that use it first.": "El dispositivo nuevo no tiene nada parecido. Cambia primero las reglas que la usan.",
+  "In place of {entity}": "En lugar de {entity}",
+  "{name} took its place": "{name} ocupó su lugar"
 }

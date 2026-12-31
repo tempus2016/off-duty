@@ -220,7 +220,7 @@ Tap a device in the Overview, in **Coming up** or in the Timeline, and one page 
 - **[Updates](#updates-that-wait)**, when one waits for it now.
 - **[Why is it on duty?](#why-is-it-on-duty)**, or why it is off duty: closed until you open it.
 - **[Uptime](must-stay-on.md#uptime)**, for a device that must stay on.
-- **Rule**: what it says, whether it comes from a label or a room, the settings that differ from the usual ones, and your [note](rules.md#a-note-and-where-the-device-is-kept).
+- **Rule**: what it says, whether it comes from a label or a room, the settings that differ from the usual ones, and your [note](rules.md#a-note-and-where-the-device-is-kept). With **Replace this device…** [another device takes its place](#replace-a-device).
 - **[NFC tags](#nfc-tags)** that do something for the device.
 - **[Outages](must-stay-on.md#outages-with-your-notes)**, with your notes on them, once a device that must stay on had one.
 - **[Uptime by month](must-stay-on.md#month-by-month)** of a device that must stay on, for two years, with *Copy as text*. Users who may only look see it too.
@@ -311,6 +311,30 @@ Good to know:
 - When you delete the rule of a device, its links go with it, and **Undo** brings them back.
 - Links are not in a [file of rules](#rules-as-a-file). Importing a file leaves them as they are.
 - Only administrators see the links and can change them. Somebody who can only look has the line in the log, without the name of the tag.
+
+### Replace a device
+
+A plug broke and you bought a new one, or you removed a device and paired it again. To Home Assistant that is another device, so without help it has no rule and its uptime starts from nothing. Open the page of the **old** device and press **Replace this device…** under its rule:
+
+1. Choose the **new device**. It must be in Home Assistant already and have no rule of its own. One with exactly the same name is chosen for you.
+2. When rules or settings use an entity of the old device, such as its switch or its power sensor, each one is listed with what takes its place. **Check these**: this changes every rule that uses them, also the rules of other devices.
+3. Press **Replace**.
+
+The new device gets:
+
+- the rule with all its settings, its [earlier rules](#earlier-rules) and its [NFC tags](#nfc-tags), and its place in rules of other devices and in [modes](modes.md);
+- the uptime with its months, the outages with your notes, its bars in the [Timeline](#timeline) and its lines in the log;
+- the entities Off Duty made, with the same entity IDs. Dashboards, automations and their history go on.
+
+What stays behind is about that moment or that piece of hardware: that it was set by hand, woken or lent out, an alert that is open, and the start times Off Duty measured.
+
+Good to know:
+
+- **There is no undo.** Off Duty changes nothing in Home Assistant itself: remove the old device there when you no longer need it, and point your own automations at the entities of the new one.
+- It works when the old device was removed already, as long as you did not delete its rule. Off Duty then goes by the entities its rule names.
+- A device that has its rule from a label or a room has no such button. Give the new one the same label or room.
+- When the new device has no entity of that kind, change the rule that needs one first.
+- Only administrators can do this.
 
 ## The editor
 

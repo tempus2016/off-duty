@@ -2399,5 +2399,19 @@
   "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "Hepsi aynı anda kayboldu, bu yüzden muhtemelen tek bir neden var: entegrasyon ya da bağlantı için kullandığı cihaz.",
   "Open the integration in Home Assistant": "Entegrasyonu Home Assistant'ta aç",
   "Is {name} off on purpose? Then choose a rule for it.": "{name} bilerek mi kapalı? Öyleyse onun için bir kural seç.",
-  "Ignore until it is back": "Geri gelene kadar yok say"
+  "Ignore until it is back": "Geri gelene kadar yok say",
+  "It took the place of {name}": "{name} cihazının yerini aldı",
+  "Replace this device…": "Bu cihazı değiştir…",
+  "Replace {name}": "{name} cihazını değiştir",
+  "Replace": "Değiştir",
+  "New device": "Yeni cihaz",
+  "Its rule, uptime, outages, notes and log go to the new device.": "Kuralı, çalışma süresi, kesintileri, notları ve günlüğü yeni cihaza geçer.",
+  "Its rule and log go to the new device.": "Kuralı ve günlüğü yeni cihaza geçer.",
+  "The entities Off Duty made for it keep their ids, so dashboards and automations go on.": "Off Duty’nin onun için oluşturduğu varlıklar kimliklerini korur, böylece panolar ve otomasyonlar çalışmaya devam eder.",
+  "This cannot be undone. Off Duty does not remove the old device from Home Assistant.": "Bu geri alınamaz. Off Duty eski cihazı Home Assistant’tan kaldırmaz.",
+  "Every device has a rule already. Add the new one to Home Assistant first.": "Her cihazın zaten bir kuralı var. Önce yenisini Home Assistant’a ekleyin.",
+  "Rules or settings use these entities of the old device. Check what takes their place.": "Kurallar veya ayarlar eski cihazın bu varlıklarını kullanıyor. Yerlerini neyin alacağını kontrol edin.",
+  "The new device has nothing like this. Change the rules that use it first.": "Yeni cihazda buna benzer bir şey yok. Önce onu kullanan kuralları değiştirin.",
+  "In place of {entity}": "{entity} yerine",
+  "{name} took its place": "Yerini {name} aldı"
 }

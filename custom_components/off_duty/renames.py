@@ -20,6 +20,7 @@ for all the names of a moment, and not at all when a change of the options does 
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from datetime import datetime
 from typing import Any
 
@@ -56,6 +57,22 @@ ENTITY_OPTIONS = (CONF_HOLIDAY_CALENDAR, CONF_PUBLIC_FROM, CONF_INTERNET)
 
 # How long after the last rename the rules are rewritten, in seconds.
 WAIT = 2.0
+
+
+def settings_renamed(options: Mapping[str, Any], old: str, new: str) -> dict[str, Any]:
+    """The settings, the modes and the saved conditions that change when the entity `old` becomes `new`. Not the rules."""
+    changed: dict[str, Any] = {key: new for key in ENTITY_OPTIONS if options.get(key) == old}
+    if old in (persons := options.get(CONF_HOLIDAY_PERSONS) or []):
+        changed[CONF_HOLIDAY_PERSONS] = [new if person == old else person for person in persons]
+    # What a mode starts and ends by: its persons, its zone and its calendar (auto_modes.py).
+    modes = options.get(CONF_MODES)
+    if (now_modes := renamed_modes(modes, old, new)) is not modes:
+        changed[CONF_MODES] = now_modes
+    # A condition that is saved for several rules, also when none of them uses it yet.
+    kept = options.get(CONF_SAVED_CONDITIONS)
+    if (now_kept := renamed_saved(kept, old, new)) is not kept:
+        changed[CONF_SAVED_CONDITIONS] = now_kept
+    return changed
 
 
 class Renames:
@@ -147,20 +164,7 @@ class Renames:
         # tells the public holidays (public_holidays.py) and what tells whether the internet is there (internet.py).
         holiday: dict[str, Any] = {}
         for old, new in pairs:
-            for key in ENTITY_OPTIONS:
-                if holiday.get(key, entry.options.get(key)) == old:
-                    holiday[key] = new
-            persons = holiday.get(CONF_HOLIDAY_PERSONS, entry.options.get(CONF_HOLIDAY_PERSONS)) or []
-            if old in persons:
-                holiday[CONF_HOLIDAY_PERSONS] = [new if person == old else person for person in persons]
-            # What a mode starts and ends by: its persons, its zone and its calendar (auto_modes.py).
-            modes = holiday.get(CONF_MODES, entry.options.get(CONF_MODES))
-            if (now_modes := renamed_modes(modes, old, new)) is not modes:
-                holiday[CONF_MODES] = now_modes
-            # A condition that is saved for several rules, also when none of them uses it yet.
-            kept = holiday.get(CONF_SAVED_CONDITIONS, entry.options.get(CONF_SAVED_CONDITIONS))
-            if (now_kept := renamed_saved(kept, old, new)) is not kept:
-                holiday[CONF_SAVED_CONDITIONS] = now_kept
+            holiday |= settings_renamed({**entry.options, **holiday}, old, new)
         changed = bool(holiday)
         for old, new in pairs:
             if manager is not None:

@@ -2717,5 +2717,19 @@
   "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "Wszystkie zniknęły w tej samej chwili, więc przyczyna jest pewnie jedna: integracja albo urządzenie, przez które się łączy.",
   "Open the integration in Home Assistant": "Otwórz integrację w Home Assistant",
   "Is {name} off on purpose? Then choose a rule for it.": "Czy {name} jest celowo wyłączone? Wybierz wtedy regułę.",
-  "Ignore until it is back": "Ignoruj, dopóki nie wróci"
+  "Ignore until it is back": "Ignoruj, dopóki nie wróci",
+  "It took the place of {name}": "Zajęło miejsce urządzenia {name}",
+  "Replace this device…": "Zastąp to urządzenie…",
+  "Replace {name}": "Zastąp {name}",
+  "Replace": "Zastąp",
+  "New device": "Nowe urządzenie",
+  "Its rule, uptime, outages, notes and log go to the new device.": "Jego reguła, dostępność, przerwy, notatki i dziennik przejdą na nowe urządzenie.",
+  "Its rule and log go to the new device.": "Jego reguła i dziennik przejdą na nowe urządzenie.",
+  "The entities Off Duty made for it keep their ids, so dashboards and automations go on.": "Encje utworzone dla niego przez Off Duty zachowają swoje identyfikatory, więc pulpity i automatyzacje będą działać dalej.",
+  "This cannot be undone. Off Duty does not remove the old device from Home Assistant.": "Tego nie można cofnąć. Off Duty nie usuwa starego urządzenia z Home Assistant.",
+  "Every device has a rule already. Add the new one to Home Assistant first.": "Każde urządzenie ma już regułę. Najpierw dodaj nowe do Home Assistant.",
+  "Rules or settings use these entities of the old device. Check what takes their place.": "Reguły lub ustawienia używają tych encji starego urządzenia. Sprawdź, co zajmie ich miejsce.",
+  "The new device has nothing like this. Change the rules that use it first.": "Nowe urządzenie nie ma nic podobnego. Najpierw zmień reguły, które jej używają.",
+  "In place of {entity}": "Zamiast {entity}",
+  "{name} took its place": "Jego miejsce zajęło {name}"
 }

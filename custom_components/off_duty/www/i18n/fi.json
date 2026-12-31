@@ -2468,5 +2468,19 @@
   "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "Ne kaikki katosivat samalla hetkellä, joten syitä on luultavasti yksi: integraatio tai laite, jonka kautta se on yhteydessä.",
   "Open the integration in Home Assistant": "Avaa integraatio Home Assistantissa",
   "Is {name} off on purpose? Then choose a rule for it.": "Onko {name} tarkoituksella pois päältä? Valitse sille silloin sääntö.",
-  "Ignore until it is back": "Ohita, kunnes se palaa"
+  "Ignore until it is back": "Ohita, kunnes se palaa",
+  "It took the place of {name}": "Se tuli laitteen {name} tilalle",
+  "Replace this device…": "Korvaa tämä laite…",
+  "Replace {name}": "Korvaa {name}",
+  "Replace": "Korvaa",
+  "New device": "Uusi laite",
+  "Its rule, uptime, outages, notes and log go to the new device.": "Sen sääntö, käytettävyys, katkokset, muistiinpanot ja loki siirtyvät uudelle laitteelle.",
+  "Its rule and log go to the new device.": "Sen sääntö ja loki siirtyvät uudelle laitteelle.",
+  "The entities Off Duty made for it keep their ids, so dashboards and automations go on.": "Off Dutyn sille luomat entiteetit säilyttävät tunnuksensa, joten kojelaudat ja automaatiot toimivat edelleen.",
+  "This cannot be undone. Off Duty does not remove the old device from Home Assistant.": "Tätä ei voi kumota. Off Duty ei poista vanhaa laitetta Home Assistantista.",
+  "Every device has a rule already. Add the new one to Home Assistant first.": "Kaikilla laitteilla on jo sääntö. Lisää ensin uusi laite Home Assistantiin.",
+  "Rules or settings use these entities of the old device. Check what takes their place.": "Säännöt tai asetukset käyttävät näitä vanhan laitteen entiteettejä. Tarkista, mikä tulee niiden tilalle.",
+  "The new device has nothing like this. Change the rules that use it first.": "Uudessa laitteessa ei ole vastaavaa. Muuta ensin sitä käyttäviä sääntöjä.",
+  "In place of {entity}": "Korvaa: {entity}",
+  "{name} took its place": "{name} tuli sen tilalle"
 }

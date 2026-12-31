@@ -2466,5 +2466,19 @@
   "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "Mind ugyanabban a pillanatban tűnt el, ezért valószínűleg egy oka van: az integráció, vagy az eszköz, amelyen keresztül csatlakozik.",
   "Open the integration in Home Assistant": "Az integráció megnyitása a Home Assistantban",
   "Is {name} off on purpose? Then choose a rule for it.": "Szándékosan van kikapcsolva: {name}? Akkor válassz hozzá szabályt.",
-  "Ignore until it is back": "Mellőzés, amíg vissza nem tér"
+  "Ignore until it is back": "Mellőzés, amíg vissza nem tér",
+  "It took the place of {name}": "{name} helyére lépett",
+  "Replace this device…": "Eszköz cseréje…",
+  "Replace {name}": "{name} cseréje",
+  "Replace": "Csere",
+  "New device": "Új eszköz",
+  "Its rule, uptime, outages, notes and log go to the new device.": "A szabálya, az üzemideje, a kiesései, a jegyzetei és a naplója átkerül az új eszközre.",
+  "Its rule and log go to the new device.": "A szabálya és a naplója átkerül az új eszközre.",
+  "The entities Off Duty made for it keep their ids, so dashboards and automations go on.": "Az Off Duty által hozzá létrehozott entitások megtartják az azonosítójukat, így az irányítópultok és az automatizálások működnek tovább.",
+  "This cannot be undone. Off Duty does not remove the old device from Home Assistant.": "Ez nem vonható vissza. Az Off Duty nem távolítja el a régi eszközt a Home Assistantból.",
+  "Every device has a rule already. Add the new one to Home Assistant first.": "Már minden eszköznek van szabálya. Előbb adja hozzá az újat a Home Assistanthoz.",
+  "Rules or settings use these entities of the old device. Check what takes their place.": "Szabályok vagy beállítások használják a régi eszköz ezen entitásait. Ellenőrizze, mi lép a helyükre.",
+  "The new device has nothing like this. Change the rules that use it first.": "Az új eszközön nincs ilyen. Előbb módosítsa az ezt használó szabályokat.",
+  "In place of {entity}": "{entity} helyett",
+  "{name} took its place": "{name} lépett a helyére"
 }

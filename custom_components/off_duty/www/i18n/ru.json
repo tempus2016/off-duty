@@ -2717,5 +2717,19 @@
   "They all went away at the same moment, so there is probably one cause: the integration, or the device it connects through.": "Все они пропали в один момент, поэтому причина, скорее всего, одна: интеграция или устройство, через которое она подключается.",
   "Open the integration in Home Assistant": "Открыть интеграцию в Home Assistant",
   "Is {name} off on purpose? Then choose a rule for it.": "Устройство {name} выключено намеренно? Тогда выберите для него правило.",
-  "Ignore until it is back": "Игнорировать, пока не вернётся"
+  "Ignore until it is back": "Игнорировать, пока не вернётся",
+  "It took the place of {name}": "Заняло место устройства {name}",
+  "Replace this device…": "Заменить это устройство…",
+  "Replace {name}": "Заменить {name}",
+  "Replace": "Заменить",
+  "New device": "Новое устройство",
+  "Its rule, uptime, outages, notes and log go to the new device.": "Правило, доступность, сбои, заметки и журнал перейдут к новому устройству.",
+  "Its rule and log go to the new device.": "Правило и журнал перейдут к новому устройству.",
+  "The entities Off Duty made for it keep their ids, so dashboards and automations go on.": "Объекты, которые Off Duty создал для него, сохранят свои ID, поэтому панели и автоматизации продолжат работать.",
+  "This cannot be undone. Off Duty does not remove the old device from Home Assistant.": "Это нельзя отменить. Off Duty не удаляет старое устройство из Home Assistant.",
+  "Every device has a rule already. Add the new one to Home Assistant first.": "У каждого устройства уже есть правило. Сначала добавьте новое в Home Assistant.",
+  "Rules or settings use these entities of the old device. Check what takes their place.": "Правила или настройки используют эти объекты старого устройства. Проверьте, что займёт их место.",
+  "The new device has nothing like this. Change the rules that use it first.": "У нового устройства нет ничего похожего. Сначала измените правила, которые его используют.",
+  "In place of {entity}": "Вместо {entity}",
+  "{name} took its place": "Его место заняло {name}"
 }
