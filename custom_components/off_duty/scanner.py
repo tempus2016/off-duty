@@ -10,8 +10,8 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.components.light import ATTR_SUPPORTED_COLOR_MODES, ColorMode
-from homeassistant.components.sensor import ATTR_STATE_CLASS, SensorDeviceClass
+from homeassistant.components.light import ColorMode, LightEntityCapabilityAttribute
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntityCapabilityAttribute
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import ATTR_DEVICE_CLASS, ATTR_ENTITY_ID, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
@@ -80,7 +80,9 @@ def _powers_a_port(entity: er.RegistryEntry) -> bool:
 
 def _counted(entity: er.RegistryEntry) -> bool:
     """True for a sensor that Home Assistant keeps long-term statistics of."""
-    return entity.domain == "sensor" and bool((entity.capabilities or {}).get(ATTR_STATE_CLASS))
+    return entity.domain == "sensor" and bool(
+        (entity.capabilities or {}).get(SensorEntityCapabilityAttribute.STATE_CLASS)
+    )
 
 
 class SuggestionScanner:
@@ -431,7 +433,8 @@ class SuggestionScanner:
         return [
             state.entity_id
             for state in self.hass.states.async_all("sensor")
-            if state.attributes.get(ATTR_STATE_CLASS) and state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
+            if state.attributes.get(SensorEntityCapabilityAttribute.STATE_CLASS)
+            and state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
         ]
 
     def watch_signal(self, device: dr.DeviceEntry) -> str | None:
@@ -502,9 +505,9 @@ class SuggestionScanner:
         A lamp that dims powers nothing else, and a group is not one thing that can cut the power.
         """
         attributes = state.attributes if (state := self.hass.states.get(entity_id)) else {}
-        return list(attributes.get(ATTR_SUPPORTED_COLOR_MODES) or ()) == [ColorMode.ONOFF] and (
-            ATTR_ENTITY_ID not in attributes
-        )
+        return list(attributes.get(LightEntityCapabilityAttribute.SUPPORTED_COLOR_MODES) or ()) == [
+            ColorMode.ONOFF
+        ] and (ATTR_ENTITY_ID not in attributes)
 
     def judged_by(self, device_id: str, network: bool = False) -> dict[str, float | None]:
         """A few entities that tell whether the device is there, and since when they say it is not.
