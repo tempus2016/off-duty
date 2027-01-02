@@ -2751,5 +2751,7 @@
     "other": "За последние {n} дн. ни разу не потребляло меньше {watts} Вт"
   },
   "an alert when it stops?": "оповестить, если остановится?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Розетка может работать, когда то, что за ней, уже остановилось. С правилом ниже вы получите оповещение, если она {time} потребляет меньше {watts} Вт. Ничего не сохраняется, пока вы не нажмёте «Сохранить»."
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Розетка может работать, когда то, что за ней, уже остановилось. С правилом ниже вы получите оповещение, если она {time} потребляет меньше {watts} Вт. Ничего не сохраняется, пока вы не нажмёте «Сохранить».",
+  "Unloaded again": "Снова выгружено",
+  "Home Assistant or the integration was started again": "Home Assistant или интеграция были перезапущены"
 }

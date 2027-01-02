@@ -2382,5 +2382,7 @@
     "other": "过去 {n} 天内从未低于 {watts} W"
   },
   "an alert when it stops?": "停止时发出警报吗？",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "插座可能仍在工作，而它后面的设备已经停了。使用下方的规则，当功率低于 {watts} W 持续 {time} 时你会收到警报。按下“保存”之前不会保存任何内容。"
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "插座可能仍在工作，而它后面的设备已经停了。使用下方的规则，当功率低于 {watts} W 持续 {time} 时你会收到警报。按下“保存”之前不会保存任何内容。",
+  "Unloaded again": "已再次卸载",
+  "Home Assistant or the integration was started again": "Home Assistant 或该集成已重新启动"
 }

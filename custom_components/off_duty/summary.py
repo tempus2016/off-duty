@@ -22,7 +22,7 @@ somebody who moves the summary to later on the day it came does not get it again
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from datetime import datetime, time, timedelta
 from typing import TYPE_CHECKING, Any
 
@@ -67,6 +67,29 @@ EVENTS_KEPT = 50
 # How many devices a summary names in each of its lists. A phone shows a few lines.
 NAMES = 3
 TAG = "off_duty_summary"
+
+
+# After one of these an unloading is a new one, and not the same one over again.
+_MOVED = frozenset({"off_duty", "on_duty", "set_up", "set_up_failed", "not_started"})
+
+
+def unloaded_again(log: Iterable[dict[str, Any]]) -> list[bool]:
+    """For each line of the log, oldest first: whether it only unloads again what was unloaded already.
+
+    After a restart of Home Assistant every integration is loaded again, and Off Duty unloads those of the devices
+    that are still off duty. Nothing changed for these devices, so a count of what was done leaves those lines out.
+    Worked out from the lines and not kept with them: so it is right for the ones that are stored already too.
+    """
+    down: set[str] = set()
+    found = []
+    for line in log:
+        device_id, action = line.get("device_id"), line.get("action")
+        found.append(action == "unloaded" and device_id in down)
+        if device_id and action == "unloaded":
+            down.add(device_id)
+        elif action in _MOVED:
+            down.discard(device_id)
+    return found
 
 
 def last_slot(now: datetime, day: str, at: str) -> datetime:

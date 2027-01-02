@@ -378,6 +378,7 @@ from .saved_conditions import saved as saved_conditions
 from .signal_watch import refused_signal
 from .spare import SPARE_OWN, SPARE_PLUG, SPARE_SAME, SPARE_UNLOADS, refused_spare
 from .start_order import first_of, refused_order
+from .summary import unloaded_again
 from .sun import sun_events
 from .tags import DOES as TAG_DOES
 from .tags import MAX_EACH as MAX_TAGS
@@ -1439,7 +1440,8 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
 def ws_log(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """The action log, newest first."""
     if manager := _require_manager(hass, connection, msg):
-        log = manager.log[::-1]
+        pairs = zip(manager.log, unloaded_again(manager.log), strict=True)
+        log = [{**line, "again": True} if again else line for line, again in pairs][::-1]
         # Somebody who only looks gets every line, but not every reason: see access.py.
         if role(hass, connection.user) == ADMIN:
             log = beside_log(log, {device_id: state.diary for device_id, state in manager.devices.items()})

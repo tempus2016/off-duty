@@ -614,6 +614,7 @@ def log_for_reader(log: Iterable[Any]) -> list[dict[str, Any]]:
     return [
         {
             **{key: line.get(key) for key in _LOG_LINE},
+            **({"again": True} if line.get("again") is True else {}),
             "reason": _reason(line.get("reason"))
             if line.get("action") in LOG_REASONS and not line.get(PRIVATE)
             else "",
