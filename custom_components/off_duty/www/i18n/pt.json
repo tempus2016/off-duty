@@ -870,6 +870,7 @@
   "leak sensor": "sensor de fugas",
   "its name says freezer": "o nome diz arca congeladora",
   "its name says fridge": "o nome diz frigorífico",
+  "other devices connect through it": "outros dispositivos ligam-se através dele",
   "Watch it": "Vigiar",
   "Watch both": "Vigiar ambos",
   "Watch all {n}": "Vigiar todos os {n}",
@@ -2147,6 +2148,7 @@
   "New in Home Assistant": "Novo no Home Assistant",
   "is it ever off on purpose?": "fica por vezes desligado de propósito?",
   "must it always be on?": "tem de estar sempre ligado?",
+  "must they always be on?": "têm de estar sempre ligados?",
   "Yes": "Sim",
   "{n} new devices of {name}": {
     "other": "{n} dispositivos novos de {name}"
@@ -2498,7 +2500,5 @@
     "other": "Nunca consumiu menos de {watts} W nos últimos {n} dias"
   },
   "an alert when it stops?": "um alerta se parar?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Uma tomada pode funcionar mesmo que o que está ligado a ela tenha parado. Com a regra abaixo recebe um alerta quando consome menos de {watts} W durante {time}. Nada é guardado até carregar em Guardar.",
-  "other devices connect through it": "outros dispositivos ligam-se através dele",
-  "must they always be on?": "têm de estar sempre ligados?"
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Uma tomada pode funcionar mesmo que o que está ligado a ela tenha parado. Com a regra abaixo recebe um alerta quando consome menos de {watts} W durante {time}. Nada é guardado até carregar em Guardar."
 }

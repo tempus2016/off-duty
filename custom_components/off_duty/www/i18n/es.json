@@ -871,6 +871,7 @@
   "leak sensor": "sensor de fugas de agua",
   "its name says freezer": "su nombre dice congelador",
   "its name says fridge": "su nombre dice nevera",
+  "other devices connect through it": "otros dispositivos se conectan a través de él",
   "Watch it": "Vigilar",
   "Watch both": "Vigilar ambos",
   "Watch all {n}": "Vigilar los {n}",
@@ -2147,6 +2148,7 @@
   "New in Home Assistant": "Nuevo en Home Assistant",
   "is it ever off on purpose?": "¿se apaga alguna vez a propósito?",
   "must it always be on?": "¿debe estar siempre encendido?",
+  "must they always be on?": "¿deben estar siempre encendidos?",
   "Yes": "Sí",
   "{n} new devices of {name}": {
     "other": "{n} dispositivos nuevos de {name}"
@@ -2498,7 +2500,5 @@
     "other": "Nunca consumió menos de {watts} W en los últimos {n} días"
   },
   "an alert when it stops?": "¿una alerta si se para?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Un enchufe puede funcionar aunque lo que hay detrás se haya parado. Con la regla de abajo recibes una alerta si consume menos de {watts} W durante {time}. No se guarda nada hasta que pulses Guardar.",
-  "other devices connect through it": "otros dispositivos se conectan a través de él",
-  "must they always be on?": "¿deben estar siempre encendidos?"
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Un enchufe puede funcionar aunque lo que hay detrás se haya parado. Con la regla de abajo recibes una alerta si consume menos de {watts} W durante {time}. No se guarda nada hasta que pulses Guardar."
 }

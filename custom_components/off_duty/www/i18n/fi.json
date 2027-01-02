@@ -871,6 +871,7 @@
   "leak sensor": "vuotosensori",
   "its name says freezer": "nimen mukaan pakastin",
   "its name says fridge": "nimen mukaan jääkaappi",
+  "other devices connect through it": "muut laitteet ovat yhteydessä sen kautta",
   "Watch it": "Valvo sitä",
   "Watch both": "Valvo molempia",
   "Watch all {n}": "Valvo kaikkia {n}",
@@ -2147,6 +2148,7 @@
   "New in Home Assistant": "Uusi Home Assistantissa",
   "is it ever off on purpose?": "onko se joskus tarkoituksella pois päältä?",
   "must it always be on?": "pitääkö sen olla aina päällä?",
+  "must they always be on?": "pitääkö niiden olla aina päällä?",
   "Yes": "Kyllä",
   "{n} new devices of {name}": {
     "other": "{n} uutta laitetta, integraatio {name}"
@@ -2498,7 +2500,5 @@
     "other": "Ei ole kuluttanut kertaakaan alle {watts} W viimeisten {n} päivän aikana"
   },
   "an alert when it stops?": "hälytys, kun se pysähtyy?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Pistorasia voi toimia, vaikka sen takana oleva laite on pysähtynyt. Alla olevalla säännöllä saat hälytyksen, kun kulutus on alle {watts} W ajan {time}. Mitään ei tallenneta, ennen kuin painat Tallenna.",
-  "other devices connect through it": "muut laitteet ovat yhteydessä sen kautta",
-  "must they always be on?": "pitääkö niiden olla aina päällä?"
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Pistorasia voi toimia, vaikka sen takana oleva laite on pysähtynyt. Alla olevalla säännöllä saat hälytyksen, kun kulutus on alle {watts} W ajan {time}. Mitään ei tallenneta, ennen kuin painat Tallenna."
 }

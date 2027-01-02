@@ -953,6 +953,7 @@
   "leak sensor": "датчик протечки",
   "its name says freezer": "судя по названию, морозильник",
   "its name says fridge": "судя по названию, холодильник",
+  "other devices connect through it": "через него подключены другие устройства",
   "Watch it": "Отслеживать",
   "Watch both": "Отслеживать оба",
   "Watch all {n}": "Отслеживать все {n}",
@@ -2361,6 +2362,7 @@
   "New in Home Assistant": "Новое в Home Assistant",
   "is it ever off on purpose?": "бывает ли оно выключено намеренно?",
   "must it always be on?": "должно ли оно быть всегда включено?",
+  "must they always be on?": "должны ли они быть всегда включены?",
   "Yes": "Да",
   "{n} new devices of {name}": {
     "one": "{n} новое устройство из {name}",
@@ -2751,7 +2753,5 @@
     "other": "За последние {n} дн. ни разу не потребляло меньше {watts} Вт"
   },
   "an alert when it stops?": "оповестить, если остановится?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Розетка может работать, когда то, что за ней, уже остановилось. С правилом ниже вы получите оповещение, если она {time} потребляет меньше {watts} Вт. Ничего не сохраняется, пока вы не нажмёте «Сохранить».",
-  "other devices connect through it": "через него подключены другие устройства",
-  "must they always be on?": "должны ли они быть всегда включены?"
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Розетка может работать, когда то, что за ней, уже остановилось. С правилом ниже вы получите оповещение, если она {time} потребляет меньше {watts} Вт. Ничего не сохраняется, пока вы не нажмёте «Сохранить»."
 }

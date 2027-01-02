@@ -871,6 +871,7 @@
   "leak sensor": "szivárgásérzékelő",
   "its name says freezer": "a neve szerint fagyasztó",
   "its name says fridge": "a neve szerint hűtő",
+  "other devices connect through it": "más eszközök ezen át csatlakoznak",
   "Watch it": "Figyelje",
   "Watch both": "Mindkettő figyelése",
   "Watch all {n}": "Mind a(z) {n} figyelése",
@@ -2145,6 +2146,7 @@
   "New in Home Assistant": "Új a Home Assistantban",
   "is it ever off on purpose?": "előfordul, hogy szándékosan van kikapcsolva?",
   "must it always be on?": "mindig bekapcsolva kell lennie?",
+  "must they always be on?": "mindig bekapcsolva kell lenniük?",
   "Yes": "Igen",
   "{n} new devices of {name}": {
     "other": "{n} új eszköz ebből: {name}"
@@ -2496,7 +2498,5 @@
     "other": "Az elmúlt {n} napban soha nem fogyasztott {watts} W-nál kevesebbet"
   },
   "an alert when it stops?": "riasztás, ha leáll?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Egy konnektor akkor is működhet, ha a mögötte lévő készülék leállt. Az alábbi szabállyal riasztást kap, ha a fogyasztás ennyi ideig {watts} W alatt van: {time}. Semmi sem lesz mentve, amíg meg nem nyomja a Mentés gombot.",
-  "other devices connect through it": "más eszközök ezen át csatlakoznak",
-  "must they always be on?": "mindig bekapcsolva kell lenniük?"
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Egy konnektor akkor is működhet, ha a mögötte lévő készülék leállt. Az alábbi szabállyal riasztást kap, ha a fogyasztás ennyi ideig {watts} W alatt van: {time}. Semmi sem lesz mentve, amíg meg nem nyomja a Mentés gombot."
 }

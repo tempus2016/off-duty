@@ -951,6 +951,7 @@
   "leak sensor": "senzor úniku vody",
   "its name says freezer": "podle názvu mrazák",
   "its name says fridge": "podle názvu lednice",
+  "other devices connect through it": "připojují se přes něj další zařízení",
   "Watch it": "Sledovat",
   "Watch both": "Sledovat obě",
   "Watch all {n}": "Sledovat všech {n}",
@@ -2358,6 +2359,7 @@
   "New in Home Assistant": "Nové v Home Assistantu",
   "is it ever off on purpose?": "vypínáte ho někdy záměrně?",
   "must it always be on?": "musí být stále zapnuté?",
+  "must they always be on?": "musí být stále zapnutá?",
   "Yes": "Ano",
   "{n} new devices of {name}": {
     "one": "{n} nové zařízení z {name}",
@@ -2748,7 +2750,5 @@
     "other": "Za posledních {n} dní nikdy neodebíralo méně než {watts} W"
   },
   "an alert when it stops?": "upozornit, když přestane?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Zásuvka může fungovat, i když to, co je za ní, přestalo běžet. S pravidlem níže dostanete upozornění, když bude {time} odebírat méně než {watts} W. Nic se neuloží, dokud nestisknete Uložit.",
-  "other devices connect through it": "připojují se přes něj další zařízení",
-  "must they always be on?": "musí být stále zapnutá?"
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Zásuvka může fungovat, i když to, co je za ní, přestalo běžet. S pravidlem níže dostanete upozornění, když bude {time} odebírat méně než {watts} W. Nic se neuloží, dokud nestisknete Uložit."
 }

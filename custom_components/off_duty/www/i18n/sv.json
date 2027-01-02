@@ -870,6 +870,7 @@
   "leak sensor": "läckagesensor",
   "its name says freezer": "namnet säger frys",
   "its name says fridge": "namnet säger kylskåp",
+  "other devices connect through it": "andra enheter ansluter genom den",
   "Watch it": "Bevaka den",
   "Watch both": "Bevaka båda",
   "Watch all {n}": "Bevaka alla {n}",
@@ -2147,6 +2148,7 @@
   "New in Home Assistant": "Ny i Home Assistant",
   "is it ever off on purpose?": "är den någonsin av med flit?",
   "must it always be on?": "måste den alltid vara på?",
+  "must they always be on?": "måste de alltid vara på?",
   "Yes": "Ja",
   "{n} new devices of {name}": {
     "other": "{n} nya enheter från {name}"
@@ -2498,7 +2500,5 @@
     "other": "Har aldrig dragit mindre än {watts} W de senaste {n} dagarna"
   },
   "an alert when it stops?": "ett larm när det stannar?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Ett uttag kan fungera fast det som sitter bakom har stannat. Med regeln nedan får du ett larm när det drar mindre än {watts} W i {time}. Inget sparas förrän du trycker på Spara.",
-  "other devices connect through it": "andra enheter ansluter genom den",
-  "must they always be on?": "måste de alltid vara på?"
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Ett uttag kan fungera fast det som sitter bakom har stannat. Med regeln nedan får du ett larm när det drar mindre än {watts} W i {time}. Inget sparas förrän du trycker på Spara."
 }

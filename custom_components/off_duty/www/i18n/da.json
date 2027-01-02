@@ -871,6 +871,7 @@
   "leak sensor": "lækagesensor",
   "its name says freezer": "navnet siger fryser",
   "its name says fridge": "navnet siger køleskab",
+  "other devices connect through it": "andre enheder er forbundet gennem den",
   "Watch it": "Overvåg den",
   "Watch both": "Overvåg begge",
   "Watch all {n}": "Overvåg alle {n}",
@@ -2147,6 +2148,7 @@
   "New in Home Assistant": "Ny i Home Assistant",
   "is it ever off on purpose?": "er den nogensinde slukket med vilje?",
   "must it always be on?": "skal den altid være tændt?",
+  "must they always be on?": "skal de altid være tændt?",
   "Yes": "Ja",
   "{n} new devices of {name}": {
     "other": "{n} nye enheder fra {name}"
@@ -2498,7 +2500,5 @@
     "other": "Har aldrig brugt mindre end {watts} W de seneste {n} dage"
   },
   "an alert when it stops?": "en alarm, når det stopper?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Et stik kan virke, selv om det, der er bag det, er stoppet. Med reglen nedenfor får du en alarm, når det bruger mindre end {watts} W i {time}. Intet gemmes, før du trykker på Gem.",
-  "other devices connect through it": "andre enheder er forbundet gennem den",
-  "must they always be on?": "skal de altid være tændt?"
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Et stik kan virke, selv om det, der er bag det, er stoppet. Med reglen nedenfor får du en alarm, når det bruger mindre end {watts} W i {time}. Intet gemmes, før du trykker på Gem."
 }
