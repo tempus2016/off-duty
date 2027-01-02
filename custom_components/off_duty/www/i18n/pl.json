@@ -953,6 +953,7 @@
   "leak sensor": "czujnik zalania",
   "its name says freezer": "nazwa wskazuje na zamrażarkę",
   "its name says fridge": "nazwa wskazuje na lodówkę",
+  "other devices connect through it": "inne urządzenia łączą się przez nie",
   "Watch it": "Obserwuj",
   "Watch both": "Obserwuj oba",
   "Watch all {n}": "Obserwuj wszystkie {n}",
@@ -2361,6 +2362,7 @@
   "New in Home Assistant": "Nowe w Home Assistant",
   "is it ever off on purpose?": "czy bywa celowo wyłączane?",
   "must it always be on?": "czy musi być zawsze włączone?",
+  "must they always be on?": "czy muszą być zawsze włączone?",
   "Yes": "Tak",
   "{n} new devices of {name}": {
     "one": "{n} nowe urządzenie z {name}",

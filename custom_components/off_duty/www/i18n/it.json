@@ -871,6 +871,7 @@
   "leak sensor": "sensore di perdite d'acqua",
   "its name says freezer": "il nome dice congelatore",
   "its name says fridge": "il nome dice frigorifero",
+  "other devices connect through it": "altri dispositivi si collegano tramite questo",
   "Watch it": "Sorveglia",
   "Watch both": "Sorveglia entrambi",
   "Watch all {n}": "Sorveglia tutti e {n}",
@@ -2147,6 +2148,7 @@
   "New in Home Assistant": "Nuovo in Home Assistant",
   "is it ever off on purpose?": "è mai spento di proposito?",
   "must it always be on?": "deve essere sempre acceso?",
+  "must they always be on?": "devono essere sempre accesi?",
   "Yes": "Sì",
   "{n} new devices of {name}": {
     "other": "{n} nuovi dispositivi di {name}"

@@ -25,7 +25,7 @@ from homeassistant.util import dt as dt_util
 
 from .companions import Companions
 from .const import CONF_RULE, CONF_SUGGESTIONS, DOMAIN, NEVER_UNLOAD, RULE_MUST_STAY_ON, SUGGESTION_LABEL, SUN_ENTITY
-from .devices import above, device_entities, device_name, is_own_entity, telling_entities
+from .devices import above, device_entities, device_name, hardware, is_own_entity, telling_entities
 from .groups import name_of
 from .hosts import find_host
 from .power_check import fits as fits_check
@@ -36,11 +36,13 @@ from .suggestions import (
     HISTORY_DAYS,
     MIN_MATCHES,
     MIN_TOGETHER,
+    NETWORK,
     OFFLINE_DAYS,
     WATCH_CLASSES,
     WATCH_SIGNALS,
     Candidate,
     cold_name,
+    counts_clients,
     long_outages,
     read_history,
     read_power,
@@ -372,7 +374,7 @@ class SuggestionScanner:
             watch = self.watch_signal(device)
             if hub and watch is None:
                 continue
-            entities = self.judged_by(device.id)
+            entities = self.judged_by(device.id, watch == NETWORK)
             if not entities:
                 continue
             seen = tuple(
@@ -436,7 +438,8 @@ class SuggestionScanner:
         """Why somebody would want to know when this device goes missing, going by what Home Assistant knows.
 
         A sensor for smoke, carbon monoxide, gas or a leak, by its device class. Or a thermometer whose
-        name says fridge or freezer: Home Assistant has no device class for those.
+        name says fridge or freezer: Home Assistant has no device class for those. Or a device with a network
+        card that counts its clients: a router, an extender or an access point.
         """
         entities = [e for e in device_entities(er.async_get(self.hass), device.id) if e.disabled_by is None]
         # Not the diagnostic ones: a dishwasher that can tell about a leak is not a leak sensor.
@@ -452,9 +455,16 @@ class SuggestionScanner:
             for e in entities
             if e.domain == "sensor" and (e.device_class or e.original_device_class) == SensorDeviceClass.TEMPERATURE
         ]
-        if not thermometers:
+        if thermometers and (
+            found := cold_name([device_name(device), *(e.name or e.original_name or "" for e in thermometers)])
+        ):
+            return found
+        # Without a network card it is a program that counts clients, such as a DNS or media server.
+        itself = hardware(dr.async_get(self.hass), device)
+        if itself is None or all(kind != dr.CONNECTION_NETWORK_MAC for kind, _ in itself.connections):
             return None
-        return cold_name([device_name(device), *(e.name or e.original_name or "" for e in thermometers)])
+        counts = any(e.domain == "sensor" and counts_clients(e.translation_key) for e in entities)
+        return NETWORK if counts else None
 
     def _usable(self, device_id: str, sources: dict[str, str | None]) -> frozenset[str]:
         """The entities that keep working while the device's integration is unloaded."""
@@ -496,10 +506,17 @@ class SuggestionScanner:
             ATTR_ENTITY_ID not in attributes
         )
 
-    def judged_by(self, device_id: str) -> dict[str, float | None]:
-        """A few entities that tell whether the device is there, and since when they say it is not."""
+    def judged_by(self, device_id: str, network: bool = False) -> dict[str, float | None]:
+        """A few entities that tell whether the device is there, and since when they say it is not.
+
+        `network`: for a router or extender its own tracker is left out when there is anything else. It says
+        "not_home" when the device is gone and never gets unavailable, so it would be "never offline".
+        """
+        telling = telling_entities(self.hass, device_id)
+        if network:
+            telling = [e for e in telling if e.domain != "device_tracker"] or telling
         entities = sorted(
-            telling_entities(self.hass, device_id),
+            telling,
             key=lambda e: (e.domain == "sensor", e.entity_category is not None, e.entity_id),
         )
         judged: dict[str, float | None] = {}

@@ -830,6 +830,7 @@
   "leak sensor": "漏水传感器",
   "its name says freezer": "名称表明是冰柜",
   "its name says fridge": "名称表明是冰箱",
+  "other devices connect through it": "其他设备通过它连接",
   "Watch it": "监视",
   "Watch both": "监视这两个",
   "Watch all {n}": "监视全部 {n} 个",
@@ -2046,6 +2047,7 @@
   "New in Home Assistant": "Home Assistant 中的新设备",
   "is it ever off on purpose?": "它有时会被有意关闭吗？",
   "must it always be on?": "它必须始终开启吗？",
+  "must they always be on?": "它们必须始终开启吗？",
   "Yes": "是",
   "{n} new devices of {name}": {
     "other": "{name} 的 {n} 个新设备"

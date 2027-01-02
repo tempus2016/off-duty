@@ -871,6 +871,7 @@
   "leak sensor": "vuotosensori",
   "its name says freezer": "nimen mukaan pakastin",
   "its name says fridge": "nimen mukaan jääkaappi",
+  "other devices connect through it": "muut laitteet ovat yhteydessä sen kautta",
   "Watch it": "Valvo sitä",
   "Watch both": "Valvo molempia",
   "Watch all {n}": "Valvo kaikkia {n}",
@@ -2147,6 +2148,7 @@
   "New in Home Assistant": "Uusi Home Assistantissa",
   "is it ever off on purpose?": "onko se joskus tarkoituksella pois päältä?",
   "must it always be on?": "pitääkö sen olla aina päällä?",
+  "must they always be on?": "pitääkö niiden olla aina päällä?",
   "Yes": "Kyllä",
   "{n} new devices of {name}": {
     "other": "{n} uutta laitetta, integraatio {name}"

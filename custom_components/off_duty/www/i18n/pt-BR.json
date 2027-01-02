@@ -870,6 +870,7 @@
   "leak sensor": "sensor de vazamento",
   "its name says freezer": "o nome diz freezer",
   "its name says fridge": "o nome diz geladeira",
+  "other devices connect through it": "outros dispositivos se conectam por ele",
   "Watch it": "Monitorar",
   "Watch both": "Monitorar os dois",
   "Watch all {n}": "Monitorar os {n}",
@@ -2147,6 +2148,7 @@
   "New in Home Assistant": "Novo no Home Assistant",
   "is it ever off on purpose?": "ele fica às vezes desligado de propósito?",
   "must it always be on?": "ele deve ficar sempre ligado?",
+  "must they always be on?": "eles devem ficar sempre ligados?",
   "Yes": "Sim",
   "{n} new devices of {name}": {
     "other": "{n} dispositivos novos de {name}"

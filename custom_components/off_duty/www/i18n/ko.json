@@ -830,6 +830,7 @@
   "leak sensor": "누수 센서",
   "its name says freezer": "이름에 냉동고가 있음",
   "its name says fridge": "이름에 냉장고가 있음",
+  "other devices connect through it": "다른 기기가 이것을 통해 연결됩니다",
   "Watch it": "감시하기",
   "Watch both": "둘 다 감시",
   "Watch all {n}": "{n}개 모두 감시",
@@ -2046,6 +2047,7 @@
   "New in Home Assistant": "Home Assistant에 새로 추가됨",
   "is it ever off on purpose?": "일부러 꺼 두는 때가 있나요?",
   "must it always be on?": "항상 켜져 있어야 하나요?",
+  "must they always be on?": "항상 켜져 있어야 하나요?",
   "Yes": "예",
   "{n} new devices of {name}": {
     "other": "{name}의 새 기기 {n}개"

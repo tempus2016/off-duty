@@ -29,6 +29,8 @@ So Off Duty judges a device by the entities that come from it. Left out are:
 - **Entities of another integration** than the one the device belongs to: a helper with the device chosen in its settings, a template, a battery or power add-on, a ping.
 - **With MQTT, entities of a tool that only names the device.** All MQTT entities belong to the one MQTT integration, so Off Duty reads how each was announced. The tool the device comes from describes it: manufacturer, model, the hub it is connected through. A tool that adds entities to it gives only its identifiers and perhaps its name. When one source describes the device and another only names it, the second one does not count. Zigbee2MQTT describes its devices, so the entities of Zigbee2MQTT decide, and not those an add-on puts on the same device.
 
+The tracker a router integration has for a device never becomes unavailable: it says *Away* when the device is gone. So a tracker of that kind that says *Away* does not keep a device from being missing when everything else of the device is unavailable. That is how an extender of a mesh network looks when it has no power. A device that has nothing but its tracker, such as a phone your router sees, is never missing for being away.
+
 When a step would leave nothing, it is skipped: a device that only has a helper's entity is judged by that. And when two MQTT sources both describe the device, or none does, all their entities count, as all entities did up to version 0.3.0.
 
 The editor shows the result. Under **Must stay on** it says *Missing when all of these are unavailable* with the entities, and *Not counted, because something else added them to this device* with the ones that are left out. Each list shows up to 6.

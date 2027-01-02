@@ -830,6 +830,7 @@
   "leak sensor": "水漏れセンサー",
   "its name says freezer": "名前が冷凍庫",
   "its name says fridge": "名前が冷蔵庫",
+  "other devices connect through it": "ほかのデバイスがこれを経由して接続しています",
   "Watch it": "監視する",
   "Watch both": "両方監視する",
   "Watch all {n}": "{n} 台すべて監視する",
@@ -2046,6 +2047,7 @@
   "New in Home Assistant": "Home Assistant に新しく追加",
   "is it ever off on purpose?": "意図的にオフにすることがありますか?",
   "must it always be on?": "常にオンである必要がありますか?",
+  "must they always be on?": "常にオンである必要がありますか?",
   "Yes": "はい",
   "{n} new devices of {name}": {
     "other": "{name} の新しいデバイス {n} 台"

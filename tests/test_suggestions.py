@@ -33,6 +33,7 @@ from custom_components.off_duty.suggestions import (
     Source,
     Span,
     cold_name,
+    counts_clients,
     match_plug,
     match_power,
     match_state,
@@ -1614,3 +1615,23 @@ def test_a_restart_does_not_cut_a_state_in_two() -> None:
     ]
     # Nobody knows since when the first one was off.
     assert off_spans(changes, "off") == [Span(20, 50)]
+
+
+@pytest.mark.parametrize(
+    ("key", "counts"),
+    [
+        ("device_clients", True),
+        ("connected_wifi_clients", True),
+        ("wifi_clients_connected", True),
+        ("clients_total", True),
+        ("mesh_client_num", True),
+        ("client_bandwidth_rx", False),
+        ("wired_client_link_speed", False),
+        ("vpn_client", False),
+        ("temperature", False),
+        ("", False),
+        (None, False),
+    ],
+)
+def test_a_sensor_that_counts_clients(key: str | None, counts: bool) -> None:
+    assert counts_clients(key) is counts

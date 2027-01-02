@@ -953,6 +953,7 @@
   "leak sensor": "датчик протікання",
   "its name says freezer": "за назвою — морозильник",
   "its name says fridge": "за назвою — холодильник",
+  "other devices connect through it": "через нього підключені інші пристрої",
   "Watch it": "Стежити за ним",
   "Watch both": "Стежити за обома",
   "Watch all {n}": "Стежити за всіма {n}",
@@ -2361,6 +2362,7 @@
   "New in Home Assistant": "Нове в Home Assistant",
   "is it ever off on purpose?": "чи буває він вимкнений навмисно?",
   "must it always be on?": "чи має він бути завжди ввімкнений?",
+  "must they always be on?": "чи мають вони бути завжди ввімкнені?",
   "Yes": "Так",
   "{n} new devices of {name}": {
     "one": "{n} новий пристрій із {name}",

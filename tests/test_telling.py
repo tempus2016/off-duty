@@ -408,3 +408,85 @@ async def test_the_download_counts_the_judged_entities(hass: HomeAssistant, help
     await helped.start({"rule": "must_stay_on"})
     found = (await async_get_config_entry_diagnostics(hass, helped.od))["devices"][0]
     assert (found["entities"], found["entities_judged"]) == (2, 1)
+
+
+# ---------------------------------------------------------------------- the tracker of a router
+
+
+@pytest.mark.parametrize(
+    ("tracker", "source", "clients", "gone"),
+    [
+        ("home", "router", "4", False),
+        ("not_home", "router", "unavailable", True),
+        # Nobody is connected to it, or it does not say: it is there.
+        ("not_home", "router", "0", False),
+        ("not_home", "router", "unknown", False),
+        # On a cable: no figures about Wi-Fi, and there all the same.
+        ("home", "router", "unavailable", False),
+        ("unavailable", "router", "unavailable", True),
+        # A car that is somewhere else is not gone.
+        ("not_home", "gps", "unavailable", False),
+    ],
+)
+async def test_an_extender_without_power_is_missing(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, tracker: str, source: str, clients: str, gone: bool
+) -> None:
+    """A router integration keeps the tracker of a unit that is gone at "not_home". It must not vouch for the unit."""
+    entry = MockConfigEntry(domain="boxes", title="Router")
+    entry.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={("boxes", "loft")}, name="Loft"
+    )
+    of = {"config_entry": entry, "device_id": device.id}
+    ent_reg = er.async_get(hass)
+    unit = ent_reg.async_get_or_create("device_tracker", "boxes", "loft", **of).entity_id
+    count = ent_reg.async_get_or_create("sensor", "boxes", "loft_clients", **of).entity_id
+    hass.states.async_set(unit, "home", {"source_type": source})
+    hass.states.async_set(count, "4")
+    od = await add_off_duty(hass, {device.id: {"rule": "must_stay_on"}})
+    await evaluate(hass, od)
+    hass.states.async_set(unit, tracker, {"source_type": source})
+    hass.states.async_set(count, clients)
+    await evaluate(hass, od)
+    freezer.tick(timedelta(minutes=6))
+    await evaluate(hass, od)
+    state = od.runtime_data.devices[device.id]
+    assert (state.missing, od.runtime_data.is_down(state)) == (gone, gone)
+    # And back.
+    hass.states.async_set(unit, "home", {"source_type": source})
+    hass.states.async_set(count, "4")
+    await evaluate(hass, od)
+    assert state.missing is False
+
+
+async def test_a_phone_that_left_the_house_is_not_missing(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    entry = MockConfigEntry(domain="boxes", title="Router")
+    entry.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={("boxes", "phone")}, name="Phone"
+    )
+    phone = er.async_get(hass).async_get_or_create(
+        "device_tracker", "boxes", "phone", config_entry=entry, device_id=device.id
+    )
+    hass.states.async_set(phone.entity_id, "not_home", {"source_type": "router"})
+    od = await add_off_duty(hass, {device.id: {"rule": "must_stay_on"}})
+    await evaluate(hass, od)
+    freezer.tick(timedelta(minutes=6))
+    await evaluate(hass, od)
+    assert od.runtime_data.devices[device.id].missing is False
+
+
+async def test_the_history_of_an_extender_is_not_that_of_its_tracker(hass: HomeAssistant) -> None:
+    """The tracker never gets unavailable: judged by it, every extender was "never offline"."""
+    entry = MockConfigEntry(domain="boxes", title="Router")
+    entry.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={("boxes", "loft")})
+    of = {"config_entry": entry, "device_id": device.id}
+    unit = er.async_get(hass).async_get_or_create("device_tracker", "boxes", "loft", **of).entity_id
+    hass.states.async_set(unit, "home", {"source_type": "router"})
+    scanner = (await add_off_duty(hass, {})).runtime_data.scanner
+    assert list(scanner.judged_by(device.id, network=True)) == [unit]
+    count = er.async_get(hass).async_get_or_create("sensor", "boxes", "loft_clients", **of).entity_id
+    hass.states.async_set(count, "4")
+    assert list(scanner.judged_by(device.id, network=True)) == [count]
+    assert list(scanner.judged_by(device.id)) == [unit, count]

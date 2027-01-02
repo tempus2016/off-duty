@@ -870,6 +870,7 @@
   "leak sensor": "lekkagesensor",
   "its name says freezer": "volgens de naam een vriezer",
   "its name says fridge": "volgens de naam een koelkast",
+  "other devices connect through it": "andere apparaten zijn erdoor verbonden",
   "Watch it": "Bewaken",
   "Watch both": "Beide bewaken",
   "Watch all {n}": "Alle {n} bewaken",
@@ -2147,6 +2148,7 @@
   "New in Home Assistant": "Nieuw in Home Assistant",
   "is it ever off on purpose?": "staat het weleens bewust uit?",
   "must it always be on?": "moet het altijd aan zijn?",
+  "must they always be on?": "moeten ze altijd aan zijn?",
   "Yes": "Ja",
   "{n} new devices of {name}": {
     "other": "{n} nieuwe apparaten van {name}"

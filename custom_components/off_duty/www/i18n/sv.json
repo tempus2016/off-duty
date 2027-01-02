@@ -870,6 +870,7 @@
   "leak sensor": "läckagesensor",
   "its name says freezer": "namnet säger frys",
   "its name says fridge": "namnet säger kylskåp",
+  "other devices connect through it": "andra enheter ansluter genom den",
   "Watch it": "Bevaka den",
   "Watch both": "Bevaka båda",
   "Watch all {n}": "Bevaka alla {n}",
@@ -2147,6 +2148,7 @@
   "New in Home Assistant": "Ny i Home Assistant",
   "is it ever off on purpose?": "är den någonsin av med flit?",
   "must it always be on?": "måste den alltid vara på?",
+  "must they always be on?": "måste de alltid vara på?",
   "Yes": "Ja",
   "{n} new devices of {name}": {
     "other": "{n} nya enheter från {name}"

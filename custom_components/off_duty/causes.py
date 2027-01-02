@@ -30,7 +30,7 @@ from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integrat
 from homeassistant.util import dt as dt_util
 
 from .const import CAUSE_EVERYTHING_DEVICES, CAUSE_WINDOW_SECONDS, CONF_ENTITY
-from .devices import above, device_name, telling_entities
+from .devices import above, device_name, telling_entities, telling_states
 from .escalation import Step
 from .internet import needs_internet
 from .rules import all_unavailable
@@ -145,8 +145,7 @@ def _states(hass: HomeAssistant, device_id: str) -> list[tuple[er.RegistryEntry,
 
 def is_gone(hass: HomeAssistant, device_id: str) -> bool:
     """True when the device has entities and every one of them is unavailable, as for the missing alert."""
-    found = _states(hass, device_id)
-    return all_unavailable([state.state if state else None for _, state in found])
+    return all_unavailable(telling_states(hass, device_id))
 
 
 def hub_gone(hass: HomeAssistant, device_id: str) -> bool:

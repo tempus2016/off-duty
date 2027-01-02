@@ -847,6 +847,7 @@
   "leak sensor": "su kaçağı sensörü",
   "its name says freezer": "adına göre dondurucu",
   "its name says fridge": "adına göre buzdolabı",
+  "other devices connect through it": "diğer cihazlar bunun üzerinden bağlanıyor",
   "Watch it": "İzle",
   "Watch both": "İkisini de izle",
   "Watch all {n}": "{n} cihazın hepsini izle",
@@ -2088,6 +2089,7 @@
   "New in Home Assistant": "Home Assistant'ta yeni",
   "is it ever off on purpose?": "bilerek kapatıldığı olur mu?",
   "must it always be on?": "her zaman açık mı olmalı?",
+  "must they always be on?": "her zaman açık mı olmalılar?",
   "Yes": "Evet",
   "{n} new devices of {name}": {
     "other": "{name}: {n} yeni cihaz"

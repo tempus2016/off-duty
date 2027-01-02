@@ -21,7 +21,7 @@ Once a day, Off Duty looks through your history for devices that seem to need a 
 | **Its integration cannot connect** | Home Assistant has kept retrying the integration for 10 minutes. [No history needed](#an-integration-that-cannot-connect) |
 | **The Off Duty label** | You gave the device a label named *Off Duty* |
 | **The same device twice** | A device with a rule is in Home Assistant through a second integration too, and that one has no rule. [What counts](#the-same-device-twice) |
-| **A device that must stay on** | A smoke, carbon monoxide, gas or leak sensor, or a thermometer named fridge or freezer, that was never offline in at least 7 days on record. [What counts](#a-device-that-must-stay-on) |
+| **A device that must stay on** | A smoke, carbon monoxide, gas or leak sensor, a thermometer named fridge or freezer, or a router, extender or access point, that was never offline in at least 7 days on record. [What counts](#a-device-that-must-stay-on) |
 
 One more is for a device that has a rule already: [an alert for when what a plug feeds has stopped](#what-a-plug-feeds-has-stopped).
 
@@ -253,10 +253,11 @@ A device is suggested when Home Assistant itself says what it is:
 | *gas sensor* | Device class `gas` |
 | *leak sensor* | Device class `moisture` |
 | *its name says freezer*, *its name says fridge* | The device has a temperature sensor, and the name of the device or of that sensor has the word freezer or fridge in it, in one of the languages Off Duty is translated to |
+| *other devices connect through it* | A router, an extender or an access point: the device has a network card, and a sensor that counts its clients. The integrations of UniFi, devolo, Huawei LTE and TP-Link have such a sensor, for example |
 
 Home Assistant has no device class for a freezer, so there the name is all there is to go on. The row says so.
 
-And only when it was **never offline**: at least one of its entities was never unavailable for 10 minutes or more, in at least 7 days that this entity is on record. Off Duty looks at up to 3 entities that [come from the device](must-stay-on.md#which-entities-decide), and a must-stay-on device counts as missing only when all of those are gone. The row says how many days that is. It is never more than your recorder keeps, which is 10 days unless you changed it, and never more than 14. A device that is offline now and then gets one of the other suggestions, or none.
+And only when it was **never offline**: at least one of its entities was never unavailable for 10 minutes or more, in at least 7 days that this entity is on record. Off Duty looks at up to 3 entities that [come from the device](must-stay-on.md#which-entities-decide), and a must-stay-on device counts as missing only when all of those are gone. For a router or an extender its own tracker does not count here, because that never becomes unavailable. The row says how many days that is. It is never more than your recorder keeps, which is 10 days unless you changed it, and never more than 14. A device that is offline now and then gets one of the other suggestions, or none.
 
 What is left out:
 
@@ -267,7 +268,7 @@ What is left out:
 
 Zigbee, Z-Wave and Matter devices are suggested here like any other. Their integrations are never unloaded, but watching a device unloads nothing.
 
-At most 5 suggestions are shown until you press **Show all**. Devices that must stay on come after the ones that are off on purpose, with smoke sensors first and the ones known only by their name last.
+At most 5 suggestions are shown until you press **Show all**. Devices that must stay on come after the ones that are off on purpose, with smoke sensors first, then the ones known only by their name, and routers and extenders last.
 
 ## What a plug feeds has stopped
 
@@ -309,7 +310,8 @@ The question goes away after your answer, once the device has a rule, or 30 days
 
 - Tick the ones that are off for the same reason and press **Choose a rule**: the editor opens with a rule for all of them.
 - Tick the ones that should always be on and press **Must stay on**.
-- **None of them** takes the line away. What the history shows about one of these devices later can still be suggested, except for a smoke, gas or leak sensor, a fridge or a freezer: the history would ask the same thing again.
+- When all of them are of one kind that should always be on, such as the units of a mesh network, the line asks *must they always be on?* They are then ticked already, and **Must stay on** is the first choice.
+- **None of them** takes the line away. What the history shows about one of these devices later can still be suggested, except for a smoke, gas or leak sensor, a fridge, a freezer, a router or an extender: the history would ask the same thing again.
 
 You are not asked about:
 
