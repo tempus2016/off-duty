@@ -2382,5 +2382,7 @@
     "other": "過去 {n} 日間、{watts} W 未満になったことはありません"
   },
   "an alert when it stops?": "止まったら警告しますか?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "つながっている機器が止まっていても、プラグ自体は動いていることがあります。下のルールなら、{watts} W 未満が {time} 続いたときに警告が届きます。「保存」を押すまで何も保存されません。"
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "つながっている機器が止まっていても、プラグ自体は動いていることがあります。下のルールなら、{watts} W 未満が {time} 続いたときに警告が届きます。「保存」を押すまで何も保存されません。",
+  "other devices connect through it": "ほかのデバイスがこれを経由して接続しています",
+  "must they always be on?": "常にオンである必要がありますか?"
 }

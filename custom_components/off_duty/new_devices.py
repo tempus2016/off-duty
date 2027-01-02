@@ -180,7 +180,8 @@ class NewDevices:
     def lines(self, suggested: Collection[str] = ()) -> list[dict[str, Any]]:
         """What the panel asks, the newest first. `suggested`: devices with a suggestion of their own, which says more.
 
-        One device is {"id", "name", "integration", "signal"}, several are {"devices", "integration"}. Whether they are
+        One device is {"id", "name", "integration", "signal"}, several are {"devices", "integration"}, with a
+        "signal" when it is the same for all of them. Whether they are
         one line goes by all that were asked about, so that the rest stays one line while they are answered.
         """
         asked = [(device, found) for device in self._new() if (found := self._question(device))]
@@ -200,7 +201,14 @@ class NewDevices:
         integration, _ = self.manager.integration(device.id)
         if len(line) == 1:
             return {"id": device.id, "name": device_name(device), "integration": integration, **found}
-        return {"devices": [d.id for d, _ in line], "integration": integration if key else None}
+        # All of one kind that should always be on, such as the units of a mesh: the line asks that, and not both.
+        signals = {found["signal"] for _, found in line}
+        signal = signals.pop() if len(signals) == 1 else None
+        return {
+            "devices": [d.id for d, _ in line],
+            "integration": integration if key else None,
+            **({"signal": signal} if signal else {}),
+        }
 
     @property
     def offered(self) -> set[str]:

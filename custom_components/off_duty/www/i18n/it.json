@@ -2498,5 +2498,7 @@
     "other": "Non ha mai assorbito meno di {watts} W negli ultimi {n} giorni"
   },
   "an alert when it stops?": "un avviso se si ferma?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Una presa può funzionare anche se ciò che alimenta si è fermato. Con la regola qui sotto ricevi un avviso quando assorbe meno di {watts} W per {time}. Non viene salvato nulla finché non premi Salva."
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Una presa può funzionare anche se ciò che alimenta si è fermato. Con la regola qui sotto ricevi un avviso quando assorbe meno di {watts} W per {time}. Non viene salvato nulla finché non premi Salva.",
+  "other devices connect through it": "altri dispositivi si collegano tramite questo",
+  "must they always be on?": "devono essere sempre accesi?"
 }

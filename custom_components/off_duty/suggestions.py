@@ -152,7 +152,9 @@ COLD_NAMES = {
         "냉장고",
     ),
 }
-WATCH_SIGNALS = (*WATCH_CLASSES, *COLD_NAMES)
+# A router, an extender or an access point: other devices reach the network through it.
+NETWORK = "network"
+WATCH_SIGNALS = (*WATCH_CLASSES, *COLD_NAMES, NETWORK)
 
 # The chart of a suggestion goes to the panel and into the store: the newest periods of each lane only.
 MAX_CHART_SPANS = 40
@@ -164,6 +166,16 @@ def cold_name(names: Iterable[str]) -> str | None:
     """`freezer` or `fridge` when one of the names says so. A fridge freezer is a freezer."""
     text = " ".join(names).casefold()
     return next((kind for kind, words in COLD_NAMES.items() if any(word in text for word in words)), None)
+
+
+def counts_clients(key: str | None) -> bool:
+    """Whether the translation key of a sensor says that it counts the clients of a router or access point.
+
+    `device_clients`, `connected_wifi_clients`, `clients_total`, `mesh_client_num`. Not what is about one client of
+    it, such as `client_bandwidth_rx`.
+    """
+    words = (key or "").split("_")
+    return "clients" in words or ("client" in words and not {"num", "count"}.isdisjoint(words))
 
 
 @dataclass(frozen=True)

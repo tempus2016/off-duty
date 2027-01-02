@@ -2748,5 +2748,7 @@
     "other": "Za posledních {n} dní nikdy neodebíralo méně než {watts} W"
   },
   "an alert when it stops?": "upozornit, když přestane?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Zásuvka může fungovat, i když to, co je za ní, přestalo běžet. S pravidlem níže dostanete upozornění, když bude {time} odebírat méně než {watts} W. Nic se neuloží, dokud nestisknete Uložit."
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Zásuvka může fungovat, i když to, co je za ní, přestalo běžet. S pravidlem níže dostanete upozornění, když bude {time} odebírat méně než {watts} W. Nic se neuloží, dokud nestisknete Uložit.",
+  "other devices connect through it": "připojují se přes něj další zařízení",
+  "must they always be on?": "musí být stále zapnutá?"
 }

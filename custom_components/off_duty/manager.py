@@ -252,6 +252,7 @@ from .devices import (
     refused_follow,
     siblings,
     telling_entities,
+    telling_states,
     unit_of,
 )
 from .diary import Diary
@@ -2034,7 +2035,7 @@ class OffDutyManager:
         changed = False
         # Only the entities that tell whether the device is there: one somebody disabled has no state, and one
         # that another tool added to the device stays available when the device is dead.
-        entity_states = [_state(self.hass, e.entity_id) for e in telling_entities(self.hass, state.device_id)]
+        entity_states = telling_states(self.hass, state.device_id)
 
         if state.must_stay_on:
             if state.maintenance_until and now >= state.maintenance_until:
@@ -3723,9 +3724,7 @@ class OffDutyManager:
 
     def is_down(self, state: DeviceState) -> bool:
         """Whether a must-stay-on device is gone or switched off now."""
-        return self._is_down(
-            state, [_state(self.hass, e.entity_id) for e in telling_entities(self.hass, state.device_id)]
-        )
+        return self._is_down(state, telling_states(self.hass, state.device_id))
 
     def settled(self, now: datetime) -> bool:
         """Every device had the time to say how it is since Home Assistant started, and nothing is stopping."""

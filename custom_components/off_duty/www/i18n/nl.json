@@ -2498,5 +2498,7 @@
     "other": "Verbruikte in de laatste {n} dagen nooit minder dan {watts} W"
   },
   "an alert when it stops?": "een melding als het stopt?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Een stekker kan werken terwijl wat erachter zit is gestopt. Met de regel hieronder krijg je een melding als hij {time} minder dan {watts} W verbruikt. Er wordt niets opgeslagen tot je op Opslaan drukt."
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Een stekker kan werken terwijl wat erachter zit is gestopt. Met de regel hieronder krijg je een melding als hij {time} minder dan {watts} W verbruikt. Er wordt niets opgeslagen tot je op Opslaan drukt.",
+  "other devices connect through it": "andere apparaten zijn erdoor verbonden",
+  "must they always be on?": "moeten ze altijd aan zijn?"
 }

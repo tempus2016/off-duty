@@ -193,6 +193,62 @@ async def test_the_kinds_that_are_left_out(hass: HomeAssistant, freezer: FrozenD
     }
 
 
+def _unit(hass: HomeAssistant, name: str, domain: str = "boxes", key: str = "mesh_client_num", mac: bool = True) -> str:
+    """A unit of a mesh network, as a router integration makes it: a tracker, and how many clients it has."""
+    connections = {(dr.CONNECTION_NETWORK_MAC, f"02:{name.encode().ljust(5)[:5].hex(':')}")} if mac else set()
+    dev = _made(hass, domain, name, "device_tracker", connections=connections)
+    er.async_get(hass).async_get_or_create(
+        "sensor",
+        domain,
+        f"{name}_clients",
+        config_entry=hass.config_entries.async_entries(domain)[0],
+        device_id=dev,
+        translation_key=key,
+    )
+    return dev
+
+
+async def test_what_other_devices_connect_through_must_always_be_on(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, ask: Ask
+) -> None:
+    od = await add_off_duty(hass, {})
+    freezer.tick(60)
+    await _type(hass, "boxes", "hub")
+    await _type(hass, "programs", "hub")
+    units = [_unit(hass, "Loft"), _unit(hass, "Garage")]
+    # A media server counts clients too, and a client of the router has figures about itself.
+    _unit(hass, "Server", "programs", "clients", mac=False)
+    _unit(hass, "Laptop", key="client_bandwidth_rx")
+    assert {line["name"]: line["signal"] for line in _lines(od)} == {
+        "Loft": "network",
+        "Garage": "network",
+        "Server": None,
+        "Laptop": None,
+    }
+    # From five on they are one line. With the laptop in it, it asks both.
+    laptop = next(line["id"] for line in _lines(od) if line["name"] == "Laptop")
+    units += [_unit(hass, name) for name in ("Attic", "Cellar")]
+    line = next(line for line in _lines(od) if "devices" in line)
+    assert set(line["devices"]) == {laptop, *units}
+    assert "signal" not in line
+    # Without it, it asks for all of them what one of them is asked.
+    await ask("suggestions/ignore", device_id=laptop)
+    line = next(line for line in _lines(od) if "devices" in line)
+    assert (set(line["devices"]), line["signal"]) == (set(units), "network")
+
+
+async def test_a_mesh_network_is_one_question(hass: HomeAssistant, freezer: FrozenDateTimeFactory, ask: Ask) -> None:
+    od = await add_off_duty(hass, {})
+    freezer.tick(60)
+    await _type(hass, "boxes", "hub")
+    units = {_unit(hass, name) for name in ("A", "AB", "ABC", "ABCD", "ABCDE")}
+    (line,) = _lines(od)
+    assert (set(line["devices"]), line["signal"]) == (units, "network")
+    assert (await ask("suggestions/watch", device_id=line["devices"]))["result"] == {"watched": 5}
+    assert {od.options["devices"][unit]["rule"] for unit in units} == {"must_stay_on"}
+    assert _lines(od) == []
+
+
 async def test_a_device_that_gets_its_rule_by_itself(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
     ar.async_get(hass).async_create("Studio")
     od = await add_off_duty(hass, {}, groups=[{**PLUG, "area": "studio"}])

@@ -382,8 +382,8 @@ in the panel. A device whose integration cannot connect right now is listed the 
   those are not suggested. Off Duty only counts lines and never keeps their text.
 - **A device with a label named *Off Duty*.** Use it to mark several devices from the device list,
   then give each one a rule.
-- **A device that must stay on.** A smoke, carbon monoxide, gas or leak sensor, or a thermometer named fridge
-  or freezer, that has no rule and was never offline in at least 7 days on record: *Never offline in the 10 days
+- **A device that must stay on.** A smoke, carbon monoxide, gas or leak sensor, a thermometer named fridge
+  or freezer, or a router, extender or access point, that has no rule and was never offline in at least 7 days on record: *Never offline in the 10 days
   on record · smoke sensor*. *Watch it* gives it the rule *Must stay on*, so you get an alert when it goes missing.
   Zigbee, Z-Wave and Matter devices are suggested here too.
 - **A device that is new.** There is no history yet, so it asks once: *is it ever off on purpose?*, or for a smoke

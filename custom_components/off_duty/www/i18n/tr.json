@@ -2427,5 +2427,7 @@
     "other": "Son {n} günde hiçbir zaman {watts} W altına düşmedi"
   },
   "an alert when it stops?": "durunca uyarı verilsin mi?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Bir priz, arkasındaki cihaz durmuş olsa da çalışabilir. Aşağıdaki kuralla, {time} boyunca {watts} W altında kalınca uyarı alırsınız. Kaydet’e basana kadar hiçbir şey kaydedilmez."
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Bir priz, arkasındaki cihaz durmuş olsa da çalışabilir. Aşağıdaki kuralla, {time} boyunca {watts} W altında kalınca uyarı alırsınız. Kaydet’e basana kadar hiçbir şey kaydedilmez.",
+  "other devices connect through it": "diğer cihazlar bunun üzerinden bağlanıyor",
+  "must they always be on?": "her zaman açık mı olmalılar?"
 }

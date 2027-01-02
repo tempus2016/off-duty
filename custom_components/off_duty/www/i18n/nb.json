@@ -2498,5 +2498,7 @@
     "other": "Har aldri brukt mindre enn {watts} W de siste {n} dagene"
   },
   "an alert when it stops?": "et varsel når det stopper?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "En stikkontakt kan virke selv om det som er bak den, har stoppet. Med regelen nedenfor får du et varsel når den bruker mindre enn {watts} W i {time}. Ingenting lagres før du trykker på Lagre."
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "En stikkontakt kan virke selv om det som er bak den, har stoppet. Med regelen nedenfor får du et varsel når den bruker mindre enn {watts} W i {time}. Ingenting lagres før du trykker på Lagre.",
+  "other devices connect through it": "andre enheter er koblet til gjennom den",
+  "must they always be on?": "må de alltid være på?"
 }

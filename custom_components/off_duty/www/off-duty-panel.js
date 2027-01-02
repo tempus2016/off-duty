@@ -192,6 +192,7 @@ const WATCH = {
   moisture: N("leak sensor"),
   freezer: N("its name says freezer"),
   fridge: N("its name says fridge"),
+  network: N("other devices connect through it"),
 };
 
 // What draws the bars of the timeline (off-duty-bars.js), once it is loaded.
@@ -5368,7 +5369,7 @@ class OffDutyPanel extends HTMLElement {
     const act = `data-do="new" data-id="${esc(d.devices[0])}"`;
     return `<div class="row"><button class="open" ${act}>
       <span class="ico"><ha-icon aria-hidden="true" icon="mdi:devices"></ha-icon></span>
-      <span><b>${esc(this._newTitle(d))}</b><small>${t("Which are off on purpose, and which must stay on?")}</small></span></button>
+      <span><b>${esc(this._newTitle(d))}</b><small>${d.signal ? t("must they always be on?") : t("Which are off on purpose, and which must stay on?")}</small></span></button>
       <button class="btn" ${act} aria-label="${t("Review")}: ${esc(this._newTitle(d))}">${t("Review")}</button></div>`;
   }
 
@@ -5377,13 +5378,20 @@ class OffDutyPanel extends HTMLElement {
     const line = this._newOnes().find((d) => d.devices?.includes(id));
     if (!line) return;
     this._newLine = line.devices;
-    this._newTicked = new Set();
+    // All of a kind that should always be on: that is the first choice, and all of them are ticked.
+    const must = Boolean(line.signal);
+    this._newTicked = new Set(must ? line.devices : []);
     this._open(`<div class="top"><button class="menu" type="button" data-do="close" aria-label="${t("Close")}"><ha-icon aria-hidden="true" icon="mdi:close"></ha-icon></button><h2 id="title" tabindex="-1">${esc(this._newTitle(line))}</h2></div>
       <div class="body"><p>${t("Tick the ones that can have the same rule. The others stay in this list.")}</p>
         ${line.devices.length > 12 ? `<input class="field search" type="search" placeholder="${t("Search by name, room or model…")}" aria-label="${t("Search devices")}" autocomplete="off" autocorrect="off" spellcheck="false">` : ""}
         <div class="holiday others"></div></div>
-      <div class="acts"><button class="btn" type="button" data-do="new-none">${t("None of them")}</button><span class="gap"></span><button class="btn soft" type="button" data-do="new-watch">${t("Must stay on")}</button>
-        <button class="btn fill" type="button" data-do="new-rule">${t("Choose a rule")}</button></div>`);
+      <div class="acts"><button class="btn" type="button" data-do="new-none">${t("None of them")}</button><span class="gap"></span>${
+        must
+          ? `<button class="btn soft" type="button" data-do="new-rule">${t("Choose a rule")}</button>
+        <button class="btn fill" type="button" data-do="new-watch">${t("Must stay on")}</button>`
+          : `<button class="btn soft" type="button" data-do="new-watch">${t("Must stay on")}</button>
+        <button class="btn fill" type="button" data-do="new-rule">${t("Choose a rule")}</button>`
+      }</div>`);
     const search = this._dialog.querySelector(".search");
     search?.addEventListener("input", () => this._listNew(search.value));
     this._dialog.querySelector(".others").addEventListener("change", ({ target }) => this._newTicked[target.checked ? "add" : "delete"](target.value));

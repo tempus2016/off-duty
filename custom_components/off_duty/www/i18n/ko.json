@@ -2382,5 +2382,7 @@
     "other": "지난 {n}일 동안 {watts} W 미만으로 내려간 적이 없습니다"
   },
   "an alert when it stops?": "멈추면 알릴까요?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "연결된 기기가 멈춰도 플러그는 작동할 수 있습니다. 아래 규칙이라면 {watts} W 미만이 {time} 동안 이어질 때 경고를 받습니다. 저장을 누르기 전에는 아무것도 저장되지 않습니다."
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "연결된 기기가 멈춰도 플러그는 작동할 수 있습니다. 아래 규칙이라면 {watts} W 미만이 {time} 동안 이어질 때 경고를 받습니다. 저장을 누르기 전에는 아무것도 저장되지 않습니다.",
+  "other devices connect through it": "다른 기기가 이것을 통해 연결됩니다",
+  "must they always be on?": "항상 켜져 있어야 하나요?"
 }

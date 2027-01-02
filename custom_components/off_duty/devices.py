@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Container
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT
+from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, STATE_NOT_HOME
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -111,6 +111,27 @@ def siblings(hass: HomeAssistant, device_id: str) -> list[dr.DeviceEntry]:
 def device_entities(ent_reg: er.EntityRegistry, device_id: str, disabled: bool = False) -> list[er.RegistryEntry]:
     """The entities of a device without those of Off Duty. `disabled`: with those that somebody has to enable first."""
     return [e for e in er.async_entries_for_device(ent_reg, device_id, disabled) if e.platform != DOMAIN]
+
+
+def telling_states(hass: HomeAssistant, device_id: str) -> list[str | None]:
+    """What `telling_entities` say now, to work out whether every one of them is unavailable.
+
+    The tracker of a router never gets unavailable when a device is gone: it says "not_home". When nothing else is
+    available that means the same, so it is left out then. At home it does count: a device on a cable has no
+    Wi-Fi band, and is there all the same. A device with only a tracker is judged by it, as before: a phone that
+    left the house is not missing. Nor is one a tracker with a place (GPS) says is somewhere else.
+    """
+    states = [hass.states.get(e.entity_id) for e in telling_entities(hass, device_id)]
+    vouching = [state for state in states if state is None or not _off_the_network(state)]
+    return [state.state if state else None for state in vouching or states]
+
+
+def _off_the_network(state: State) -> bool:
+    return (
+        state.domain == "device_tracker"
+        and state.state == STATE_NOT_HOME
+        and state.attributes.get("source_type") == "router"
+    )
 
 
 def telling_entities(hass: HomeAssistant, device_id: str) -> list[er.RegistryEntry]:
