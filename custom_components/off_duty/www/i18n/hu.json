@@ -2496,5 +2496,7 @@
     "other": "Az elmúlt {n} napban soha nem fogyasztott {watts} W-nál kevesebbet"
   },
   "an alert when it stops?": "riasztás, ha leáll?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Egy konnektor akkor is működhet, ha a mögötte lévő készülék leállt. Az alábbi szabállyal riasztást kap, ha a fogyasztás ennyi ideig {watts} W alatt van: {time}. Semmi sem lesz mentve, amíg meg nem nyomja a Mentés gombot."
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Egy konnektor akkor is működhet, ha a mögötte lévő készülék leállt. Az alábbi szabállyal riasztást kap, ha a fogyasztás ennyi ideig {watts} W alatt van: {time}. Semmi sem lesz mentve, amíg meg nem nyomja a Mentés gombot.",
+  "Unloaded again": "Újra leállítva",
+  "Home Assistant or the integration was started again": "A Home Assistant vagy az integráció újraindult"
 }

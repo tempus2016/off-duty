@@ -3710,9 +3710,29 @@ class OffDutyPanel extends HTMLElement {
     for (const l of [...lines.filter((l) => l.device_id), ...lines]) if (!devices.has(logKey(l))) devices.set(logKey(l), named(l));
     // A device whose last line left the log is no filter any more.
     if (device === this._logDevice && device && !devices.has(device)) device = this._logDevice = "";
-    const of = lines.filter((l) => !device || logKey(l) === device);
+    const of = this._foldAgain(lines.filter((l) => !device || logKey(l) === device));
     const problems = of.filter((l) => PROBLEMS.has(l.action));
-    return { total: lines.length, of: of.length, problems: problems.length, shown: only ? problems : of, devices: [...devices].sort((a, b) => a[1].localeCompare(b[1])) };
+    return { total: this._foldAgain(lines).length, of: of.length, problems: problems.length, shown: only ? problems : of, devices: [...devices].sort((a, b) => a[1].localeCompare(b[1])) };
+  }
+
+  /**
+   * After a restart Off Duty unloads again what was unloaded already (`again`, from the backend): nothing changed
+   * for those devices. One line for all of them that follow each other, with the lines it stands for in `also`.
+   * A device that comes up twice is another restart.
+   */
+  _foldAgain(lines) {
+    const rows = [];
+    for (const l of lines) {
+      const row = rows.at(-1);
+      const near = row?.also && new Date(row.also.at(-1).at) - new Date(l.at) < 6e5;
+      if (l.again && near && !row.also.some((one) => one.device_id === l.device_id)) row.also.push(l);
+      else rows.push(l.again ? { ...l, also: [l] } : l);
+    }
+    return rows;
+  }
+
+  _logAction(l) {
+    return l.again ? t("Unloaded again") : t(ACTIONS[l.action] || l.action);
   }
 
   /**
@@ -3721,9 +3741,9 @@ class OffDutyPanel extends HTMLElement {
    */
   _logCsv() {
     const zone = this._hass.locale?.time_zone === "server" ? this._hass.config?.time_zone : undefined;
-    const rows = this._logSeen.shown.map((l) => {
+    const rows = this._logSeen.shown.flatMap((l) => l.also || [l]).map((l) => {
       const at = stamp(l.at, zone);
-      return [at.iso, at.local, this._name(l.device_id, l.name), l.device_id, l.action, t(ACTIONS[l.action] || l.action), this._reason(l.reason), PROBLEMS.has(l.action) ? "yes" : "no"];
+      return [at.iso, at.local, this._name(l.device_id, l.name), l.device_id, l.action, this._logAction(l), this._reason(l.reason), PROBLEMS.has(l.action) ? "yes" : "no"];
     });
     return { name: `off-duty-log-${stamp(new Date(), zone).local.slice(0, 10)}.csv`, text: csvFile([["time", "local_time", "device", "device_id", "action", "what", "why", "problem"], ...rows]) };
   }
@@ -6846,10 +6866,16 @@ class OffDutyPanel extends HTMLElement {
       told.add(outage);
       return `<div class="noted"><button class="btn" data-do="outage" data-id="${esc(l.device_id)}" data-outage="${esc(l.outage)}" aria-label="${t("Note")}: ${esc(this._name(l.device_id, l.name))}, ${esc(this._when(l.at))}">${l.outage_note ? t("Change") : t("Note")}</button><span>${reason}${l.outage_note ? `<small class="about">${t("Note: {note}", { note: `<bdi>${esc(l.outage_note)}</bdi>` })}</small>` : ""}</span></div>`;
     };
+    // Three names, and how many more there are: each device has its own lines with the filter above the list.
+    const who = (l) => {
+      const names = (l.also || [l]).map((one) => this._name(one.device_id, one.name));
+      return [...names.slice(0, 3), ...(names.length > 3 ? [t("{count} more", { count: formatNumber(names.length - 3) })] : [])].join(", ");
+    };
+    const why = (l) => (l.also?.length > 1 ? t("Home Assistant or the integration was started again") : noted(l));
     return `<table>
       <thead><tr><th>${t("When")}</th><th>${t("Device")}</th><th>${t("Action")}</th><th>${t("Why")}</th></tr></thead>
       <tbody>${shown
-        .map((l) => `${heading(l)}<tr class="${PROBLEMS.has(l.action) ? "bad" : ""}"><td><span class="full">${esc(this._when(l.at))}</span><span class="time">${esc(time.format(new Date(l.at)))}</span></td><td>${esc(this._name(l.device_id, l.name))}</td><td>${esc(t(ACTIONS[l.action] || l.action))}</td><td>${noted(l)}</td></tr>`)
+        .map((l) => `${heading(l)}<tr class="${PROBLEMS.has(l.action) ? "bad" : ""}"><td><span class="full">${esc(this._when(l.at))}</span><span class="time">${esc(time.format(new Date(l.at)))}</span></td><td>${esc(who(l))}</td><td>${esc(this._logAction(l))}</td><td>${why(l)}</td></tr>`)
         .join("")}</tbody></table>`;
   }
 

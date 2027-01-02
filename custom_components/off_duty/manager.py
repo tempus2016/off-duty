@@ -333,7 +333,7 @@ from .scanner import SuggestionScanner
 from .signal_watch import Signal, SignalWatch, fall_of, is_back, recent_of, signal_problem, signal_sensors, since_work
 from .spare import Spare, Spares, key_of
 from .start_order import StartOrder, can_be_first
-from .summary import Summary
+from .summary import Summary, unloaded_again
 from .sun import SunEvents, SunTimes, sun_events
 from .templates import Templates, refused_listens
 from .timeline import BAD, OFF, ON, Timeline
@@ -6405,8 +6405,10 @@ class OffDutyManager:
     def _week(self) -> dict[str, Any]:
         """What was done in the last 7 days, or since the oldest line of a full log."""
         start = (dt_util.utcnow() - timedelta(days=7)).isoformat()
-        lines = [line for line in self.log if line["at"] >= start]
-        actions = [line["action"] for line in lines]
+        # What is unloaded again after a restart is no change: the overview and the weekly summary leave it out too.
+        pairs = [pair for pair in zip(self.log, unloaded_again(self.log), strict=True) if pair[0]["at"] >= start]
+        lines = [line for line, _ in pairs]
+        actions = [line["action"] for line, again in pairs if not again]
         return {
             "unloaded": actions.count("unloaded"),
             "set_up": actions.count("set_up"),

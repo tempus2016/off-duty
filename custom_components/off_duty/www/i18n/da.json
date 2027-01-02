@@ -2498,5 +2498,7 @@
     "other": "Har aldrig brugt mindre end {watts} W de seneste {n} dage"
   },
   "an alert when it stops?": "en alarm, når det stopper?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Et stik kan virke, selv om det, der er bag det, er stoppet. Med reglen nedenfor får du en alarm, når det bruger mindre end {watts} W i {time}. Intet gemmes, før du trykker på Gem."
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Et stik kan virke, selv om det, der er bag det, er stoppet. Med reglen nedenfor får du en alarm, når det bruger mindre end {watts} W i {time}. Intet gemmes, før du trykker på Gem.",
+  "Unloaded again": "Afindlæst igen",
+  "Home Assistant or the integration was started again": "Home Assistant eller integrationen blev startet igen"
 }

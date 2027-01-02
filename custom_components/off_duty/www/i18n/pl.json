@@ -2751,5 +2751,7 @@
     "other": "W ciągu ostatnich {n} dni nigdy nie pobierało mniej niż {watts} W"
   },
   "an alert when it stops?": "alert, gdy przestanie?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Gniazdko może działać, choć to, co jest za nim, przestało pracować. Z regułą poniżej dostaniesz alert, gdy przez {time} pobiera mniej niż {watts} W. Nic nie zostanie zapisane, dopóki nie naciśniesz Zapisz."
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Gniazdko może działać, choć to, co jest za nim, przestało pracować. Z regułą poniżej dostaniesz alert, gdy przez {time} pobiera mniej niż {watts} W. Nic nie zostanie zapisane, dopóki nie naciśniesz Zapisz.",
+  "Unloaded again": "Wyładowano ponownie",
+  "Home Assistant or the integration was started again": "Home Assistant lub integracja uruchomiły się ponownie"
 }

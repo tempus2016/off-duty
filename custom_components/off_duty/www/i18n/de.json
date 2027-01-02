@@ -2498,5 +2498,7 @@
     "other": "Hat in den letzten {n} Tagen nie weniger als {watts} W gebraucht"
   },
   "an alert when it stops?": "ein Alarm, wenn es stehen bleibt?",
-  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Eine Steckdose kann funktionieren, während das Gerät dahinter stehen geblieben ist. Mit der Regel unten bekommst du einen Alarm, wenn sie {time} lang weniger als {watts} W misst. Gespeichert wird erst, wenn du auf Speichern drückst."
+  "A plug can work while what is behind it has stopped. With the rule below you get an alert when it draws less than {watts} W for {time}. Nothing is saved until you press Save.": "Eine Steckdose kann funktionieren, während das Gerät dahinter stehen geblieben ist. Mit der Regel unten bekommst du einen Alarm, wenn sie {time} lang weniger als {watts} W misst. Gespeichert wird erst, wenn du auf Speichern drückst.",
+  "Unloaded again": "Wieder entladen",
+  "Home Assistant or the integration was started again": "Home Assistant oder die Integration wurde neu gestartet"
 }

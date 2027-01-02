@@ -128,7 +128,7 @@ So it is not the number of lines kept out of the log: Home Assistant writes thes
 - Only what Off Duty really unloaded counts. Not a device that is only marked, on trial, or held by a pause.
 - A reload of Off Duty and a restart of Home Assistant keep the figure. The time Home Assistant is down is not counted. After a crash, the time that was going on is lost: the figure is then too low, never too high.
 
-**The 7 days are counted.** A device that goes off duty and is unloaded counts once, and once more when it is set up again. Unloading it again after a restart of Home Assistant is no change, and does not count. These are the numbers of the [weekly summary](alerts-and-notifications.md#a-summary-once-a-week). The first line of the [Log](#log) can say more: it counts the lines of the log, which has one for every unloading. In the first week after the update to 1.0.0 the figure says *unloaded since* and the day the count began.
+**The 7 days are counted.** A device that goes off duty and is unloaded counts once, and once more when it is set up again. Unloading it again after a restart of Home Assistant is no change, and does not count. These are the numbers of the [weekly summary](alerts-and-notifications.md#a-summary-once-a-week). The first line of the [Log](#log) leaves those out too. It can still differ a little: it also counts what was set up again after it went off duty more than 7 days ago. In the first week after the update to 1.0.0 the figure says *unloaded since* and the day the count began.
 
 ### Saved this month
 
@@ -606,11 +606,13 @@ The answer stays until you ask again. When a rule was changed since, or somebody
 
 The last 500 things Off Duty did, each with the reason. On a busy system that is a day or two.
 
+After a restart of Home Assistant, every integration is loaded again, and Off Duty unloads the ones of devices that are still off duty. That is one line for all of them, *Unloaded again*, with the names of up to three devices. Nothing changed for these devices, so the figures above the list do not count them.
+
 Above the list:
 
 - **All** and **Problems**: every line, or only what went wrong. Each has the number of lines.
 - **Every device**: choose one device to see only its lines. The list has every device the log has a line about, also one you deleted since, and *Off Duty* for the lines about Off Duty itself. It is not shown while the log is about one device only.
-- **CSV**: downloads the lines you see, with the filters applied, as a file for a spreadsheet.
+- **CSV**: downloads the lines you see, with the filters applied, as a file for a spreadsheet. A line *Unloaded again* for several devices is a line for each of them there.
 
 The newest line about an outage of a must-stay-on device has the button **Note**, and shows [what you wrote about it](must-stay-on.md#outages-with-your-notes).
 
